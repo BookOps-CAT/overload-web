@@ -24,6 +24,8 @@ def test_env(caplog, monkeypatch):
     monkeypatch.setenv("NSDROP_PASSWORD", "bar")
     monkeypatch.setenv("NSDROP_HOST", "baz")
     monkeypatch.setenv("NSDROP_PORT", "22")
+    monkeypatch.setenv("NSDROP_HOST_KEY", "YWJj")
+    monkeypatch.setenv("NSDROP_HOST_KEY_TYPE", "spam")
     monkeypatch.setenv("BPL_SOLR_CLIENT_KEY", "foo")
     monkeypatch.setenv("BPL_SOLR_TARGET", "test")
     monkeypatch.setenv("GOOGLE_SHEET_TOKEN", "foo")

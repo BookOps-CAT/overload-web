@@ -44,23 +44,20 @@ class FakeFileObj:
         self.st_mtime = 1794849966
 
 
-class FakeHostKeys:
-    def add(self, *args, **kwargs) -> None:
-        pass
+class FakeHostKey:
+    def __init__(self):
+        self.data = "foo"
 
 
 class FakeSSHClient:
-    def __init__(self, name: str | None = "FOO"):
-        self.name = name
-
     def get_host_keys(*args, **kwargs):
-        return FakeHostKeys()
+        return paramiko.HostKeys()
 
     def set_missing_host_key_policy(*args, **kwargs):
         pass
 
     def connect(*args, **kwargs):
-        return ["foo.mrc"]
+        pass
 
     def open_sftp(*args, **kwargs):
         return FakeSFTPClient()
@@ -88,7 +85,11 @@ def mock_client(monkeypatch):
     def client(*args, **kwargs):
         return FakeSSHClient()
 
+    def host_key(*args, **kwargs):
+        return FakeHostKey()
+
     monkeypatch.setattr(paramiko, "SSHClient", client)
+    monkeypatch.setattr("overload_web.infrastructure.file_io.paramiko.RSAKey", host_key)
 
 
 class TestLocalFileRetriever:
