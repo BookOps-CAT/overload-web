@@ -1,12 +1,11 @@
 """Test file I/O interactions within infrastructure layer."""
 
-import io
 import os
 import pathlib
 from contextlib import nullcontext as does_not_raise
 
+import paramiko
 import pytest
-from file_retriever.file import FileInfo
 
 from overload_web.domain.pvf import aggregate
 from overload_web.infrastructure import file_io
@@ -40,39 +39,56 @@ def mock_path(monkeypatch) -> None:
 
 class FakeFileObj:
     def __init__(self):
-        self.file_stream = io.BytesIO(b"")
+        self.filename = "foo.mrc"
+        self.st_size = 1024
+        self.st_mtime = 1794849966
+
+
+class FakeHostKeys:
+    def add(self, *args, **kwargs) -> None:
+        pass
+
+
+class FakeSSHClient:
+    def __init__(self, name: str | None = "FOO"):
+        self.name = name
+
+    def get_host_keys(*args, **kwargs):
+        return FakeHostKeys()
+
+    def set_missing_host_key_policy(*args, **kwargs):
+        pass
+
+    def connect(*args, **kwargs):
+        return ["foo.mrc"]
+
+    def open_sftp(*args, **kwargs):
+        return FakeSFTPClient()
 
 
 class FakeSFTPClient:
     def __init__(self, name: str | None = "FOO"):
         self.name = name
 
-    def get_file(*args, **kwargs):
-        return FakeFileObj()
+    def chdir(*args, **kwargs):
+        pass
 
-    def get_file_info(*args, **kwargs):
-        return "foo"
+    def getfo(*args, **kwargs):
+        pass
 
-    def list_file_info(*args, **kwargs):
-        return [
-            FileInfo(
-                file_name="foo.mrc",
-                file_size=1024,
-                file_mtime=1794849966,
-                file_mode=None,
-            )
-        ]
-
-    def list_files(*args, **kwargs):
+    def listdir(*args, **kwargs):
         return ["foo.mrc"]
+
+    def listdir_attr(*args, **kwargs):
+        return [FakeFileObj()]
 
 
 @pytest.fixture
 def mock_client(monkeypatch):
     def client(*args, **kwargs):
-        return FakeSFTPClient()
+        return FakeSSHClient()
 
-    monkeypatch.setattr(file_io, "Client", client)
+    monkeypatch.setattr(paramiko, "SSHClient", client)
 
 
 class TestLocalFileRetriever:
@@ -107,7 +123,7 @@ class TestSFTPFileRetriever:
         assert hasattr(retriever, "list_file_info")
         assert hasattr(retriever, "list_files")
         assert hasattr(retriever, "download")
-        assert retriever.client.name == "FOO"
+        assert retriever.name == "FOO"
 
     def test_sftp_list_file_info(self, mock_client):
         retriever = file_io.SFTPFileRetriever(

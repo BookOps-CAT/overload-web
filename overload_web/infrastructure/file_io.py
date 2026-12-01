@@ -9,13 +9,15 @@ The classes within this module are concrete implementations of the `FileRetrieve
 
 from __future__ import annotations
 
+import base64
+import io
 import logging
 import os
 import pickle
 from pathlib import Path
 from typing import Any
 
-from file_retriever import Client
+import paramiko
 
 from overload_web.domain.pvf import aggregate, ports
 
@@ -139,20 +141,35 @@ class SFTPFileRetriever(ports.FileRetriever):
             username: the username to use when logging into the client
 
         """
-        self.client = Client(
-            name=name, username=username, password=password, host=host, port=port
+        self.name = name.upper()
+
+        host = os.environ["NSDROP_HOST"]
+        ssh = paramiko.SSHClient()
+        ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
+        host_key = paramiko.RSAKey(data=base64.b64decode(os.environ["NSDROP_HOST_KEY"]))
+        ssh.get_host_keys().add(
+            hostname=host, keytype=os.environ["NSDROP_HOST_KEY_TYPE"], key=host_key
         )
+        ssh.connect(
+            username=username,
+            password=password,
+            hostname=host,
+            port=port,
+            look_for_keys=False,
+            allow_agent=False,
+        )
+        self.sftp = ssh.open_sftp()
 
     def list_file_info(self, dir: str) -> list[dict[str, Any]]:
         """List files in a remote directory."""
         out: list[dict[str, Any]] = []
-        file_list = self.client.list_file_info(remote_dir=dir)
+        file_list = self.sftp.listdir_attr(dir)
         for file in file_list:
             out.append(
                 {
-                    "filename": file.file_name,
-                    "size": file.file_size,
-                    "update_date": file.file_mtime,
+                    "filename": file.filename,
+                    "size": file.st_size,
+                    "update_date": file.st_mtime,
                 }
             )
         logger.info(f"Files in {dir}: {out}")
@@ -160,14 +177,15 @@ class SFTPFileRetriever(ports.FileRetriever):
 
     def list_files(self, dir: str) -> list[str]:
         """List files in a remote directory."""
-        file_list = self.client.list_files(remote_dir=dir)
+        file_list = self.sftp.listdir(dir)
         logger.info(f"Files in {dir}: {file_list}")
         return file_list
 
     def download(self, dir: str, name: str) -> bytes:
         """Load a file from a remote directory."""
-        file_info = self.client.get_file_info(file_name=name, remote_dir=dir)
-        file = self.client.get_file(file=file_info, remote_dir=dir)
-        file.file_stream.seek(0)
+        fh = io.BytesIO()
+        self.sftp.chdir(dir)
+        self.sftp.getfo(remotepath=name, fl=fh)
+        fh.seek(0)
         logger.info(f"File loaded: {name}")
-        return file.file_stream.read()
+        return fh.read()

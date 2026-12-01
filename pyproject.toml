@@ -15,19 +15,19 @@ classifiers = [
 dependencies = [
     "bookops-bpl-solr @ git+https://github.com/BookOps-CAT/bookops-bpl-solr.git",
     "bookops-marc @ git+https://github.com/BookOps-CAT/bookops-marc.git",
-    "bookops-nypl-platform @ git+https://github.com/BookOps-CAT/bookops-nypl-platform.git",   
-    "bookops-worldcat>=1.1.0",     
-    "fastapi[standard]>=0.115.6",    
-    "file-retriever @ git+https://github.com/BookOps-CAT/file-retriever.git",
+    "bookops-nypl-platform @ git+https://github.com/BookOps-CAT/bookops-nypl-platform.git",
+    "bookops-worldcat>=1.1.0",
+    "fastapi[standard]>=0.115.6",
     "google-api-python-client>=2.188.0",
-    "google-auth-oauthlib>=1.2.4",    
+    "google-auth-oauthlib>=1.2.4",
     "httpx2>=2.10.0",
     "itsdangerous>=2.2.0",
-    "paramiko>=4.0,<5.0.0",
+    "paramiko>=4.0",
     "psycopg[binary]>=3.3.8",
-    "sqlalchemy>=2.0.40",    
+    "sqlalchemy>=2.0.40",
     "sqlmodel>=0.0.24",
     "starlette>=1.3.1",
+    "types-paramiko>=5.1.0.20261122",
 ]
 
 [dependency-groups]

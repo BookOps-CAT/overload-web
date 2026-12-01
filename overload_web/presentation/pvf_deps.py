@@ -76,7 +76,7 @@ def remote_file_retriever(vendor: str) -> file_io.SFTPFileRetriever:
         username=os.environ["NSDROP_USER"],
         password=os.environ["NSDROP_PASSWORD"],
         host=os.environ["NSDROP_HOST"],
-        port=os.environ["NSDROP_PORT"],
+        port=int(os.environ["NSDROP_PORT"]),
     )
 
 

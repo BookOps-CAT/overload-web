@@ -46,7 +46,7 @@ def overrides(monkeypatch):
     monkeypatch.setattr(
         "overload_web.infrastructure.sierra_clients.FetcherFactory.make", fetcher
     )
-    monkeypatch.setattr("overload_web.infrastructure.file_io.Client", client)
+    monkeypatch.setattr("overload_web.infrastructure.file_io.SFTPFileRetriever", client)
     monkeypatch.setattr("overload_web.infrastructure.file_io.LocalFileStorage", storage)
 
 
