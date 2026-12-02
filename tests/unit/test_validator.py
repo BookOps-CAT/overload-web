@@ -3,6 +3,7 @@
 import pytest
 
 from overload_web.domain.pvf import services
+from overload_web.domain.pvf.exceptions import DuplicateBarcodeError
 
 
 class TestBarcodeValidator:
@@ -20,7 +21,7 @@ class TestBarcodeValidator:
         )
 
     def test_validate_unique_dupes(self):
-        with pytest.raises(ValueError) as exc:
+        with pytest.raises(DuplicateBarcodeError) as exc:
             self.VALIDATOR.validate_unique(
                 barcodes=[
                     ["333331234567890", "333330987654321"],

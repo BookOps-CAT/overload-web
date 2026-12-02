@@ -6,6 +6,7 @@ import pytest
 
 from overload_web.application.pvf import queries
 from overload_web.domain.pvf import commands, order_templates
+from overload_web.domain.pvf.exceptions import RecordNotFoundError
 from overload_web.infrastructure import tables
 from overload_web.presentation import schemas
 
@@ -35,8 +36,9 @@ def test_template_attrs():
 
 class TestTemplateService:
     def test_get_template(self, fake_uow):
-        template_obj = queries.get_order_template(uow=fake_uow, template_id=1)
-        assert template_obj is None
+        with pytest.raises(RecordNotFoundError) as exc:
+            queries.get_order_template(uow=fake_uow, template_id=1)
+        assert str(exc.value) == "OrderTemplate 1 not found."
 
     def test_list_templates(self, fake_uow):
         template_list = queries.list_order_templates(uow=fake_uow, offset=0, limit=20)
@@ -88,14 +90,12 @@ class TestTemplateService:
         bus.send(commands.UpdateOrderTemplate(template_id=1, data=template_patch))
         updated_template = queries.get_order_template(template_id=1, uow=uow)
         bus.send(commands.UpdateOrderTemplate(template_id=10, data=template_patch))
-        no_update = queries.get_order_template(template_id=10, uow=uow)
         assert updated_template.id == original_template.id
         assert updated_template.lang != original_template.lang
         assert (
             updated_template.primary_matchpoint != original_template.primary_matchpoint
         )
         assert updated_template.id == original_template.id
-        assert no_update is None
 
 
 class TestOrderTemplateHandlers:

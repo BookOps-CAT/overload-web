@@ -32,6 +32,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from overload_web.domain.pvf import matching, models, ports
+from overload_web.domain.pvf.exceptions import DuplicateBarcodeError
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +46,9 @@ class BarcodeValidator:
         barcode_counter = Counter(barcode_list)
         dupe_barcodes = [i for i, count in barcode_counter.items() if count > 1]
         if dupe_barcodes:
-            raise ValueError(f"Duplicate barcodes found in file: {dupe_barcodes}")
+            raise DuplicateBarcodeError(
+                f"Duplicate barcodes found in file: {dupe_barcodes}"
+            )
         return barcode_list
 
     def validate_preserved(

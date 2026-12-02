@@ -8,6 +8,7 @@ import paramiko
 import pytest
 
 from overload_web.domain.pvf import aggregate
+from overload_web.domain.pvf.exceptions import RecordNotFoundError
 from overload_web.infrastructure import file_io
 
 
@@ -185,9 +186,9 @@ class TestLocalFileStorage:
     def test_load_intermediate_records(self, tmp_path):
         path = tmp_path / "temp"
         storage = file_io.LocalFileStorage(base_path=path)
-        with pytest.raises(FileNotFoundError) as exc:
+        with pytest.raises(RecordNotFoundError) as exc:
             storage.load_intermediate_records(id="12345")
-        assert str(exc.value) == "No intermediate state found for 12345."
+        assert str(exc.value) == "bytes object 12345_state.pkl not found."
 
     def test_save(self, tmp_path):
         path = tmp_path / "temp"

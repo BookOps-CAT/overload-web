@@ -3,6 +3,7 @@
 from typing import Any
 
 from overload_web.domain.pvf import aggregate, files, models, order_templates, ports
+from overload_web.domain.pvf.exceptions import RecordNotFoundError
 
 
 def get_batch_data(
@@ -11,9 +12,11 @@ def get_batch_data(
     """Get all processed files and report data from a processed batch."""
     with uow:
         data = uow.processed_batches.get(workflow_id)
-        if not data:
-            raise ValueError(f"Batch not found in database for workflow {workflow_id}.")
-        return data
+        if data:
+            return data
+    raise RecordNotFoundError(
+        resource_type="ProcessedFileBatch", resource_id=workflow_id
+    )
 
 
 def get_detailed_report_data(
@@ -24,7 +27,9 @@ def get_detailed_report_data(
         data = uow.processed_batches.get(workflow_id)
         if data:
             return data.stats
-    return []
+    raise RecordNotFoundError(
+        resource_type="ProcessedFileBatch", resource_id=workflow_id
+    )
 
 
 def get_order_template(
@@ -33,7 +38,9 @@ def get_order_template(
     """Retrieve an order template by its ID."""
     with uow:
         data = uow.order_templates.get(id=template_id)
-        return order_templates.OrderTemplate(**data.model_dump()) if data else None
+        if data:
+            return order_templates.OrderTemplate(**data.model_dump())
+    raise RecordNotFoundError(resource_type="OrderTemplate", resource_id=template_id)
 
 
 def get_processed_file(
@@ -44,7 +51,7 @@ def get_processed_file(
         file = uow.processed_files.get(file_id)
         if file:
             return files.VendorFile(filename=file.filename, content=file.records)
-    return None
+    raise RecordNotFoundError(resource_type="ProcessedFile", resource_id=file_id)
 
 
 def get_workflow_state(
@@ -55,7 +62,7 @@ def get_workflow_state(
         data = uow.workflow_states.get(workflow_id)
         if data:
             return data
-    return None
+    raise RecordNotFoundError(resource_type="WorkflowState", resource_id=workflow_id)
 
 
 def get_processing_report(
@@ -75,7 +82,9 @@ def get_processing_report(
                 "processing_integrity": data.processing_integrity,
                 "call_number_report": data.call_number_report,
             }
-    return {}
+    raise RecordNotFoundError(
+        resource_type="ProcessedFileBatch", resource_id=workflow_id
+    )
 
 
 def list_order_templates(

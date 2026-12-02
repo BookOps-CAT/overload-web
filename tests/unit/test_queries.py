@@ -3,6 +3,7 @@
 import pytest
 
 from overload_web.application.pvf import queries
+from overload_web.domain.pvf.exceptions import RecordNotFoundError
 
 
 class TestQueries:
@@ -25,9 +26,9 @@ class TestQueries:
         )
 
     def test_get_batch_data_no_batch(self, fake_uow_no_data):
-        with pytest.raises(ValueError) as exc:
+        with pytest.raises(RecordNotFoundError) as exc:
             queries.get_batch_data(workflow_id="1", uow=fake_uow_no_data)
-        assert str(exc.value) == "Batch not found in database for workflow 1."
+        assert str(exc.value) == "ProcessedFileBatch 1 not found."
 
     def test_get_detailed_report_data(self, fake_uow):
         out = queries.get_detailed_report_data(workflow_id="1", uow=fake_uow)
@@ -49,8 +50,9 @@ class TestQueries:
         )
 
     def test_get_detailed_report_data_no_data(self, fake_uow_no_data):
-        out = queries.get_detailed_report_data(workflow_id="1", uow=fake_uow_no_data)
-        assert out == []
+        with pytest.raises(RecordNotFoundError) as exc:
+            queries.get_detailed_report_data(workflow_id="1", uow=fake_uow_no_data)
+        assert str(exc.value) == "ProcessedFileBatch 1 not found."
 
     def test_get_order_template(self, fake_uow):
         template = queries.get_order_template(template_id=1, uow=fake_uow)
@@ -71,24 +73,27 @@ class TestQueries:
         }
 
     def test_get_processing_report_no_data(self, fake_uow_no_data):
-        out = queries.get_processing_report(workflow_id="1", uow=fake_uow_no_data)
-        assert out == {}
+        with pytest.raises(RecordNotFoundError) as exc:
+            queries.get_processing_report(workflow_id="1", uow=fake_uow_no_data)
+        assert str(exc.value) == "ProcessedFileBatch 1 not found."
 
     def test_get_processed_file(self, fake_uow):
         out = queries.get_processed_file(file_id="1", uow=fake_uow)
         assert out.filename == "foo.mrc"
 
     def test_get_processed_file_no_data(self, fake_uow_no_data):
-        out = queries.get_processed_file(file_id="1", uow=fake_uow_no_data)
-        assert out is None
+        with pytest.raises(RecordNotFoundError) as exc:
+            queries.get_processed_file(file_id="1", uow=fake_uow_no_data)
+        assert str(exc.value) == "ProcessedFile 1 not found."
 
     def test_get_workflow_state(self, fake_uow):
         out = queries.get_workflow_state(workflow_id="1", uow=fake_uow)
         assert out.status is not None
 
     def test_get_workflow_state_no_data(self, fake_uow_no_data):
-        out = queries.get_workflow_state(workflow_id="1", uow=fake_uow_no_data)
-        assert out is None
+        with pytest.raises(RecordNotFoundError) as exc:
+            queries.get_workflow_state(workflow_id="1", uow=fake_uow_no_data)
+        assert str(exc.value) == "WorkflowState 1 not found."
 
     def test_list_order_templates(self, fake_uow):
         templates = queries.list_order_templates(uow=fake_uow, offset=0, limit=20)
