@@ -5,6 +5,7 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow  # type: ignore
 
 from overload_web.application.pvf.report_service import WriteOutputReport
+from overload_web.domain.pvf.exceptions import GoogleSheetsReportError
 from overload_web.infrastructure import reporter
 
 
@@ -110,9 +111,9 @@ class TestReporter:
         assert "API token not found. Running credential config flow." in caplog.text
 
     def test_configure_sheet_invalid_creds(self, mock_config_invalid_creds, caplog):
-        with pytest.raises(ValueError):
+        with pytest.raises(GoogleSheetsReportError) as exc:
             self.REPORT_HANDLER.configure_sheet()
-        assert "Unable to configure google sheet API credentials." in caplog.text
+        assert str(exc.value) == "Unable to configure google sheet API credentials."
 
     def test_prep_report(self):
         prepped_report = self.REPORT_HANDLER.prep_report(
@@ -137,11 +138,11 @@ class TestReporter:
         assert prepped_report == []
 
     def test_write_data_to_sheet_timeout_error(self, mock_sheet_timeout_error, caplog):
-        self.REPORT_HANDLER.write_report(
-            [["BTSERIES", "9781234567890", "12345", "[]", "Foo", "Bar", "False"]]
-        )
-        assert "Unable to send data to google sheet:" in caplog.text
-        assert "Data not written to sheet." in caplog.text
+        with pytest.raises(GoogleSheetsReportError) as exc:
+            self.REPORT_HANDLER.write_report(
+                [["BTSERIES", "9781234567890", "12345", "[]", "Foo", "Bar", "False"]]
+            )
+        assert str(exc.value) == "Unable to send data to google sheet: "
 
     def test_write_data_to_sheet(self, mocker, caplog):
         mock = mocker.Mock()

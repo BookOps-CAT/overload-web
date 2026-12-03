@@ -3,10 +3,10 @@
 import copy
 
 import pytest
-from bookops_worldcat.errors import BookopsWorldcatError
 
 from overload_web.application.wc2s import match
 from overload_web.domain.wc2s import oclc_matcher, worldcat
+from overload_web.domain.wc2s.exceptions import WorldcatQueryError
 from overload_web.infrastructure import marc_handler, oclc
 
 
@@ -47,7 +47,7 @@ class TestWorldcatFetcher:
     @pytest.mark.parametrize("library", ["bpl", "nypl"])
     def test_get_brief_bibs_by_id_error(self, mock_wc_session_error, library):
         fetcher = oclc.WorldcatFetcher(session=oclc.OclcSession(library=library))
-        with pytest.raises(BookopsWorldcatError):
+        with pytest.raises(WorldcatQueryError):
             fetcher.get_brief_bibs_by_id(
                 params={
                     "q": "sn=1",
@@ -68,7 +68,7 @@ class TestWorldcatFetcher:
     @pytest.mark.parametrize("library", ["bpl", "nypl"])
     def test_get_full_bib_by_id_error(self, mock_wc_session_error, library):
         fetcher = oclc.WorldcatFetcher(session=oclc.OclcSession(library=library))
-        with pytest.raises(BookopsWorldcatError):
+        with pytest.raises(WorldcatQueryError):
             fetcher.get_full_bib_by_id(oclc_number=1)
 
     @pytest.mark.parametrize("library", ["bpl", "nypl"])
@@ -84,7 +84,7 @@ class TestWorldcatFetcher:
     @pytest.mark.parametrize("library", ["bpl", "nypl"])
     def test_get_full_bib_json_by_id_error(self, mock_wc_session_error, library):
         fetcher = oclc.WorldcatFetcher(session=oclc.OclcSession(library=library))
-        with pytest.raises(BookopsWorldcatError):
+        with pytest.raises(WorldcatQueryError):
             fetcher.get_full_bib_json_by_id(oclc_number=1)
 
 

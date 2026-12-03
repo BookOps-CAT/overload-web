@@ -5,6 +5,7 @@ from contextlib import nullcontext as does_not_raise
 import pytest
 from requests.exceptions import Timeout
 
+from overload_web.domain.pvf.exceptions import SierraClientError
 from overload_web.infrastructure import sierra_clients
 
 
@@ -49,7 +50,7 @@ class TestSierraBibFetcher:
 
     def test_get_bibs_by_id_invalid_matchpoint(self, mock_sierra_session, caplog):
         fetcher = sierra_clients.SierraBibFetcher(session=mock_sierra_session)
-        with pytest.raises(ValueError) as exc:
+        with pytest.raises(SierraClientError) as exc:
             fetcher.get_bibs_by_id(value="123456789", key="bar")
         assert "Unsupported query matchpoint: 'bar'" in caplog.text
         assert "Invalid matchpoint: 'bar'. Available matchpoints are:" in str(exc.value)
@@ -82,24 +83,24 @@ class TestSierraBibFetcher:
         mock = mocker.Mock(side_effect=sierra_clients.BookopsSolrError)
         mocker.patch.object(mock_sierra_session, "_get_bibs_by_isbn", mock)
         fetcher = sierra_clients.SierraBibFetcher(session=mock_sierra_session)
-        with pytest.raises(sierra_clients.BookopsSolrError):
+        with pytest.raises(SierraClientError) as exc:
             fetcher.get_bibs_by_id(value="123456789", key="isbn")
-        assert "BookopsSolrError while running Sierra queries." in caplog.text
+        assert str(exc.value) == "BookopsSolrError while running Sierra queries."
 
     def test_get_bibs_by_id_nypl_error(self, mock_sierra_session, mocker, caplog):
         mock = mocker.Mock(side_effect=sierra_clients.BookopsPlatformError)
         mocker.patch.object(mock_sierra_session, "_get_bibs_by_isbn", mock)
         fetcher = sierra_clients.SierraBibFetcher(session=mock_sierra_session)
-        with pytest.raises(sierra_clients.BookopsPlatformError):
+        with pytest.raises(SierraClientError) as exc:
             fetcher.get_bibs_by_id(value="123456789", key="isbn")
-        assert "BookopsPlatformError while running Sierra queries." in caplog.text
+        assert str(exc.value) == "BookopsPlatformError while running Sierra queries."
 
     @pytest.mark.parametrize(
         "library,expectation",
         [
             ("nypl", does_not_raise()),
             ("bpl", does_not_raise()),
-            ("foo", pytest.raises(ValueError)),
+            ("foo", pytest.raises(SierraClientError)),
         ],
     )
     def test_fetcher_factory(self, mock_sierra_session, library, expectation):
@@ -109,6 +110,6 @@ class TestSierraBibFetcher:
     def test_fetcher_factory_platform_error(self, mocker):
         mock = mocker.Mock(side_effect=Timeout)
         mocker.patch("requests.post", mock)
-        with pytest.raises(sierra_clients.BookopsPlatformError) as exc:
+        with pytest.raises(SierraClientError) as exc:
             sierra_clients.FetcherFactory.make(library="nypl")
         assert "Trouble connecting: " in str(exc.value)

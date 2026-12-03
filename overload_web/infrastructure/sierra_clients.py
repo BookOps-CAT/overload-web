@@ -34,6 +34,7 @@ from bookops_bpl_solr import BookopsSolrError, SolrSession
 from bookops_nypl_platform import BookopsPlatformError, PlatformSession, PlatformToken
 
 from overload_web.domain.pvf import ports
+from overload_web.domain.pvf.exceptions import SierraClientError
 
 from .. import __title__, __version__
 
@@ -50,15 +51,16 @@ class FetcherFactory:
         """Create a SierraBibFetcher with an appropriate SierraSession object."""
         client: SierraSessionProtocol
         if library not in ["bpl", "nypl"]:
-            raise ValueError(f"Invalid library: {library}. Must be 'bpl' or 'nypl'")
+            raise SierraClientError(
+                f"Invalid library: {library}. Must be 'bpl' or 'nypl'"
+            )
         elif library == "bpl":
             client = BPLSolrSession()
         else:
             try:
                 client = NYPLPlatformSession()
             except BookopsPlatformError as exc:
-                logger.error(f"Trouble connecting: {exc}")
-                raise
+                raise SierraClientError(f"Trouble connecting: {exc}") from exc
         return SierraBibFetcher(client)
 
 
@@ -100,7 +102,7 @@ class SierraBibFetcher(ports.BibFetcher):
 
         if key not in match_methods:
             logger.error(f"Unsupported query matchpoint: '{key}'")
-            raise ValueError(
+            raise SierraClientError(
                 f"Invalid matchpoint: '{key}'. Available matchpoints are: "
                 f"{sorted(match_methods.keys())}"
             )
@@ -115,8 +117,9 @@ class SierraBibFetcher(ports.BibFetcher):
             )
             response = match_methods[key](value)
         except (BookopsPlatformError, BookopsSolrError) as exc:
-            logger.error(f"{exc.__class__.__name__} while running Sierra queries.")
-            raise
+            raise SierraClientError(
+                f"{exc.__class__.__name__} while running Sierra queries."
+            ) from exc
         bibs.extend(self.session._parse_response(response))
         return bibs
 

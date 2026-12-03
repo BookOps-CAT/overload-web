@@ -180,12 +180,6 @@ class SourceData:
 class RecordEvaluator:
     """Evaluates the results returned by queries to the Metadata API."""
 
-    CAT_LEVELS = {
-        "1": [" ", "I", "4"],
-        "2": [" ", "I", "4", "M", "K", "7", "1", "2"],
-        "3": [" ", "I", "4", "M", "K", "7", "1", "2", "3", "8"],
-    }
-
     def __init__(self, record_level: str) -> None:
         """Initialize a `RecordEvaluator` object.
 
@@ -193,12 +187,17 @@ class RecordEvaluator:
             record_level: the level of cataloging required for successful matches.
 
         """
+        self.cat_levels = {
+            "1": [" ", "I", "4"],
+            "2": [" ", "I", "4", "M", "K", "7", "1", "2"],
+            "3": [" ", "I", "4", "M", "K", "7", "1", "2", "3", "8"],
+        }
         self.record_level = record_level
 
     @property
     def valid_cat_levels(self) -> list[str]:
         """Cataloging levels (Leader[17]) that would be valid for successful matches."""
-        return self.CAT_LEVELS[self.record_level]
+        return self.cat_levels[self.record_level]
 
     def parse_responses(
         self, responses: list[dict[str, Any]]
@@ -261,15 +260,15 @@ class RecordEvaluator:
             if response.cat_level not in self.valid_cat_levels:
                 status = MatchStatus.FAILED_USER_CRITERIA
 
-            elif source.action == Action.UPGRADE and (
-                not response.update_datetime or not source.update_datetime
-            ):
-                status = MatchStatus.FAILED_GLOBAL_CRITERIA
             elif (
                 source.action == Action.UPGRADE
-                and response.update_datetime
-                and source.update_datetime
-                and source.update_datetime > response.update_datetime
+                and (not response.update_datetime or not source.update_datetime)
+                or (
+                    source.action == Action.UPGRADE
+                    and response.update_datetime
+                    and source.update_datetime
+                    and source.update_datetime > response.update_datetime
+                )
             ):
                 status = MatchStatus.FAILED_GLOBAL_CRITERIA
             else:

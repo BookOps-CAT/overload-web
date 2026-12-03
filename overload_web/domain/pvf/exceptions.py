@@ -31,7 +31,3 @@ class RecordNotFoundError(BaseDomainError):
 
 class SierraClientError(BaseDomainError):
     """Error raised from bookops-nypl-platform or bookops-bpl-solr errors."""
-
-
-class WorldcatQueryError(BaseDomainError):
-    """Error raised when bookops-worldcat raises an error."""

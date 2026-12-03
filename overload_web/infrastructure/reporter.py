@@ -21,6 +21,7 @@ from googleapiclient.discovery import build  # type: ignore
 from googleapiclient.errors import HttpError  # type: ignore
 
 from overload_web.domain.pvf import ports
+from overload_web.domain.pvf.exceptions import GoogleSheetsReportError
 
 logger = logging.getLogger(__name__)
 
@@ -74,9 +75,10 @@ class GoogleSheetsReporter(ports.ReportWriter):
                 flow = InstalledAppFlow.from_client_config(flow_dict, scopes)
                 creds = flow.run_local_server()
             return creds
-        except (ValueError, RefreshError):
-            logger.error("Unable to configure google sheet API credentials.")
-            raise
+        except (ValueError, RefreshError) as exc:
+            raise GoogleSheetsReportError(
+                "Unable to configure google sheet API credentials."
+            ) from exc
 
     def prep_report(self, data: list[dict[str, Any]]) -> list[list[str]]:
         """Prep output for google sheet.
@@ -130,6 +132,7 @@ class GoogleSheetsReporter(ports.ReportWriter):
             )
             logger.info(f"Data written to Google Sheet: {result}")
             return
-        except (HttpError, TimeoutError) as e:
-            logger.error(f"Unable to send data to google sheet: {e}")
-        logger.error("Data not written to sheet.")
+        except (HttpError, TimeoutError) as exc:
+            raise GoogleSheetsReportError(
+                f"Unable to send data to google sheet: {exc}"
+            ) from exc

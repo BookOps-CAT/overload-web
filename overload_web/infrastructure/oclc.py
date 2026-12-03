@@ -11,6 +11,7 @@ from bookops_worldcat.errors import BookopsWorldcatError
 from requests import Request, Response
 
 from overload_web.domain.wc2s import ports
+from overload_web.domain.wc2s.exceptions import WorldcatQueryError
 
 from .. import __title__, __version__
 
@@ -39,8 +40,9 @@ class WorldcatFetcher(MetadataSession, ports.OCLCBibFetcher):
         try:
             response = self.session._brief_bibs_get_by_id(params=params)
         except BookopsWorldcatError as exc:
-            logger.error(f"{exc.__class__.__name__} while running Worldcat queries.")
-            raise
+            raise WorldcatQueryError(
+                f"{exc.__class__.__name__} while running Worldcat queries."
+            ) from exc
         return self.session._parse_brief_record_response(response)
 
     def get_full_bib_by_id(self, oclc_number: str) -> bytes:
@@ -49,8 +51,9 @@ class WorldcatFetcher(MetadataSession, ports.OCLCBibFetcher):
             response = self.session._full_bib_get_by_id(oclc_number)
             return response.content
         except BookopsWorldcatError as exc:
-            logger.error(f"{exc.__class__.__name__} while running Worldcat queries.")
-            raise
+            raise WorldcatQueryError(
+                f"{exc.__class__.__name__} while running Worldcat queries."
+            ) from exc
 
     def get_full_bib_json_by_id(self, oclc_number: str) -> dict[str, Any]:
         """Retrieve a full MARC record in JSON for a given OCLC number."""
@@ -58,8 +61,9 @@ class WorldcatFetcher(MetadataSession, ports.OCLCBibFetcher):
             response = self.session._full_bib_json_get_by_id(oclc_number)
             return response.json()
         except BookopsWorldcatError as exc:
-            logger.error(f"{exc.__class__.__name__} while running Worldcat queries.")
-            raise
+            raise WorldcatQueryError(
+                f"{exc.__class__.__name__} while running Worldcat queries."
+            ) from exc
 
 
 class OclcSession(MetadataSession):
