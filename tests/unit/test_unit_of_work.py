@@ -6,6 +6,7 @@ import pytest
 from sqlmodel import SQLModel, create_engine
 
 from overload_web.domain.pvf import aggregate, files, models, order_templates
+from overload_web.domain.shared.exceptions import ClosedSQLModelSessionError
 from overload_web.infrastructure import unit_of_work
 
 logger = logging.getLogger(__name__)
@@ -32,7 +33,7 @@ class TestSqlModelUnitOfWork:
         with uow:
             assert uow.session is not None
             uow._session = None
-        with pytest.raises(RuntimeError) as exc:
+        with pytest.raises(ClosedSQLModelSessionError) as exc:
             uow.session
         assert (
             str(exc.value)

@@ -5,6 +5,7 @@ import copy
 import pytest
 
 from overload_web.domain.pvf import matching, models, sierra_responses
+from overload_web.domain.shared.exceptions import MissingDomainAttributeError
 
 
 @pytest.fixture
@@ -274,7 +275,7 @@ class TestDetermineCatalogAction:
 
     @pytest.mark.workflow(record_type="sel", library="nypl", collection="BL")
     def test_catalog_action_unassigned_attr(self, stub_bib):
-        with pytest.raises(AttributeError) as exc:
+        with pytest.raises(MissingDomainAttributeError) as exc:
             stub_bib.action
         assert str(exc.value) == "CatalogAction has not been assigned to the DomainBib"
 

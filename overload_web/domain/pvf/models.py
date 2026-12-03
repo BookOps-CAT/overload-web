@@ -10,6 +10,7 @@ from enum import StrEnum
 from typing import Any
 
 from overload_web.domain.shared import models
+from overload_web.domain.shared.exceptions import MissingDomainAttributeError
 
 logger = logging.getLogger(__name__)
 
@@ -124,7 +125,9 @@ class DomainBib:
     def action(self) -> str:
         """`CatalogAction` obj assigned bib after analysis. Only present after match."""
         if self._action is None:
-            raise AttributeError("CatalogAction has not been assigned to the DomainBib")
+            raise MissingDomainAttributeError(
+                "CatalogAction has not been assigned to the DomainBib"
+            )
         return self._action
 
     @action.setter

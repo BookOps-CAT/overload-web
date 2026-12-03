@@ -23,7 +23,7 @@ api_router = APIRouter()
 
 @api_router.get("/workflow", response_class=HTMLResponse)
 def initialize_workflow(
-    request: Request, bus: Annotated[Any, Depends(pvf_deps.get_message_bus)]
+    bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
 ) -> HTMLResponse:
     """Initialize a workflow for processing vendor files."""
     workflow_id = str(uuid.uuid4())

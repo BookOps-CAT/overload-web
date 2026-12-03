@@ -3,6 +3,7 @@
 import pytest
 
 from overload_web.domain.pvf import models, services
+from overload_web.domain.shared.exceptions import MissingDomainAttributeError
 from overload_web.infrastructure import sierra_clients
 
 
@@ -80,7 +81,7 @@ class TestBibMatcher:
     @pytest.mark.workflow(library="nypl", collection="RL", record_type="cat")
     def test_match_full_no_vendor_index(self, mock_bib, stub_matcher):
         mock_bib.vendor_info = None
-        with pytest.raises(ValueError) as exc:
+        with pytest.raises(MissingDomainAttributeError) as exc:
             stub_matcher.match_full_record(record=mock_bib, library="nypl")
         assert str(exc.value) == "Vendor index required for cataloging workflow."
 

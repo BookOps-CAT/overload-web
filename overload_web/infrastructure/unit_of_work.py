@@ -11,6 +11,7 @@ from sqlalchemy import Engine
 from sqlmodel import Session, SQLModel, select
 
 from overload_web.domain.pvf import ports
+from overload_web.domain.shared.exceptions import ClosedSQLModelSessionError
 from overload_web.infrastructure import tables
 
 logger = logging.getLogger(__name__)
@@ -47,7 +48,7 @@ class SqlModelUnitOfWork(ports.UnitOfWorkProtocol):
         opening a context manager.
         """
         if self._session is None:
-            raise RuntimeError(
+            raise ClosedSQLModelSessionError(
                 "Cannot access session attribute outside of an active 'with' block."
             )
         return self._session

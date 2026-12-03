@@ -32,7 +32,10 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from overload_web.domain.pvf import matching, models, ports
-from overload_web.domain.shared.exceptions import DuplicateBarcodeError
+from overload_web.domain.shared.exceptions import (
+    DuplicateBarcodeError,
+    MissingDomainAttributeError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -174,11 +177,14 @@ class BibMatcher:
             responses, or an empty list if no matches were found.
 
         Raises:
-            ValueError: if the value of a record's `vendor_info` attribute is None.
+            MissingDomainAttributeError: if the value of a record's `vendor_info`
+            attribute is None.
 
         """
         if record.vendor_info is None:
-            raise ValueError("Vendor index required for cataloging workflow.")
+            raise MissingDomainAttributeError(
+                "Vendor index required for cataloging workflow."
+            )
         fetcher = self.fetcher_factory(library)
         responses: Sequence[dict[str, Any]] = self._match_bib(
             fetcher=fetcher, record=record, matchpoints=record.vendor_info.matchpoints
