@@ -5,7 +5,7 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow  # type: ignore
 
 from overload_web.application.pvf.report_service import WriteOutputReport
-from overload_web.domain.pvf.exceptions import GoogleSheetsReportError
+from overload_web.domain.shared.exceptions import GoogleSheetsReportError
 from overload_web.infrastructure import reporter
 
 

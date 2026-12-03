@@ -20,7 +20,7 @@ from typing import Any
 import paramiko
 
 from overload_web.domain.pvf import aggregate, ports
-from overload_web.domain.pvf.exceptions import RecordNotFoundError
+from overload_web.domain.shared.exceptions import RecordNotFoundError
 
 logger = logging.getLogger(__name__)
 

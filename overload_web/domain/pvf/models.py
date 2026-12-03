@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
-from overload_web.domain import shared
+from overload_web.domain.shared import models
 
 logger = logging.getLogger(__name__)
 
@@ -28,10 +28,10 @@ class DomainBib:
     def __init__(
         self,
         binary_data: bytes,
-        collection: shared.Collection | str | None,
-        library: shared.LibrarySystem | str,
+        collection: models.Collection | str | None,
+        library: models.LibrarySystem | str,
         parsed_fields: list[ParsedField] | list[dict[str, Any]],
-        record_type: shared.RecordType | str,
+        record_type: models.RecordType | str,
         title: str,
         barcodes: list[str] | None = None,
         bib_id: str | None = None,
@@ -101,18 +101,18 @@ class DomainBib:
         self.bib_id = bib_id
         self.binary_data = binary_data
         self.branch_call_number = branch_call_number
-        self.collection = shared.Collection(collection).upper() if collection else None
+        self.collection = models.Collection(collection).upper() if collection else None
         self.command_tag = command_tag
         self.control_number = control_number
         self.isbn = isbn
-        self.library = shared.LibrarySystem(library)
+        self.library = models.LibrarySystem(library)
         self.oclc_number = oclc_number
         self.orders = orders if orders else []
         self.parsed_fields = [
             i if isinstance(i, ParsedField) else ParsedField(**i) for i in parsed_fields
         ]
         self.research_call_number = research_call_number
-        self.record_type = shared.RecordType(record_type)
+        self.record_type = models.RecordType(record_type)
         self.title = title
         self.upc = upc
         self.update_date = update_date

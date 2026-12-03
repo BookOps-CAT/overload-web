@@ -32,7 +32,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from overload_web.domain.pvf import matching, models, ports
-from overload_web.domain.pvf.exceptions import DuplicateBarcodeError
+from overload_web.domain.shared.exceptions import DuplicateBarcodeError
 
 logger = logging.getLogger(__name__)
 

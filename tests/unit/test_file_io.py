@@ -8,7 +8,7 @@ import paramiko
 import pytest
 
 from overload_web.domain.pvf import aggregate
-from overload_web.domain.pvf.exceptions import RecordNotFoundError
+from overload_web.domain.shared.exceptions import RecordNotFoundError
 from overload_web.infrastructure import file_io
 
 

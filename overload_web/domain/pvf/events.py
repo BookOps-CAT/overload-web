@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from overload_web.domain.shared import Event
+from overload_web.domain.shared.models import Event
 
 
 @dataclass

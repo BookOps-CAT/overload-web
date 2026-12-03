@@ -6,7 +6,7 @@ import pytest
 
 from overload_web.application.pvf import queries
 from overload_web.domain.pvf import commands, order_templates
-from overload_web.domain.pvf.exceptions import RecordNotFoundError
+from overload_web.domain.shared.exceptions import RecordNotFoundError
 from overload_web.infrastructure import tables
 from overload_web.presentation import schemas
 

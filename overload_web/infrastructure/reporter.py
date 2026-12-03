@@ -21,7 +21,7 @@ from googleapiclient.discovery import build  # type: ignore
 from googleapiclient.errors import HttpError  # type: ignore
 
 from overload_web.domain.pvf import ports
-from overload_web.domain.pvf.exceptions import GoogleSheetsReportError
+from overload_web.domain.shared.exceptions import GoogleSheetsReportError
 
 logger = logging.getLogger(__name__)
 

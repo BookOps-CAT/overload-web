@@ -5,8 +5,8 @@ import copy
 import pytest
 
 from overload_web.application.wc2s import match
+from overload_web.domain.shared.exceptions import WorldcatQueryError
 from overload_web.domain.wc2s import oclc_matcher, worldcat
-from overload_web.domain.wc2s.exceptions import WorldcatQueryError
 from overload_web.infrastructure import marc_handler, oclc
 
 

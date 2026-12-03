@@ -5,7 +5,7 @@ from contextlib import nullcontext as does_not_raise
 import pytest
 from requests.exceptions import Timeout
 
-from overload_web.domain.pvf.exceptions import SierraClientError
+from overload_web.domain.shared.exceptions import SierraClientError
 from overload_web.infrastructure import sierra_clients
 
 

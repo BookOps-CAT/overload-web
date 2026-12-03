@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from overload_web.domain.shared import Command, Event
+from overload_web.domain.shared.models import Command, Event
 from overload_web.infrastructure import message_bus
 
 logger = logging.getLogger(__name__)

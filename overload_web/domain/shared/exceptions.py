@@ -5,12 +5,28 @@ class BaseDomainError(Exception):
     """Base exception for all errors."""
 
 
+class MessageBusError(Exception):
+    """Base exception for message bus routing and execution errors."""
+
+
+class ClosedSQLModelSessionError(BaseDomainError):
+    """Error raised when attempting an db request on a closed SQLModel Session."""
+
+
 class DuplicateBarcodeError(BaseDomainError):
     """Error raised when duplicate barcodes are found in an incoming file."""
 
 
 class GoogleSheetsReportError(BaseDomainError):
     """Error raised when unable to write report to Google Sheet."""
+
+
+class MissingDomainAttributeError(BaseDomainError):
+    """Error raised when vendor index is missing during cataloging workflow."""
+
+
+class UnregisteredCommandError(MessageBusError):
+    """Raised when a command has no registered handler on the message bus."""
 
 
 class RecordNotFoundError(BaseDomainError):
@@ -31,3 +47,7 @@ class RecordNotFoundError(BaseDomainError):
 
 class SierraClientError(BaseDomainError):
     """Error raised from bookops-nypl-platform or bookops-bpl-solr errors."""
+
+
+class WorldcatQueryError(BaseDomainError):
+    """Error raised when bookops-worldcat raises an error."""

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from overload_web.domain.pvf import order_templates
-from overload_web.domain.shared import Command
+from overload_web.domain.shared.models import Command
 
 
 @dataclass

@@ -3,7 +3,7 @@
 import pytest
 
 from overload_web.domain.pvf import services
-from overload_web.domain.pvf.exceptions import DuplicateBarcodeError
+from overload_web.domain.shared.exceptions import DuplicateBarcodeError
 
 
 class TestBarcodeValidator:

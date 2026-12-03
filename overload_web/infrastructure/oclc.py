@@ -10,8 +10,8 @@ from bookops_worldcat import MetadataSession, WorldcatAccessToken
 from bookops_worldcat.errors import BookopsWorldcatError
 from requests import Request, Response
 
+from overload_web.domain.shared.exceptions import WorldcatQueryError
 from overload_web.domain.wc2s import ports
-from overload_web.domain.wc2s.exceptions import WorldcatQueryError
 
 from .. import __title__, __version__
 

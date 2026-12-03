@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Literal
 
-from overload_web.domain import shared
+from overload_web.domain.shared import models
 
 
 class Action(StrEnum):
@@ -158,10 +158,10 @@ class MatchedResultFull:
 class SourceData:
     """A domain model representing a Worldcat2Sierra query."""
 
-    collection: shared.Collection | None
+    collection: models.Collection | None
     id: str
     id_type: IdType
-    library: shared.LibrarySystem
+    library: models.LibrarySystem
     material_type: MaterialType
     action: Action
     record_level: str
