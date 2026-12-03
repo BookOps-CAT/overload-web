@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from overload_web.presentation import (
+    error_handlers,
     files,
     frontend,
     order_templates,
@@ -57,6 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 app = FastAPI(lifespan=lifespan)
 
+error_handlers.register_exception_handlers(app=app)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 

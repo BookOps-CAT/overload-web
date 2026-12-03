@@ -64,8 +64,8 @@ textarea {
   --success-bg: color-mix(in oklab, var(--success-text) 10%, var(--surface-color));
   --warning-text: #b45309;
   --warning-bg: color-mix(in oklab, var(--warning-text) 10%, var(--surface-color));
-  --danger-text: color-mix(in oklab, var(--nypl-brand-color) 75%, var(--neutral-dark));
-  --danger-bg: color-mix(in oklab, var(--nypl-brand-color) 10%, var(--surface-color));
+  --error-text: color-mix(in oklab, var(--nypl-brand-color) 75%, var(--neutral-dark));
+  --error-bg: color-mix(in oklab, var(--nypl-brand-color) 10%, var(--surface-color));
 
   /* Other Color Pairs */
   --download-text: #2563eb;
@@ -141,9 +141,9 @@ strong {
   font-size: var(--font-sm);
 }
 
-.status-danger {
-  color: var(--danger-text);
-  background-color: var(--danger-bg);
+.status-error {
+  color: var(--error-text);
+  background-color: var(--error-bg);
   border: var(--border-semantic);
 }
 
@@ -935,4 +935,47 @@ details[open] > summary::after {
 .dropzone-subtitle {
   font-size: var(--font-xs);
   color: var(--secondary-text-color);
+}
+
+/* Alerts & Error Messages */
+.alert {
+  border-radius: var(--radius-md);
+  border: var(--border-semantic);
+  font-size: var(--font-sm);
+}
+
+.alert:not([open]) {
+  display: none;
+}
+
+.alert summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  cursor: pointer;
+}
+
+.alert summary::-webkit-details-marker,
+.alert summary::after {
+  display: none;
+}
+
+.alert-warning {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.alert-error {
+  background-color: var(--error-bg);
+  color: var(--error-text);
+}
+
+.alert-dismiss {
+  font-size: var(--font-xs);
+  font-weight: var(--semi-bold);
+  text-decoration: underline;
+  flex-shrink: 0;
 }

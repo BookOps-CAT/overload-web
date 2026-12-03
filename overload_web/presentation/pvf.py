@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse
 
 from overload_web.application.pvf import queries
 from overload_web.domain.pvf import commands, models
+from overload_web.domain.shared.exceptions import WorkflowFailedError
 from overload_web.presentation import pvf_deps, schemas
 from overload_web.presentation.templates import templates
 from overload_web.presentation.utils import safe_html
@@ -105,8 +106,6 @@ def workflow_status_check(
 ) -> HTMLResponse:
     """HTMX endpoint to poll workflow progress."""
     state = queries.get_workflow_state(workflow_id=workflow_id, uow=uow)
-    if not state:
-        return HTMLResponse("<div class='error'>Workflow not found.</div>")
     if state.status == models.WorkflowStatus.COMPLETED:
         batch = queries.get_batch_data(workflow_id=state.id, uow=uow)
         return templates.TemplateResponse(
@@ -129,11 +128,9 @@ def workflow_status_check(
             headers={"HX-Trigger": "workflowCompleted"},
         )
     elif state.status == models.WorkflowStatus.FAILED:
-        html_str = safe_html(
-            "<div class='error'>Error: {error_message}</div>",
-            error_message=state.error_message,
+        raise WorkflowFailedError(
+            "An error occurred while processing the vendor file(s)."
         )
-        return HTMLResponse(html_str)
     partial = """
     <div hx-get="/pvf/workflow/{workflow_id}/status"
         hx-trigger="every 1s"

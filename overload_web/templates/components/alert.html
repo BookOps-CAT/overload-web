@@ -1,0 +1,11 @@
+<div id="global-alert-region" aria-live="polite">
+  <details class='alert alert-{{ level | default("error") }}' open role="alert">
+    <summary>
+      <div class="flex-col gap-2xs">
+        <strong>{{ title }}</strong>
+        <span>{{ message }}</span>
+      </div>
+      <span class="alert-dismiss">Dismiss</span>
+    </summary>
+  </details>
+</div>

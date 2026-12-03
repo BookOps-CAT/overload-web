@@ -77,26 +77,30 @@
   </details>
 {% endmacro %}
 {% macro report_table(report) %}
-  <div class="table-container">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th scope="col" class="table-heading">#</th>
-          {% for key in report[0].keys() %}
-            <th scope="col" class="table-heading">{{ " ".join(key.title().split("_")) }}</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in report %}
+  {% if report %}
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
           <tr>
-            <th scope="row">{{ loop.index }}</th>
-            {% for value in row.values() %}
-              <td title="{{ value }}"><span class="cell-clamp">{{ value }}</span></td>
+            <th scope="col" class="table-heading">#</th>
+            {% for key in report[0].keys() %}
+              <th scope="col" class="table-heading">{{ " ".join(key.title().split("_")) }}</th>
             {% endfor %}
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          {% for row in report %}
+            <tr>
+              <th scope="row">{{ loop.index }}</th>
+              {% for value in row.values() %}
+                <td title="{{ value }}"><span class="cell-clamp">{{ value }}</span></td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No report data available.</p>
+  {% endif %}
 {% endmacro %}

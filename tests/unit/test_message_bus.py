@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+from overload_web.domain.shared.exceptions import UnregisteredCommandError
 from overload_web.domain.shared.models import Command, Event
 from overload_web.infrastructure import message_bus
 
@@ -68,7 +69,7 @@ class TestMessageBus:
 
     def test_send_missing_handler(self):
         bus = message_bus.MessageBus()
-        with pytest.raises(ValueError) as exc:
+        with pytest.raises(UnregisteredCommandError) as exc:
             bus.send(StubCommand(id="foo"))
         assert str(exc.value) == "No handler registered for command StubCommand."
 

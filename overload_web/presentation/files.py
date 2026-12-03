@@ -7,7 +7,7 @@ import logging
 import urllib.parse
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 
 from overload_web.application.pvf import queries
@@ -99,10 +99,6 @@ def download_file(
 
     """
     file = queries.get_processed_file(uow=uow, file_id=file_id)
-    if not file:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="File not found"
-        )
     encoded_name = urllib.parse.quote(file.filename)
     byte_stream = io.BytesIO(file.content)
     return StreamingResponse(

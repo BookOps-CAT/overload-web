@@ -5,10 +5,6 @@ class BaseDomainError(Exception):
     """Base exception for all errors."""
 
 
-class MessageBusError(Exception):
-    """Base exception for message bus routing and execution errors."""
-
-
 class ClosedSQLModelSessionError(BaseDomainError):
     """Error raised when attempting an db request on a closed SQLModel Session."""
 
@@ -23,10 +19,6 @@ class GoogleSheetsReportError(BaseDomainError):
 
 class MissingDomainAttributeError(BaseDomainError):
     """Error raised when vendor index is missing during cataloging workflow."""
-
-
-class UnregisteredCommandError(MessageBusError):
-    """Raised when a command has no registered handler on the message bus."""
 
 
 class RecordNotFoundError(BaseDomainError):
@@ -47,6 +39,14 @@ class RecordNotFoundError(BaseDomainError):
 
 class SierraClientError(BaseDomainError):
     """Error raised from bookops-nypl-platform or bookops-bpl-solr errors."""
+
+
+class UnregisteredCommandError(BaseDomainError):
+    """Raised when a command has no registered handler on the message bus."""
+
+
+class WorkflowFailedError(BaseDomainError):
+    """Error raised when processing workflow fails."""
 
 
 class WorldcatQueryError(BaseDomainError):

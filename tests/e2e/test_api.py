@@ -2,8 +2,8 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import ValidationError
 from sqlmodel import create_engine
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from overload_web.application.pvf import file_handling, queries, report_service
 from overload_web.domain.pvf import files
@@ -52,7 +52,7 @@ def overrides(monkeypatch):
 
 @pytest.mark.usefixtures("overrides")
 class TestApp:
-    client = TestClient(app)
+    client = TestClient(app, raise_server_exceptions=False)
     app.state.engine = create_engine("sqlite:///:memory:")
     base_url = client.base_url
 
@@ -94,12 +94,6 @@ class TestApp:
             "content-type": "application/octet-stream",
         }
         assert response.content == b"filecontent"
-
-    def test_files_router_download_file_404(self, mocker):
-        file = mocker.Mock(return_value=None)
-        mocker.patch.object(queries, "get_processed_file", file)
-        response = self.client.get("/files/download/1")
-        assert response.status_code == 404
 
     def test_files_router_list_workflow_files(self, mocker):
         file = {
@@ -292,7 +286,7 @@ class TestApp:
         assert response.status_code == 200
         assert response.url == f"{self.base_url}/pvf/process"
 
-    def test_pvf_router_process_order_records_nypl_collection_error(self):
+    def test_pvf_router_process_order_records_nypl_collection_error(self, caplog):
         """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
         context = {
             "library": "nypl",
@@ -301,14 +295,12 @@ class TestApp:
             "vendor": "FOO",
             "workflow_id": "1",
         }
-        with pytest.raises(ValidationError) as exc:
-            self.client.post("/pvf/process", data=context)
-        assert (
-            exc.value.errors()[0]["msg"]
-            == "Value error, Collection is required for NYPL records."
-        )
+        response = self.client.post("/pvf/process", data=context)
+        assert response.status_code == 422
+        assert "Validation error on /pvf/process: " in caplog.text
+        assert "Value error, Collection is required for NYPL records." in caplog.text
 
-    def test_pvf_router_process_full_records_nypl_collection_error(self):
+    def test_pvf_router_process_full_records_nypl_collection_error(self, caplog):
         """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
         context = {
             "library": "nypl",
@@ -317,14 +309,12 @@ class TestApp:
             "vendor": "FOO",
             "workflow_id": "1",
         }
-        with pytest.raises(ValidationError) as exc:
-            self.client.post("/pvf/process", data=context)
-        assert (
-            exc.value.errors()[0]["msg"]
-            == "Value error, Collection is required for NYPL records."
-        )
+        response = self.client.post("/pvf/process", data=context)
+        assert response.status_code == 422
+        assert "Validation error on /pvf/process: " in caplog.text
+        assert "Value error, Collection is required for NYPL records." in caplog.text
 
-    def test_pvf_router_process_order_records_bpl_collection_error(self):
+    def test_pvf_router_process_order_records_bpl_collection_error(self, caplog):
         """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
         context = {
             "library": "bpl",
@@ -333,14 +323,14 @@ class TestApp:
             "vendor": "FOO",
             "workflow_id": "1",
         }
-        with pytest.raises(ValidationError) as exc:
-            self.client.post("/pvf/process", data=context)
+        response = self.client.post("/pvf/process", data=context)
+        assert response.status_code == 422
+        assert "Validation error on /pvf/process: " in caplog.text
         assert (
-            exc.value.errors()[0]["msg"]
-            == "Value error, Collection should be `None` for BPL records."
+            "Value error, Collection should be `None` for BPL records." in caplog.text
         )
 
-    def test_pvf_router_process_full_records_bpl_collection_error(self):
+    def test_pvf_router_process_full_records_bpl_collection_error(self, caplog):
         """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
         context = {
             "library": "bpl",
@@ -349,11 +339,11 @@ class TestApp:
             "vendor": "FOO",
             "workflow_id": "1",
         }
-        with pytest.raises(ValidationError) as exc:
-            self.client.post("/pvf/process", data=context)
+        response = self.client.post("/pvf/process", data=context)
+        assert response.status_code == 422
+        assert "Validation error on /pvf/process: " in caplog.text
         assert (
-            exc.value.errors()[0]["msg"]
-            == "Value error, Collection should be `None` for BPL records."
+            "Value error, Collection should be `None` for BPL records." in caplog.text
         )
 
     def test_pvf_router_workflow_status_check_pending(self, mocker):
@@ -395,14 +385,6 @@ class TestApp:
         assert "vendor_report" in response.context
         assert response.url == f"{self.base_url}/pvf/workflow/123/status"
 
-    def test_pvf_router_workflow_status_check_missing(self, mocker):
-        mock_obj = mocker.Mock(return_value=None)
-        mocker.patch.object(queries, "get_workflow_state", mock_obj)
-        response = self.client.get("/pvf/workflow/123/status")
-        assert response.status_code == 200
-        assert "<div class='error'>Workflow not found.</div>" in response.text
-        assert response.url == f"{self.base_url}/pvf/workflow/123/status"
-
     def test_pvf_router_workflow_status_check_failed(self, mocker):
         mock_obj = mocker.Mock(
             return_value=tables.WorkflowStateModel(
@@ -411,8 +393,8 @@ class TestApp:
         )
         mocker.patch.object(queries, "get_workflow_state", mock_obj)
         response = self.client.get("/pvf/workflow/123/status")
-        assert response.status_code == 200
-        assert "<div class='error'>Error: Workflow failed</div>" in response.text
+        assert response.status_code == 422
+        assert "<div class='status-banner status-warning'" in response.text
         assert response.url == f"{self.base_url}/pvf/workflow/123/status"
 
     def test_reports_router_write_report_to_google_sheet(self, mocker):
@@ -453,6 +435,74 @@ class TestApp:
         assert response.status_code == 200
         assert len(context["wc2s_results"]) > 0
         assert response.url == f"{self.base_url}/wc2s/match_record"
+
+    def test_wc2s_router_match_record_unicode_error(self, mock_wc_session, caplog):
+        context = {
+            "library": "nypl",
+            "collection": "BL",
+            "id_type": "isbn",
+            "material_type": "print",
+            "action": "catalog",
+            "record_level": "1",
+            "cat_agency": "any",
+            "cat_rules": "any",
+            "data_source": "id",
+        }
+        response = self.client.post(
+            "/wc2s/match_record",
+            data=context,
+            files={"file": ("foo.txt", b"\x80", "text/plain")},
+        )
+        assert response.status_code == 422
+        assert "Invalid file encoding on /wc2s/match_record" in caplog.text
+
+    def test_request_validation_error(self, mocker, caplog):
+        mock = mocker.Mock()
+        mocker.patch.object(message_bus.MessageBus, "send", mock)
+        response = self.client.get("/files/list")
+        assert response.status_code == 422
+        assert "Validation error on /files/list: " in caplog.text
+        assert (
+            "Validation error on /files/list: [{'type': 'missing', 'loc': ('query', 'workflow_id'), 'msg': 'Field required', 'input': None}]"
+            in caplog.text
+        )
+
+    def test_timeout_error(self, mocker, caplog):
+        error = mocker.Mock(side_effect=TimeoutError())
+        mocker.patch.object(queries, "list_workflow_files", error)
+        response = self.client.get("/files/list?workflow_id=1")
+        assert response.status_code == 504
+        assert "Timeout on /files/list: " in caplog.text
+        assert (
+            "The operation took too long to respond. Please try again." in response.text
+        )
+
+    @pytest.mark.parametrize(
+        "status_code, title", [(404, "Not Found"), (405, "Request Failed")]
+    )
+    def test_http_exception(self, mocker, status_code, title):
+        error = mocker.Mock(side_effect=StarletteHTTPException(status_code=status_code))
+        mocker.patch.object(queries, "list_workflow_files", error)
+        response = self.client.get("/files/list?workflow_id=1")
+        assert response.status_code == status_code
+        assert title in response.text
+
+    def test_http_exception_hx_headers(self, mocker):
+        error = mocker.Mock(side_effect=StarletteHTTPException(status_code=404))
+        mocker.patch.object(queries, "list_workflow_files", error)
+        response = self.client.get(
+            "/files/list?workflow_id=1", headers={"HX-Request": "true"}
+        )
+        assert response.status_code == 404
+        assert '<span class="alert-dismiss">Dismiss</span>' in response.text
+
+    def test_unexpected_exception(self, mocker, caplog):
+        error = mocker.Mock(side_effect=IndexError("Foo"))
+        mocker.patch.object(queries, "list_workflow_files", error)
+        response = self.client.get("/files/list?workflow_id=1")
+        assert response.status_code == 500
+        assert "Unhandled error on /files/list" in caplog.text
+        assert "Unexpected System Error" in response.text
 
     def test_api_startup(self, monkeypatch):
         def mock_engine(*args, **kwargs):

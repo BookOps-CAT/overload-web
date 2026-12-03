@@ -6,6 +6,7 @@ import logging
 from collections.abc import Callable
 
 from overload_web.domain.pvf import commands, events, ports
+from overload_web.domain.shared.exceptions import UnregisteredCommandError
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +38,7 @@ class MessageBus(ports.MessageBusPort):
         logger.info(f"Handling command: {type(command).__name__}")
         handler = self.command_handlers.get(type(command))
         if not handler:
-            raise ValueError(
+            raise UnregisteredCommandError(
                 f"No handler registered for command {type(command).__name__}."
             )
 

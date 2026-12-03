@@ -34,7 +34,7 @@ def get_detailed_report_data(
 
 def get_order_template(
     template_id: str, uow: ports.UnitOfWorkProtocol
-) -> order_templates.OrderTemplate | None:
+) -> order_templates.OrderTemplate:
     """Retrieve an order template by its ID."""
     with uow:
         data = uow.order_templates.get(id=template_id)
@@ -43,9 +43,7 @@ def get_order_template(
     raise RecordNotFoundError(resource_type="OrderTemplate", resource_id=template_id)
 
 
-def get_processed_file(
-    file_id: str, uow: ports.UnitOfWorkProtocol
-) -> files.VendorFile | None:
+def get_processed_file(file_id: str, uow: ports.UnitOfWorkProtocol) -> files.VendorFile:
     """Get a processed file from the database."""
     with uow:
         file = uow.processed_files.get(file_id)
@@ -56,7 +54,7 @@ def get_processed_file(
 
 def get_workflow_state(
     workflow_id: str, uow: ports.UnitOfWorkProtocol
-) -> models.WorkflowState | None:
+) -> models.WorkflowState:
     """Get current status of workflow."""
     with uow:
         data = uow.workflow_states.get(workflow_id)

@@ -3,7 +3,6 @@
     <div class="card file-card">
       <strong class="truncate" title="{{ file.filename }}">{{ file.filename }}</strong>
       <a href="/files/download/{{ file.id }}"
-         hx-boost="false"
          download="{{ file.filename }}"
          class="btn btn-download">Save</a>
     </div>
