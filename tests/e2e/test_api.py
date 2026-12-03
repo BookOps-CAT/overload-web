@@ -494,7 +494,10 @@ class TestApp:
             "/files/list?workflow_id=1", headers={"HX-Request": "true"}
         )
         assert response.status_code == 404
-        assert '<span class="alert-dismiss">Dismiss</span>' in response.text
+        assert (
+            '<span class="alert-dismiss" role="button" aria-label="Dismiss alert"></span>'
+            in response.text
+        )
 
     def test_unexpected_exception(self, mocker, caplog):
         error = mocker.Mock(side_effect=IndexError("Foo"))

@@ -58,6 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 app = FastAPI(lifespan=lifespan)
 
+
 error_handlers.register_exception_handlers(app=app)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")

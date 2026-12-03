@@ -50,7 +50,9 @@
   </div>
 {% endmacro %}
 {% macro collapsible_section(title, id=None, open=True) %}
-  <details {% if id %}id="{{ id }}"{% endif %} {{ 'open' if open else '' }}>
+  <details {% if id %}id="{{ id }}"{% endif %}
+           {{ 'open' if open else '' }}
+           class="collapsible">
     <summary>
       <h5>{{ title }}</h5>
     </summary>
@@ -58,7 +60,7 @@
   </details>
 {% endmacro %}
 {% macro report_section(title, report, empty_message) %}
-  <details {{ 'open' if report else '' }}>
+  <details {{ 'open' if report else '' }} class="collapsible">
     <summary>
       <h5>{{ title }}</h5>
       {% if report %}
