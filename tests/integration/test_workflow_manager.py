@@ -122,10 +122,6 @@ class TestWorkflowManagerHandlers:
                     workflow_id="1", library="foo", collection="bar", record_type="baz"
                 )
             )
-        assert "Workflow 1 transitioned to PROCESSING" in caplog.text
-        assert "Workflow 1 transitioned to MATCHING" in caplog.text
-        assert "Workflow 1 transitioned to UPDATING" in caplog.text
-        assert "Workflow 1 transitioned to FAILED" in caplog.text
         assert len(caplog.messages) == 11
         assert caplog.messages[0] == "Workflow 1 transitioned to PROCESSING"
         assert caplog.messages[1] == "Handling command: ParseFullLevelFiles"

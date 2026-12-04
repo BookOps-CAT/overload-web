@@ -277,5 +277,5 @@ class WorkflowManager:
 
         """
         self._update_workflow_state(
-            id=event.workflow_id, state={"status": models.WorkflowStatus.COMPLETED}
+            id=event.workflow_id, state={"status": models.WorkflowStatus(event.status)}
         )
