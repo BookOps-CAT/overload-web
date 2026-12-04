@@ -8,7 +8,6 @@ import paramiko
 import pytest
 
 from overload_web.domain.pvf import aggregate
-from overload_web.domain.shared.exceptions import RecordNotFoundError
 from overload_web.infrastructure import file_io
 
 
@@ -100,22 +99,6 @@ class TestLocalFileRetriever:
         assert b"333331234567890" in loaded_file
         assert "foo.mrc" in os.listdir(tmp_path)
 
-    def test_local_list(self, tmp_path, tmp_files):
-        retriever = file_io.LocalFileRetriever()
-        file_list = retriever.list_files(dir=tmp_path)
-        assert len(file_list) == 2
-        assert "foo.mrc" in file_list
-
-
-class TestLocalFileWriter:
-    def test_local_write(self, tmp_path):
-        writer = file_io.LocalFileWriter()
-        new_file = writer.write(
-            file=b"333331234567890", filename="foo.mrc", dir=tmp_path
-        )
-        assert new_file == os.path.join(tmp_path, "foo.mrc")
-        assert "foo.mrc" in os.listdir(tmp_path)
-
 
 class TestSFTPFileRetriever:
     def test_sftp_retriever(self, mock_client):
@@ -135,13 +118,15 @@ class TestSFTPFileRetriever:
         assert len(file_list) == 1
         assert file_list[0]["filename"] == "foo.mrc"
 
-    def test_sftp_list_files(self, mock_client):
+    def test_sftp_list_file_info_file_not_found(self, mock_client, mocker):
+        error = mocker.Mock(side_effect=FileNotFoundError("Foo"))
+        mocker.patch.object(FakeSFTPClient, "listdir_attr", error)
         retriever = file_io.SFTPFileRetriever(
             name="foo", username="bar", password="baz", host="qux", port=22
         )
-        file_list = retriever.list_files(dir="test")
-        assert len(file_list) == 1
-        assert file_list[0] == "foo.mrc"
+        with pytest.raises(FileNotFoundError) as exc:
+            retriever.list_file_info(dir="test")
+        assert str(exc.value) == "File directory test not found: Foo"
 
     def test_sftp_download(self, mock_client):
         retriever = file_io.SFTPFileRetriever(
@@ -149,6 +134,16 @@ class TestSFTPFileRetriever:
         )
         file = retriever.download(name="foo.mrc", dir="test")
         assert file == b""
+
+    def test_sftp_download_file_not_found(self, mock_client, mocker):
+        error = mocker.Mock(side_effect=FileNotFoundError("Foo"))
+        mocker.patch.object(FakeSFTPClient, "getfo", error)
+        retriever = file_io.SFTPFileRetriever(
+            name="foo", username="bar", password="baz", host="qux", port=22
+        )
+        with pytest.raises(FileNotFoundError) as exc:
+            retriever.download(name="foo.mrc", dir="test")
+        assert str(exc.value) == "File foo.mrc not found: Foo"
 
 
 class TestLocalFileStorage:
@@ -186,9 +181,9 @@ class TestLocalFileStorage:
     def test_load_intermediate_records(self, tmp_path):
         path = tmp_path / "temp"
         storage = file_io.LocalFileStorage(base_path=path)
-        with pytest.raises(RecordNotFoundError) as exc:
+        with pytest.raises(FileNotFoundError) as exc:
             storage.load_intermediate_records(id="12345")
-        assert str(exc.value) == "bytes object 12345_state.pkl not found."
+        assert str(exc.value) == "Intermediate state file 12345_state.pkl not found."
 
     def test_save(self, tmp_path):
         path = tmp_path / "temp"

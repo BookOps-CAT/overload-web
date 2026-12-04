@@ -3,8 +3,8 @@
 This module contains classes to load files from and write files to local
 directories and remote FTP/SFTP servers. The classes that interact with remote
 directories within this module use the BookOps/file-retriever library.
-The classes within this module are concrete implementations of the `FileRetriever`,
-`FileStorage` and `FileWriter` protocols within the domain model.
+The classes within this module are concrete implementations of the `FileRetriever`
+and `FileStorage` protocols within the domain model.
 """
 
 from __future__ import annotations
@@ -20,7 +20,6 @@ from typing import Any
 import paramiko
 
 from overload_web.domain.pvf import aggregate, ports
-from overload_web.domain.shared.exceptions import RecordNotFoundError
 
 logger = logging.getLogger(__name__)
 
@@ -61,10 +60,9 @@ class LocalFileStorage(ports.FileStorage):
     def load_intermediate_records(self, id: str) -> aggregate.AbstractProcessingJob:
         """Deserialize the domain objects back into memory."""
         file_path = self.base_path / f"{id}_state.pkl"
-
         if not file_path.exists():
-            raise RecordNotFoundError(
-                resource_type="bytes object", resource_id=f"{id}_state.pkl"
+            raise FileNotFoundError(
+                f"Intermediate state file {id}_state.pkl not found."
             )
         with open(file_path, "rb") as f:
             return pickle.load(f)
@@ -100,28 +98,6 @@ class LocalFileRetriever(ports.FileRetriever):
             file = fh.read()
         logger.info("File loaded: %s", name)
         return file
-
-    def list_files(self, dir: str) -> list[str]:
-        """List available files in a local directory."""
-        files = os.listdir(dir)
-        logger.info("Files in %s: %s", dir, files)
-        return files
-
-
-class LocalFileWriter(ports.FileWriter):
-    """Writes files to the local filesystem.
-
-    This class implements the `FileWriter` protocol by writing binary content
-    to files within a specific directory on a local computer.
-    """
-
-    def write(self, dir: str, file: bytes, filename: str) -> str:
-        """Write a file to a local directory."""
-        path = os.path.join(dir, filename)
-        with open(path, "wb") as f:
-            f.write(file)
-        logger.info("Writing file to directory: %s", path)
-        return path
 
 
 class SFTPFileRetriever(ports.FileRetriever):
@@ -165,30 +141,25 @@ class SFTPFileRetriever(ports.FileRetriever):
 
     def list_file_info(self, dir: str) -> list[dict[str, Any]]:
         """List files in a remote directory."""
-        out: list[dict[str, Any]] = []
-        file_list = self.sftp.listdir_attr(dir)
-        for file in file_list:
-            out.append(
-                {
-                    "filename": file.filename,
-                    "size": file.st_size,
-                    "update_date": file.st_mtime,
-                }
-            )
+        try:
+            file_list = self.sftp.listdir_attr(dir)
+        except FileNotFoundError as exc:
+            raise FileNotFoundError(f"File directory {dir} not found: {exc}") from exc
+        out = [
+            {"filename": i.filename, "size": i.st_size, "update_date": i.st_mtime}
+            for i in file_list
+        ]
         logger.info("Files in %s: %s", dir, out)
         return out
-
-    def list_files(self, dir: str) -> list[str]:
-        """List files in a remote directory."""
-        file_list = self.sftp.listdir(dir)
-        logger.info("Files in %s: %s", dir, file_list)
-        return file_list
 
     def download(self, dir: str, name: str) -> bytes:
         """Load a file from a remote directory."""
         fh = io.BytesIO()
-        self.sftp.chdir(dir)
-        self.sftp.getfo(remotepath=name, fl=fh)
+        try:
+            self.sftp.chdir(dir)
+            self.sftp.getfo(remotepath=name, fl=fh)
+        except FileNotFoundError as exc:
+            raise FileNotFoundError(f"File {name} not found: {exc}") from exc
         fh.seek(0)
         logger.info("File loaded: %s", name)
         return fh.read()

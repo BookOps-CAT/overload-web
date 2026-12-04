@@ -144,28 +144,6 @@ class FileStorage(Protocol[T]):  # pragma: no branch
 
 
 @runtime_checkable
-class FileWriter(Protocol):  # pragma: no branch
-    """A protocol for a service for use within Overload which writes files.
-
-    Implementations may interact with an FTP/SFTP server or a local file directory.
-    """
-
-    def write(self, dir: str, file: bytes, filename: str) -> str:
-        """Write content to a specific file.
-
-        Args:
-            dir: the directory where the file should be written
-            file: the file content to write as a `bytes` object
-            filename: the name of the file to be writen
-
-        Returns:
-            the name of the file that has just been written
-
-        """
-        ...
-
-
-@runtime_checkable
 class MarcParserPort(Protocol[T]):  # pragma: no branch
     """Protocol for a class which parses MARC records."""
 
