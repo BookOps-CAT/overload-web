@@ -257,25 +257,45 @@ class WorkflowManager:
             )
         )
 
-    def handle_workflow_ended(
+    def handle_workflow_failed(
         self, event: events.WorkflowCompleted | events.WorkflowFailed
     ) -> None:
-        """Handle a `WorkflowCompleted` or `WorkflowFailed` event.
-
-        Updates status of workflow to COMPLETED or FAILED after
-        processing has ended.
+        """Handle a `WorkflowFailed` event after an error is raised.
 
         Args:
             event:
-                an `events.WorkflowCompleted` or `WorkflowFailed` object.
+                a `WorkflowFailed` object.
                 The event contains the following attributes:
                     workflow_id: str
-                    status: str
+                    error: str
+                    error_message: str
 
         Returns:
             None. Workflow state is updated.
 
         """
         self._update_workflow_state(
-            id=event.workflow_id, state={"status": models.WorkflowStatus(event.status)}
+            id=event.workflow_id,
+            state={
+                "status": models.WorkflowStatus.FAILED,
+                "error_message": event.error_message,
+                "error": event.error,
+            },
+        )
+
+    def handle_workflow_completed(self, event: events.WorkflowCompleted) -> None:
+        """Handle a `WorkflowCompleted` event after processing has finished.
+
+        Args:
+            event:
+                a `WorkflowCompleted` object.
+                The event contains the following attributes:
+                    workflow_id: str
+
+        Returns:
+            None. Workflow state is updated.
+
+        """
+        self._update_workflow_state(
+            id=event.workflow_id, state={"status": models.WorkflowStatus.COMPLETED}
         )

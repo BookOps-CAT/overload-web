@@ -45,9 +45,5 @@ class UnregisteredCommandError(BaseDomainError):
     """Raised when a command has no registered handler on the message bus."""
 
 
-class WorkflowFailedError(BaseDomainError):
-    """Error raised when processing workflow fails."""
-
-
 class WorldcatQueryError(BaseDomainError):
     """Error raised when bookops-worldcat raises an error."""

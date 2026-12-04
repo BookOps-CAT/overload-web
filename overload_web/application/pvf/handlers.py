@@ -8,7 +8,6 @@ import uuid
 from typing import Any, Protocol, TypeVar
 
 from overload_web.domain.pvf import aggregate, commands, events, files, ports, services
-from overload_web.domain.shared.exceptions import WorkflowFailedError
 
 logger = logging.getLogger(__name__)
 
@@ -38,20 +37,20 @@ class WorkflowCommandHandler(AbstractCommandHandler):
         def wrapped_call(self: WorkflowCommandHandler, cmd: Any) -> None:
             try:
                 original_call(self, cmd)
-            except WorkflowFailedError:
-                raise
             except Exception as exc:
                 logger.exception(
-                    "Workflow %s failed during %s",
+                    "Workflow %s failed during %s: %s",
                     cmd.workflow_id,
                     cmd.__class__.__name__,
+                    type(exc).__name__,
                 )
                 self.bus.publish(
                     events.WorkflowFailed(
-                        workflow_id=cmd.workflow_id, error_message=str(exc)
+                        workflow_id=cmd.workflow_id,
+                        error=type(exc).__name__,
+                        error_message=str(exc),
                     )
                 )
-                raise WorkflowFailedError from exc
 
         cls.__call__ = wrapped_call
 

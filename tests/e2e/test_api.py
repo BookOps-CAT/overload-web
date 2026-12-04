@@ -388,13 +388,16 @@ class TestApp:
     def test_pvf_router_workflow_status_check_failed(self, mocker):
         mock_obj = mocker.Mock(
             return_value=tables.WorkflowStateModel(
-                id="123", status="FAILED", error_message="Workflow failed"
+                id="123", status="FAILED", error_message="Workflow failed", error="Foo"
             )
         )
         mocker.patch.object(queries, "get_workflow_state", mock_obj)
         response = self.client.get("/pvf/workflow/123/status")
-        assert response.status_code == 422
-        assert "<div class='status-banner status-warning'" in response.text
+        assert response.status_code == 200
+        assert (
+            '<span class="alert-dismiss" role="button" aria-label="Dismiss alert"></span>'
+            in response.text
+        )
         assert response.url == f"{self.base_url}/pvf/workflow/123/status"
 
     def test_reports_router_write_report_to_google_sheet(self, mocker):

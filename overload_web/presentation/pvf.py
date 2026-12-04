@@ -11,7 +11,6 @@ from fastapi.responses import HTMLResponse
 
 from overload_web.application.pvf import queries
 from overload_web.domain.pvf import commands, models
-from overload_web.domain.shared.exceptions import WorkflowFailedError
 from overload_web.presentation import pvf_deps, schemas
 from overload_web.presentation.templates import templates
 from overload_web.presentation.utils import safe_html
@@ -20,6 +19,13 @@ logger = logging.getLogger(__name__)
 
 
 api_router = APIRouter()
+DOMAIN_ERROR_CATALOG: dict[str, tuple[str, str]] = {
+    "RecordNotFoundError": ("warning", "Item Not Found"),
+    "DuplicateBarcodeError": ("warning", "Duplicate Barcodes Found"),
+    "SierraClientError": ("error", "Sierra Client Error"),
+    "WorldcatQueryError": ("error", "Worldcat Query Error"),
+    "GoogleSheetsReportError": ("error", "Google Sheets Report Error"),
+}
 
 
 @api_router.get("/workflow", response_class=HTMLResponse)
@@ -40,6 +46,7 @@ def initialize_workflow(
 
 @api_router.post("/process", response_class=HTMLResponse)
 def process_records(
+    request: Request,
     background_tasks: BackgroundTasks,
     bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
     context: Annotated[
@@ -60,6 +67,8 @@ def process_records(
             and record_type for the workflow.
         order_template:
             an order template loaded from the database or input via an html form.
+        request:
+            `FastAPI` Request object.
         workflow_id:
             the ID for the given workflow.
 
@@ -88,16 +97,11 @@ def process_records(
             workflow_id=workflow_id,
         )
     background_tasks.add_task(bus.send, command)
-    partial = """
-    <div hx-get="/pvf/workflow/{workflow_id}/status"
-        hx-trigger="every 1s"
-        hx-swap="outerHTML">
-        <span class="spinner"></span> Processing vendor file...
-    </div>
-    <div id="pvf-button" hx-swap-oob="delete">
-    </div>"""
-    html_str = safe_html(partial, workflow_id=workflow_id)
-    return HTMLResponse(html_str)
+    return templates.TemplateResponse(
+        request=request,
+        name="pvf/partials/workflow/poller.html",
+        context={"workflow_id": workflow_id},
+    )
 
 
 @api_router.get("/workflow/{workflow_id}/status", response_class=HTMLResponse)
@@ -110,7 +114,7 @@ def workflow_status_check(
         batch = queries.get_batch_data(workflow_id=state.id, uow=uow)
         return templates.TemplateResponse(
             request=request,
-            name="pvf/partials/results.html",
+            name="pvf/partials/workflow/completed.html",
             context={
                 "workflow_id": state.id,
                 "record_type": state.record_type,
@@ -128,16 +132,26 @@ def workflow_status_check(
             headers={"HX-Trigger": "workflowCompleted"},
         )
     elif state.status == models.WorkflowStatus.FAILED:
-        raise WorkflowFailedError(
-            "An error occurred while processing the vendor file(s)."
+        level, title = DOMAIN_ERROR_CATALOG.get(
+            state.error,
+            (
+                "error",
+                f"Action Could Not Be Completed. {state.error}: {state.error_message}",
+            ),
         )
-    partial = """
-    <div hx-get="/pvf/workflow/{workflow_id}/status"
-        hx-trigger="every 1s"
-        hx-swap="outerHTML">
-        <span class="spinner"></span> Processing vendor file...
-    </div>
-    <div id="pvf-button" hx-swap-oob="delete">
-    </div>"""
-    html_str = safe_html(partial, workflow_id=workflow_id)
-    return HTMLResponse(html_str)
+        return templates.TemplateResponse(
+            request=request,
+            name="pvf/partials/workflow/failed.html",
+            context={
+                "workflow_id": state.id,
+                "level": level,
+                "title": title,
+                "message": str(state.error_message)
+                or "An error occurred while processing the vendor file(s).",
+            },
+        )
+    return templates.TemplateResponse(
+        request=request,
+        name="pvf/partials/workflow/poller.html",
+        context={"workflow_id": workflow_id},
+    )

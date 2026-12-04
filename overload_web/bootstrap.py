@@ -99,7 +99,7 @@ def bootstrap_message_bus(
     bus.register_event(
         events.FullLevelRecordsMatched, pm.handle_records_matched_full_level
     )
-    bus.register_event(events.WorkflowCompleted, pm.handle_workflow_ended)
-    bus.register_event(events.WorkflowFailed, pm.handle_workflow_ended)
+    bus.register_event(events.WorkflowCompleted, pm.handle_workflow_completed)
+    bus.register_event(events.WorkflowFailed, pm.handle_workflow_failed)
 
     return bus

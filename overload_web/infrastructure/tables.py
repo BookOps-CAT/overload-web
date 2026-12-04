@@ -144,6 +144,7 @@ class WorkflowUpdateModel(SQLModel):
     """A model representing updates to be made to a `WorkflowStateModel`."""
 
     collection: str | None = Field(default=None)
+    error: str | None = Field(default=None)
     error_message: str | None = Field(default=None)
     library: str | None = Field(default=None)
     matchpoints: dict[str, str] | None = Field(default=None, sa_type=JSON)

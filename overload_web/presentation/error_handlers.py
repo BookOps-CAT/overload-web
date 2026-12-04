@@ -11,27 +11,9 @@ from fastapi.responses import HTMLResponse
 from pydantic import ValidationError as PydanticValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from overload_web.domain.shared.exceptions import (
-    DuplicateBarcodeError,
-    GoogleSheetsReportError,
-    RecordNotFoundError,
-    SierraClientError,
-    WorkflowFailedError,
-    WorldcatQueryError,
-)
 from overload_web.presentation.templates import templates
 
 logger = logging.getLogger(__name__)
-
-
-DOMAIN_ERROR_CATALOG: dict[str, tuple[int, str, str]] = {
-    RecordNotFoundError: (404, "warning", "Item Not Found"),
-    DuplicateBarcodeError: (422, "warning", "Duplicate Barcodes Found"),
-    SierraClientError: (502, "error", "Sierra Client Error"),
-    WorldcatQueryError: (502, "error", "Worldcat Query Error"),
-    GoogleSheetsReportError: (502, "error", "Google Sheets Report Error"),
-    WorkflowFailedError: (422, "warning", "Workflow Failed"),
-}
 
 
 def render_alert(
@@ -93,25 +75,6 @@ def _format_validation_error(
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Register all exception handlers for presentation layer."""
-
-    @app.exception_handler(RecordNotFoundError)
-    @app.exception_handler(DuplicateBarcodeError)
-    @app.exception_handler(SierraClientError)
-    @app.exception_handler(WorldcatQueryError)
-    @app.exception_handler(GoogleSheetsReportError)
-    @app.exception_handler(WorkflowFailedError)
-    def handle_application_error(request: Request, exc: Exception) -> HTMLResponse:
-        logger.warning("Domain/Application error: %s", exc)
-        status, level, title = DOMAIN_ERROR_CATALOG.get(
-            type(exc), (400, "error", "Action Could Not Be Completed")
-        )
-        return render_alert(
-            request=request,
-            status_code=status,
-            title=title,
-            message=str(exc),
-            level=level,
-        )
 
     @app.exception_handler(RequestValidationError)
     @app.exception_handler(PydanticValidationError)
