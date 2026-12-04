@@ -93,7 +93,8 @@ class OclcSession(MetadataSession):
         json_response = response.json()
         rec_count = int(json_response["numberOfRecords"])
         logger.debug(
-            f"MetadataSession found {rec_count} matching record(s). Returning first 50."
+            "MetadataSession found %s matching record(s). Returning first 50.",
+            rec_count,
         )
         return json_response.get("briefRecords", [])
 
@@ -102,7 +103,7 @@ class OclcSession(MetadataSession):
         return self.send(prepared_request)
 
     def _brief_bibs_get_by_id(self, params: dict[str, Any]) -> Response:
-        logger.debug(f"Querying WorldCat for brief bibs with query `{params['q']}`.")
+        logger.debug("Querying WorldCat for brief bibs with query `%s`.", params["q"])
         self._check_authorization()
         url = self._url_search_brief_bibs()
         header = {"Accept": "application/json"}
@@ -111,7 +112,7 @@ class OclcSession(MetadataSession):
         return response
 
     def _full_bib_get_by_id(self, oclc_number: str) -> Response:
-        logger.debug(f"Querying WorldCat for full MARC record for {oclc_number}.")
+        logger.debug("Querying WorldCat for full MARC record for %s.", oclc_number)
         self._check_authorization()
         url = self._url_manage_bibs(oclc_number)
         header = {"Accept": "application/marc"}
@@ -121,7 +122,7 @@ class OclcSession(MetadataSession):
 
     def _full_bib_json_get_by_id(self, oclc_number: str) -> Response:
         logger.debug(
-            f"Querying WorldCat for full bib record in json for {oclc_number}."
+            "Querying WorldCat for full bib record in json for %s.", oclc_number
         )
         self._check_authorization()
         url = self._url_search_bibs(oclc_number)

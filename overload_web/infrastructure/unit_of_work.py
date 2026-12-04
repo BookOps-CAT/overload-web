@@ -219,7 +219,7 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
         """
         template = self.session.get(tables.TemplateModel, id)
         if not template:
-            logger.error(f"Template '{id}' does not exist")
+            logger.error("Template '%s' does not exist", id)
         else:
             valid_obj = tables.TemplateUpdateModel.model_validate(
                 data, from_attributes=True
@@ -387,11 +387,11 @@ class WorkflowStatusRepository(ports.WorkflowRepositoryProtocol):
         """
         workflow = self.session.get(tables.WorkflowStateModel, id)
         if not workflow:
-            logger.error(f"Workflow '{id}' does not exist")
+            logger.error("Workflow '%s' does not exist", id)
         else:
             valid_obj = tables.WorkflowUpdateModel(**data)
             patch_data = valid_obj.model_dump(exclude_unset=True, exclude_defaults=True)
-            logger.info(f"Update data: {patch_data}")
+            logger.info("Update data: %s", patch_data)
             workflow.sqlmodel_update(patch_data)
             self.session.add(workflow)
             self.session.flush()

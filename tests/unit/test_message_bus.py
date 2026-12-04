@@ -25,7 +25,7 @@ class StubEvent(Event):
 
 class TestMessageBus:
     def stub_callable(self, obj: Any) -> None:
-        logger.info(f"Caller for {obj}")
+        logger.info("Caller for %s", obj)
 
     def test_message_bus(self):
         bus = message_bus.MessageBus()
@@ -44,7 +44,7 @@ class TestMessageBus:
         bus.register_command(StubCommand, self.stub_callable)
         assert len(bus.command_handlers.keys()) == 1
         assert len(caplog.records) == 1
-        assert caplog.records[0].msg == "Overwriting handler for StubCommand"
+        assert caplog.messages[0] == "Overwriting handler for StubCommand"
 
     def test_register_event(self):
         bus = message_bus.MessageBus()
@@ -64,8 +64,8 @@ class TestMessageBus:
         bus.register_command(StubCommand, self.stub_callable)
         bus.send(StubCommand(id="foo"))
         assert len(caplog.records) == 2
-        assert caplog.records[0].msg == "Handling command: StubCommand"
-        assert caplog.records[1].msg == "Caller for StubCommand(id='foo')"
+        assert caplog.messages[0] == "Handling command: StubCommand"
+        assert caplog.messages[1] == "Caller for StubCommand(id='foo')"
 
     def test_send_missing_handler(self):
         bus = message_bus.MessageBus()
@@ -78,16 +78,16 @@ class TestMessageBus:
         bus.register_event(StubEvent, self.stub_callable)
         bus.publish(StubEvent(id="bar"))
         assert len(caplog.records) == 2
-        assert caplog.records[0].msg == "Publishing event: StubEvent"
-        assert caplog.records[1].msg == "Caller for StubEvent(id='bar')"
+        assert caplog.messages[0] == "Publishing event: StubEvent"
+        assert caplog.messages[1] == "Caller for StubEvent(id='bar')"
 
     def test_publish_missing_handler(self, caplog):
         bus = message_bus.MessageBus()
         bus.register_event(StubEvent, list)
         bus.publish(StubEvent(id="bar"))
         assert len(caplog.records) == 2
-        assert caplog.records[0].msg == "Publishing event: StubEvent"
+        assert caplog.messages[0] == "Publishing event: StubEvent"
         assert (
-            caplog.records[1].msg
+            caplog.messages[1]
             == "Error handling event StubEvent: 'StubEvent' object is not iterable"
         )

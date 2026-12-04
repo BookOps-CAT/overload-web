@@ -46,7 +46,6 @@ class TestBarcodeValidator:
         assert missing == []
 
     def test_validate_preserved_missing(self, caplog):
-        caplog.set_level("DEBUG")
         missing = self.VALIDATOR.validate_preserved(
             processed_barcodes=[
                 ["333331234567890", "333330987654321"],
@@ -60,7 +59,7 @@ class TestBarcodeValidator:
             ],
         )
         assert missing == ["333332222222222"]
-        assert [i.msg for i in caplog.records] == [
+        assert caplog.messages == [
             "Integrity validation: False, missing_barcodes: ['333332222222222']",
             "Barcodes integrity error: ['333332222222222']",
         ]

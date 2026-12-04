@@ -32,9 +32,9 @@ class WorkflowManager:
             new_state = self.uow.workflow_states.update(id=id, data=state)
             self.uow.commit()
             if not new_state:
-                logger.error(f"Cannot update state: Workflow {id} not found.")
+                logger.error("Cannot update state: Workflow %s not found.", id)
             else:
-                logger.info(f"Workflow {id} transitioned to {state['status']}")
+                logger.info("Workflow %s transitioned to %s", id, state["status"])
         return new_state
 
     def handle_workflow_initialized(self, event: events.WorkflowInitialized) -> None:
@@ -55,7 +55,7 @@ class WorkflowManager:
             self.uow.workflow_states.save(state)
             self.uow.commit()
             logger.info(
-                f"Workflow {event.workflow_id} created. Status is {state.status}."
+                "Workflow %s created. Status is %s.", event.workflow_id, state.status
             )
 
     def handle_workflow_started_order_level(

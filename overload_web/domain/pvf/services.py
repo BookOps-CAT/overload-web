@@ -63,14 +63,14 @@ class BarcodeValidator:
         for barcode in original_barcodes:
             if barcode not in processed:
                 missing_barcodes.add(barcode)
-        missing_barcodes = set(original_barcodes) - set(processed)
+        missing_barcodes = list(set(original_barcodes) - set(processed))
         valid = len(missing_barcodes) == 0
         logger.debug(
-            f"Integrity validation: {valid}, missing_barcodes: {list(missing_barcodes)}"
+            "Integrity validation: %s, missing_barcodes: %s", valid, missing_barcodes
         )
         if not valid:
-            logger.error(f"Barcodes integrity error: {list(missing_barcodes)}")
-        return list(missing_barcodes)
+            logger.error("Barcodes integrity error: %s", missing_barcodes)
+        return missing_barcodes
 
 
 class BibMatcher:
@@ -158,7 +158,7 @@ class BibMatcher:
         responses: Sequence[dict[str, Any]] = self._match_bib(
             fetcher=fetcher, record=record, matchpoints=matchpoints
         )
-        logger.info(f"Vendor records matched: {responses}")
+        logger.info("Vendor records matched: %s", responses)
         return responses
 
     def match_full_record(
@@ -189,7 +189,7 @@ class BibMatcher:
         responses: Sequence[dict[str, Any]] = self._match_bib(
             fetcher=fetcher, record=record, matchpoints=record.vendor_info.matchpoints
         )
-        logger.info(f"Vendor records matched: {responses}")
+        logger.info("Vendor records matched: %s", responses)
         return responses
 
     def review_matches(
@@ -315,7 +315,7 @@ class BibParser:
                 record_type=record_type,
                 collection=bib_dict.get("collection"),
             )
-            logger.info(f"Vendor record parsed: {parsed_bib}")
+            logger.info("Vendor record parsed: %s", parsed_bib)
             parsed.append(parsed_bib)
         return parsed
 

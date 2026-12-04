@@ -130,7 +130,7 @@ class GoogleSheetsReporter(ports.ReportWriter):
                 )
                 .execute()
             )
-            logger.info(f"Data written to Google Sheet: {result}")
+            logger.info("Data written to Google Sheet: %s", result)
             return
         except (HttpError, TimeoutError) as exc:
             raise GoogleSheetsReportError(

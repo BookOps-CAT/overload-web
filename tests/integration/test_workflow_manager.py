@@ -7,7 +7,7 @@ class TestWorkflowManager:
     def test_initialize_workflow(self, stub_full_level_manager, caplog):
         bus = stub_full_level_manager.bus
         bus.send(commands.InitializeWorkflow(workflow_id="12345"))
-        assert "Workflow 12345 created. Status is PENDING." == caplog.records[-1].msg
+        assert "Workflow 12345 created. Status is PENDING." == caplog.messages[-1]
 
     def test_start_order_level_workflow(self, stub_order_level_manager, caplog):
         bus = stub_order_level_manager.bus
@@ -23,7 +23,7 @@ class TestWorkflowManager:
             )
         )
         assert len(caplog.records) == 12
-        assert "Workflow 12345 transitioned to COMPLETED" == caplog.records[-1].msg
+        assert "Workflow 12345 transitioned to COMPLETED" == caplog.messages[-1]
 
     def test_start_full_level_workflow(self, stub_full_level_manager, caplog):
         caplog.set_level("INFO")
@@ -34,7 +34,7 @@ class TestWorkflowManager:
             )
         )
         assert len(caplog.records) == 12
-        assert "Workflow 12345 transitioned to COMPLETED" == caplog.records[-1].msg
+        assert "Workflow 12345 transitioned to COMPLETED" == caplog.messages[-1]
 
 
 class TestWorkflowManagerHandlers:

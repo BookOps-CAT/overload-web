@@ -148,7 +148,7 @@ class TestBibParser:
         assert records[0].update_date == "20000101010001.0"
         assert records[0].update_datetime == datetime.datetime(2000, 1, 1, 1, 0, 1, 0)
         assert len(caplog.records) == 1
-        assert "Vendor record parsed: " in caplog.records[0].msg
+        assert "Vendor record parsed: " in caplog.messages[0]
 
     @pytest.mark.workflow(record_type="cat")
     def test_parse_marc_data_full_record(self, mock_marc, get_constants, caplog):
@@ -165,4 +165,4 @@ class TestBibParser:
         assert records[0].update_date == "20000101010001.0"
         assert records[0].update_datetime == datetime.datetime(2000, 1, 1, 1, 0, 1, 0)
         assert len(caplog.records) == 1
-        assert "Vendor record parsed: " in caplog.records[0].msg
+        assert "Vendor record parsed: " in caplog.messages[0]

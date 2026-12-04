@@ -54,8 +54,8 @@ class TestTemplateService:
             )
         )
         assert len(caplog.records) == 2
-        assert "Handling command: CreateOrderTemplate" == caplog.records[0].msg
-        assert caplog.records[1].msg.startswith("New template saved to database: ")
+        assert "Handling command: CreateOrderTemplate" == caplog.messages[0]
+        assert caplog.messages[1].startswith("New template saved to database: ")
 
     @pytest.mark.parametrize(
         "id, name, agent",
@@ -110,5 +110,5 @@ class TestOrderTemplateHandlers:
             )
         )
         assert len(caplog.records) == 2
-        assert "Handling command: UpdateOrderTemplate" == caplog.records[0].msg
-        assert caplog.records[1].msg.startswith("Order template 1 updated: ")
+        assert "Handling command: UpdateOrderTemplate" == caplog.messages[0]
+        assert caplog.messages[1].startswith("Order template 1 updated: ")

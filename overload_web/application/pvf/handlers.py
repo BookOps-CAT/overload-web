@@ -482,7 +482,7 @@ class UploadFileToWorkflowHandler:
                 reference=reference,
             )
             self.uow.incoming_files.save(file)
-            logger.info(f"File added to workflow {cmd.workflow_id}: {file}.")
+            logger.info("File added to workflow %s: %s.", cmd.workflow_id, file)
 
             self.uow.commit()
 
@@ -513,7 +513,9 @@ class DeleteFileFromWorkflowHandler:
         """
         with self.uow:
             self.uow.incoming_files.delete(cmd.file_id)
-            logger.info(f"File removed from workflow {cmd.workflow_id}: {cmd.file_id}.")
+            logger.info(
+                "File removed from workflow %s: %s.", cmd.workflow_id, cmd.file_id
+            )
             self.uow.commit()
 
 
@@ -543,7 +545,7 @@ class CreateOrderTemplateHandler:
         """
         with self.uow:
             self.uow.order_templates.save(obj=cmd.data)
-            logger.info(f"New template saved to database: {cmd.data}.")
+            logger.info("New template saved to database: %s.", cmd.data)
             self.uow.commit()
 
 
@@ -574,7 +576,7 @@ class UpdateOrderTemplateHandler:
         """
         with self.uow:
             self.uow.order_templates.update(id=cmd.template_id, data=cmd.data)
-            logger.info(f"Order template {cmd.template_id} updated: {cmd.data}.")
+            logger.info("Order template %s updated: %s.", cmd.template_id, cmd.data)
             self.uow.commit()
 
 
@@ -618,6 +620,7 @@ class CleanUpWorkflowFilesHandler:
             self.uow.workflow_states.delete(id=cmd.workflow_id)
             self.uow.commit()
         logger.info(
-            f"Removed workflow {cmd.workflow_id} and "
-            f"{len(incoming_files)} incoming file record(s)."
+            "Removed workflow %s and %s incoming file record(s).",
+            cmd.workflow_id,
+            len(incoming_files),
         )

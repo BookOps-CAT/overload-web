@@ -38,10 +38,10 @@ class TestWorldcatFetcher:
         brief_bibs = fetcher.get_brief_bibs_by_id(params=payload)
         assert isinstance(brief_bibs, list)
         assert len(caplog.records) == 2
-        assert "Querying WorldCat for brief bibs with query" in caplog.records[0].msg
+        assert "Querying WorldCat for brief bibs with query" in caplog.messages[0]
         assert (
             "MetadataSession found 1 matching record(s). Returning first 50."
-            == caplog.records[1].msg
+            == caplog.messages[1]
         )
 
     @pytest.mark.parametrize("library", ["bpl", "nypl"])
@@ -63,7 +63,7 @@ class TestWorldcatFetcher:
         fetcher = oclc.WorldcatFetcher(session=oclc.OclcSession(library=library))
         fetcher.get_full_bib_by_id(oclc_number=1)
         assert len(caplog.records) == 1
-        assert "Querying WorldCat for full MARC record for" in caplog.records[0].msg
+        assert "Querying WorldCat for full MARC record for" in caplog.messages[0]
 
     @pytest.mark.parametrize("library", ["bpl", "nypl"])
     def test_get_full_bib_by_id_error(self, mock_wc_session_error, library):
@@ -77,9 +77,7 @@ class TestWorldcatFetcher:
         bib_json = fetcher.get_full_bib_json_by_id(oclc_number=1)
         assert isinstance(bib_json, dict)
         assert len(caplog.records) == 1
-        assert (
-            "Querying WorldCat for full bib record in json for" in caplog.records[0].msg
-        )
+        assert "Querying WorldCat for full bib record in json for" in caplog.messages[0]
 
     @pytest.mark.parametrize("library", ["bpl", "nypl"])
     def test_get_full_bib_json_by_id_error(self, mock_wc_session_error, library):

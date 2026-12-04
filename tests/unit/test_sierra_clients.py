@@ -26,7 +26,7 @@ class TestSierraBibFetcher:
         )
         with expectation:
             fetcher.get_bibs_by_id(value="123456789", key=key)
-        assert "Querying Sierra with BPLSolrSession" in caplog.records[0].msg
+        assert "Querying Sierra with BPLSolrSession" in caplog.messages[0]
         assert fetcher.session.__class__.__name__ == "BPLSolrSession"
 
     @pytest.mark.parametrize(
@@ -45,7 +45,7 @@ class TestSierraBibFetcher:
         )
         with expectation:
             fetcher.get_bibs_by_id(value="123456789", key=key)
-        assert "Querying Sierra with NYPLPlatformSession" in caplog.records[0].msg
+        assert "Querying Sierra with NYPLPlatformSession" in caplog.messages[0]
         assert fetcher.session.__class__.__name__ == "NYPLPlatformSession"
 
     def test_get_bibs_by_id_invalid_matchpoint(self, mock_sierra_session, caplog):

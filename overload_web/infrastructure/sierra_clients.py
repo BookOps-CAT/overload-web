@@ -101,19 +101,21 @@ class SierraBibFetcher(ports.BibFetcher):
         }
 
         if key not in match_methods:
-            logger.error(f"Unsupported query matchpoint: '{key}'")
+            logger.error("Unsupported query matchpoint: '%s'", key)
             raise SierraClientError(
                 f"Invalid matchpoint: '{key}'. Available matchpoints are: "
                 f"{sorted(match_methods.keys())}"
             )
         bibs = []
         if value is None:
-            logger.debug(f"Skipping Sierra query on {key} with missing value.")
+            logger.debug("Skipping Sierra query on %s with missing value.", key)
             return bibs
         try:
             logger.debug(
-                f"Querying Sierra with {self.session.__class__.__name__} "
-                f"on {key} with value: {value}."
+                "Querying Sierra with %s on %s with value: %s.",
+                self.session.__class__.__name__,
+                key,
+                value,
             )
             response = match_methods[key](value)
         except (BookopsPlatformError, BookopsSolrError) as exc:
@@ -161,7 +163,7 @@ class BPLSolrSession(SolrSession):
 
     def _parse_response(self, response: requests.Response) -> list[dict[str, Any]]:
         """Parse solr response into list of `BPLSolrResponse` objects."""
-        logger.info(f"Sierra Session response code: {response.status_code}.")
+        logger.info("Sierra Session response code: %s.", response.status_code)
         json_response = response.json()
         return json_response["response"]["docs"]
 
@@ -230,7 +232,7 @@ class NYPLPlatformSession(PlatformSession):
 
     def _parse_response(self, response: requests.Response) -> list[dict[str, Any]]:
         """Parse platform response into list of `NYPLPlatformResponse` objects."""
-        logger.info(f"Sierra Session response code: {response.status_code}.")
+        logger.info("Sierra Session response code: %s.", response.status_code)
         json_response = response.json()
         return json_response.get("data", [])
 

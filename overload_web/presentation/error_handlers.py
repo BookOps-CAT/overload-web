@@ -182,8 +182,8 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     def handle_unexpected_exception(request: Request, exc: Exception) -> HTMLResponse:
-        logger.error("Unhandled error on %s", request.url.path)
-        message = "An unexpected error occurred while processing your request."
+        logger.error("Unhandled error on %s: %s", request.url.path, exc)
+        message = f"An unexpected error occurred while processing your request: {exc}"
         return render_alert(
             request=request,
             status_code=500,

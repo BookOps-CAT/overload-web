@@ -55,8 +55,8 @@ class TestFileIOHandlers:
             )
         )
         assert len(caplog.records) == 2
-        assert "Handling command: UploadFileToWorkflow" == caplog.records[0].msg
-        assert caplog.records[1].msg.startswith(
+        assert "Handling command: UploadFileToWorkflow" == caplog.messages[0]
+        assert caplog.messages[1].startswith(
             "File added to workflow 12345: IncomingFile(filename='foo.mrc'"
         )
 
@@ -64,15 +64,15 @@ class TestFileIOHandlers:
         bus = stub_order_level_manager.bus
         bus.send(commands.DeleteFileFromWorkflow(workflow_id="12345", file_id=1))
         assert len(caplog.records) == 2
-        assert "Handling command: DeleteFileFromWorkflow" == caplog.records[0].msg
-        assert "File removed from workflow 12345: 1." == caplog.records[1].msg
+        assert "Handling command: DeleteFileFromWorkflow" == caplog.messages[0]
+        assert "File removed from workflow 12345: 1." == caplog.messages[1]
 
     def test_clean_up_workflow(self, stub_order_level_manager, caplog):
         bus = stub_order_level_manager.bus
         bus.send(commands.CleanUpWorkflowFiles(workflow_id="12345"))
         assert len(caplog.records) == 2
-        assert "Handling command: CleanUpWorkflowFiles" == caplog.records[0].msg
+        assert "Handling command: CleanUpWorkflowFiles" == caplog.messages[0]
         assert (
             "Removed workflow 12345 and 1 incoming file record(s)."
-            == caplog.records[1].msg
+            == caplog.messages[1]
         )

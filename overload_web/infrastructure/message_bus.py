@@ -24,7 +24,7 @@ class MessageBus(ports.MessageBusPort):
     ) -> None:
         """Register a single handler for a specific command."""
         if command_type in self.command_handlers:
-            logger.warning(f"Overwriting handler for {command_type.__name__}")
+            logger.warning("Overwriting handler for %s", command_type.__name__)
         self.command_handlers[command_type] = handler
 
     def register_event(self, event_type: type[events.Event], handler: Callable) -> None:
@@ -35,21 +35,21 @@ class MessageBus(ports.MessageBusPort):
 
     def send(self, command: commands.Command) -> None:
         """Route a command to its exact handler."""
-        logger.info(f"Handling command: {type(command).__name__}")
-        handler = self.command_handlers.get(type(command))
+        cmd_type = type(command)
+        logger.info("Handling command: %s", cmd_type.__name__)
+        handler = self.command_handlers.get(cmd_type)
         if not handler:
             raise UnregisteredCommandError(
-                f"No handler registered for command {type(command).__name__}."
+                f"No handler registered for command {cmd_type.__name__}."
             )
-
         handler(command)
 
     def publish(self, event: events.Event) -> None:
         """Broadcast an event to all registered listeners."""
-        logger.info(f"Publishing event: {type(event).__name__}")
+        logger.info("Publishing event: %s", type(event).__name__)
         handlers = self.event_handlers.get(type(event), [])
         for handler in handlers:
             try:
                 handler(event)
             except Exception as e:
-                logger.error(f"Error handling event {type(event).__name__}: {e}")
+                logger.error("Error handling event %s: %s", type(event).__name__, e)

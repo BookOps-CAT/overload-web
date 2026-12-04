@@ -43,14 +43,14 @@ class LocalFileStorage(ports.FileStorage):
         path = Path(reference)
         if path.exists():
             path.unlink()
-            logger.info(f"Deleted original file: {path}")
+            logger.info("Deleted original file: %s", path)
 
     def delete_intermediate_records(self, id: str) -> None:
         """Delete serialized intermediate domain state from disk."""
         file_path = self.base_path / f"{id}_state.pkl"
         if file_path.exists():
             file_path.unlink()
-            logger.info(f"Deleted intermediate state file: {file_path}")
+            logger.info("Deleted intermediate state file: %s", file_path)
 
     def load(self, reference: str) -> bytes:
         """Load a file from a local directory."""
@@ -98,13 +98,13 @@ class LocalFileRetriever(ports.FileRetriever):
         """Load a file from a local directory."""
         with open(os.path.join(dir, name), "rb") as fh:
             file = fh.read()
-        logger.info(f"File loaded: {name}")
+        logger.info("File loaded: %s", name)
         return file
 
     def list_files(self, dir: str) -> list[str]:
         """List available files in a local directory."""
         files = os.listdir(dir)
-        logger.info(f"Files in {dir}: {files}")
+        logger.info("Files in %s: %s", dir, files)
         return files
 
 
@@ -120,7 +120,7 @@ class LocalFileWriter(ports.FileWriter):
         path = os.path.join(dir, filename)
         with open(path, "wb") as f:
             f.write(file)
-        logger.info(f"Writing file to directory: {path}")
+        logger.info("Writing file to directory: %s", path)
         return path
 
 
@@ -175,13 +175,13 @@ class SFTPFileRetriever(ports.FileRetriever):
                     "update_date": file.st_mtime,
                 }
             )
-        logger.info(f"Files in {dir}: {out}")
+        logger.info("Files in %s: %s", dir, out)
         return out
 
     def list_files(self, dir: str) -> list[str]:
         """List files in a remote directory."""
         file_list = self.sftp.listdir(dir)
-        logger.info(f"Files in {dir}: {file_list}")
+        logger.info("Files in %s: %s", dir, file_list)
         return file_list
 
     def download(self, dir: str, name: str) -> bytes:
@@ -190,5 +190,5 @@ class SFTPFileRetriever(ports.FileRetriever):
         self.sftp.chdir(dir)
         self.sftp.getfo(remotepath=name, fl=fh)
         fh.seek(0)
-        logger.info(f"File loaded: {name}")
+        logger.info("File loaded: %s", name)
         return fh.read()
