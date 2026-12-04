@@ -76,7 +76,7 @@ class MatchFullLevelRecords(Command):
 
 
 @dataclass
-class UpdateAndOutputOrderLevelRecords(Command):
+class OutputOrderLevelRecords(Command):
     """Command to update and output order-level records."""
 
     collection: str | None
@@ -87,7 +87,7 @@ class UpdateAndOutputOrderLevelRecords(Command):
 
 
 @dataclass
-class UpdateAndOutputFullLevelRecords(Command):
+class OutputFullLevelRecords(Command):
     """Command to update and output full MARC records."""
 
     collection: str | None

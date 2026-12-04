@@ -80,14 +80,3 @@ class TestMessageBus:
         assert len(caplog.records) == 2
         assert caplog.messages[0] == "Publishing event: StubEvent"
         assert caplog.messages[1] == "Caller for StubEvent(id='bar')"
-
-    def test_publish_missing_handler(self, caplog):
-        bus = message_bus.MessageBus()
-        bus.register_event(StubEvent, list)
-        bus.publish(StubEvent(id="bar"))
-        assert len(caplog.records) == 2
-        assert caplog.messages[0] == "Publishing event: StubEvent"
-        assert (
-            caplog.messages[1]
-            == "Error handling event StubEvent: 'StubEvent' object is not iterable"
-        )

@@ -144,7 +144,7 @@ class WorkflowManager:
 
         Returns:
             None. Workflow state is updated to `UPDATING` and
-            `UpdateAndOutputOrderLevelRecords` command is sent to message bus.
+            `OutputOrderLevelRecords` command is sent to message bus.
 
         """
         state = self._update_workflow_state(
@@ -153,7 +153,7 @@ class WorkflowManager:
         if not state:
             return
         self.bus.send(
-            commands.UpdateAndOutputOrderLevelRecords(
+            commands.OutputOrderLevelRecords(
                 workflow_id=event.workflow_id,
                 template_data=state.template_data,
                 library=state.library,
@@ -240,7 +240,7 @@ class WorkflowManager:
 
         Returns:
             None. Workflow state is updated to `UPDATING` and
-            `UpdateAndOutputFullLevelRecords` command is sent to message bus.
+            `OutputFullLevelRecords` command is sent to message bus.
 
         """
         state = self._update_workflow_state(
@@ -249,7 +249,7 @@ class WorkflowManager:
         if not state:
             return
         self.bus.send(
-            commands.UpdateAndOutputFullLevelRecords(
+            commands.OutputFullLevelRecords(
                 workflow_id=event.workflow_id,
                 library=state.library,
                 record_type=state.record_type,
@@ -257,17 +257,23 @@ class WorkflowManager:
             )
         )
 
-    def handle_workflow_completed(self, event: events.WorkflowCompleted) -> None:
-        """Handle a `WorkflowCompleted` event after processing has completed.
+    def handle_workflow_ended(
+        self, event: events.WorkflowCompleted | events.WorkflowFailed
+    ) -> None:
+        """Handle a `WorkflowCompleted` or `WorkflowFailed` event.
+
+        Updates status of workflow to COMPLETED or FAILED after
+        processing has ended.
 
         Args:
             event:
-                an `events.WorkflowCompleted` object.
+                an `events.WorkflowCompleted` or `WorkflowFailed` object.
                 The event contains the following attributes:
                     workflow_id: str
+                    status: str
 
         Returns:
-            None. Workflow state is updated to `COMPLETED`.
+            None. Workflow state is updated.
 
         """
         self._update_workflow_state(

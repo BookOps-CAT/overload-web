@@ -49,7 +49,4 @@ class MessageBus(ports.MessageBusPort):
         logger.info("Publishing event: %s", type(event).__name__)
         handlers = self.event_handlers.get(type(event), [])
         for handler in handlers:
-            try:
-                handler(event)
-            except Exception as e:
-                logger.error("Error handling event %s: %s", type(event).__name__, e)
+            handler(event)

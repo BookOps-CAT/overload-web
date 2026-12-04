@@ -65,9 +65,6 @@ class BarcodeValidator:
                 missing_barcodes.add(barcode)
         missing_barcodes = list(set(original_barcodes) - set(processed))
         valid = len(missing_barcodes) == 0
-        logger.debug(
-            "Integrity validation: %s, missing_barcodes: %s", valid, missing_barcodes
-        )
         if not valid:
             logger.error("Barcodes integrity error: %s", missing_barcodes)
         return missing_barcodes

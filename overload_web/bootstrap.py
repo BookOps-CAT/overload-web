@@ -25,73 +25,65 @@ def bootstrap_message_bus(
     # Register file handling commands
     bus.register_command(
         commands.UploadFileToWorkflow,
-        handlers.UploadFileToWorkflowHandler(uow=uow, storage=storage),
+        handlers.UploadFileToWorkflow(uow=uow, storage=storage),
     )
     bus.register_command(
-        commands.DeleteFileFromWorkflow, handlers.DeleteFileFromWorkflowHandler(uow=uow)
+        commands.DeleteFileFromWorkflow, handlers.DeleteFileFromWorkflow(uow=uow)
     )
     bus.register_command(
         commands.CleanUpWorkflowFiles,
-        handlers.CleanUpWorkflowFilesHandler(uow=uow, storage=storage),
+        handlers.CleanUpWorkflowFiles(uow=uow, storage=storage),
     )
 
     # Register template commands
     bus.register_command(
-        commands.CreateOrderTemplate, handlers.CreateOrderTemplateHandler(uow=uow)
+        commands.CreateOrderTemplate, handlers.CreateOrderTemplate(uow=uow)
     )
     bus.register_command(
-        commands.UpdateOrderTemplate, handlers.UpdateOrderTemplateHandler(uow=uow)
+        commands.UpdateOrderTemplate, handlers.UpdateOrderTemplate(uow=uow)
     )
 
     # Register workflow commands
     bus.register_command(
-        commands.InitializeWorkflow,
-        handlers.InitializeWorkflowHandler(bus=bus, uow=uow),
+        commands.InitializeWorkflow, handlers.InitializeWorkflow(bus=bus, uow=uow)
     )
     bus.register_command(
         commands.StartOrderLevelRecordsWorkflow,
-        handlers.StartOrderLevelRecordsWorkflowHandler(
-            bus=bus, storage=storage, uow=uow
-        ),
+        handlers.StartOrderLevelRecordsWorkflow(bus=bus, storage=storage, uow=uow),
     )
     bus.register_command(
         commands.ParseOrderLevelFiles,
-        handlers.ParseOrderLevelFilesHandler(bus=bus, storage=storage, parser=parser),
+        handlers.ParseOrderLevelFiles(bus=bus, storage=storage, parser=parser),
     )
     bus.register_command(
         commands.MatchOrderLevelRecords,
-        handlers.MatchOrderLevelRecordsHandler(
-            bus=bus, matcher=matcher, storage=storage
-        ),
+        handlers.MatchOrderLevelRecords(bus=bus, matcher=matcher, storage=storage),
     )
     bus.register_command(
-        commands.UpdateAndOutputOrderLevelRecords,
-        handlers.UpdateAndOutputOrderLevelRecordsHandler(
+        commands.OutputOrderLevelRecords,
+        handlers.OutputOrderLevelRecords(
             bus=bus, uow=uow, updater=updater, storage=storage
         ),
     )
     bus.register_command(
         commands.StartFullLevelRecordsWorkflow,
-        handlers.StartFullLevelRecordsWorkflowHandler(
-            bus=bus, storage=storage, uow=uow
-        ),
+        handlers.StartFullLevelRecordsWorkflow(bus=bus, storage=storage, uow=uow),
     )
     bus.register_command(
         commands.ParseFullLevelFiles,
-        handlers.ParseFullLevelFilesHandler(bus=bus, storage=storage, parser=parser),
+        handlers.ParseFullLevelFiles(bus=bus, storage=storage, parser=parser),
     )
     bus.register_command(
         commands.MatchFullLevelRecords,
-        handlers.MatchFullLevelRecordsHandler(
-            bus=bus, matcher=matcher, storage=storage
-        ),
+        handlers.MatchFullLevelRecords(bus=bus, matcher=matcher, storage=storage),
     )
     bus.register_command(
-        commands.UpdateAndOutputFullLevelRecords,
-        handlers.UpdateAndOutputFullLevelRecordsHandler(
+        commands.OutputFullLevelRecords,
+        handlers.OutputFullLevelRecords(
             bus=bus, uow=uow, updater=updater, storage=storage
         ),
     )
+    # Register workflow events
     bus.register_event(events.WorkflowInitialized, pm.handle_workflow_initialized)
     bus.register_event(
         events.OrderLevelWorkflowStarted, pm.handle_workflow_started_order_level
@@ -107,6 +99,7 @@ def bootstrap_message_bus(
     bus.register_event(
         events.FullLevelRecordsMatched, pm.handle_records_matched_full_level
     )
-    bus.register_event(events.WorkflowCompleted, pm.handle_workflow_completed)
+    bus.register_event(events.WorkflowCompleted, pm.handle_workflow_ended)
+    bus.register_event(events.WorkflowFailed, pm.handle_workflow_ended)
 
     return bus

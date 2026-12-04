@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import functools
 import logging
 import uuid
-from typing import Protocol, TypeVar
+from typing import Any, Protocol, TypeVar
 
 from overload_web.domain.pvf import aggregate, commands, events, files, ports, services
+from overload_web.domain.shared.exceptions import WorkflowFailedError
 
 logger = logging.getLogger(__name__)
 
@@ -21,12 +23,45 @@ class AbstractCommandHandler(Protocol[C_contra]):  # pragma: no branch
         ...
 
 
+class WorkflowCommandHandler(AbstractCommandHandler):
+    """Base class for handlers used during workflow."""
+
+    bus: ports.MessageBusPort
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """Wrap `__call__` method in subclass and publish `WorkflowFailed` on error."""
+        super().__init_subclass__(**kwargs)
+
+        original_call = cls.__dict__["__call__"]
+
+        @functools.wraps(original_call)
+        def wrapped_call(self: WorkflowCommandHandler, cmd: Any) -> None:
+            try:
+                original_call(self, cmd)
+            except WorkflowFailedError:
+                raise
+            except Exception as exc:
+                logger.exception(
+                    "Workflow %s failed during %s",
+                    cmd.workflow_id,
+                    cmd.__class__.__name__,
+                )
+                self.bus.publish(
+                    events.WorkflowFailed(
+                        workflow_id=cmd.workflow_id, error_message=str(exc)
+                    )
+                )
+                raise WorkflowFailedError from exc
+
+        cls.__call__ = wrapped_call
+
+
 # ---------------------------------------------------------
-# Handlers for full process vendor file workflow
+# Handlers for process vendor file workflow
 # ---------------------------------------------------------
 
 
-class InitializeWorkflowHandler(AbstractCommandHandler):
+class InitializeWorkflow(WorkflowCommandHandler):
     """Initialize/create a new workflow."""
 
     def __init__(
@@ -56,7 +91,7 @@ class InitializeWorkflowHandler(AbstractCommandHandler):
         self.bus.publish(events.WorkflowInitialized(workflow_id=cmd.workflow_id))
 
 
-class StartOrderLevelRecordsWorkflowHandler(AbstractCommandHandler):
+class StartOrderLevelRecordsWorkflow(WorkflowCommandHandler):
     """Start an order-level record processing workflow."""
 
     def __init__(
@@ -109,7 +144,7 @@ class StartOrderLevelRecordsWorkflowHandler(AbstractCommandHandler):
         )
 
 
-class StartFullLevelRecordsWorkflowHandler(AbstractCommandHandler):
+class StartFullLevelRecordsWorkflow(WorkflowCommandHandler):
     """Start a record processing workflow for full MARC records."""
 
     def __init__(
@@ -159,7 +194,7 @@ class StartFullLevelRecordsWorkflowHandler(AbstractCommandHandler):
         )
 
 
-class ParseOrderLevelFilesHandler(AbstractCommandHandler):
+class ParseOrderLevelFiles(WorkflowCommandHandler):
     """Handle file parsing for files of order-level MARC records."""
 
     def __init__(
@@ -205,7 +240,7 @@ class ParseOrderLevelFilesHandler(AbstractCommandHandler):
         self.bus.publish(events.OrderLevelFilesParsed(workflow_id=cmd.workflow_id))
 
 
-class ParseFullLevelFilesHandler(AbstractCommandHandler):
+class ParseFullLevelFiles(WorkflowCommandHandler):
     """Handle file parsing for files of full-level MARC records."""
 
     def __init__(
@@ -248,7 +283,7 @@ class ParseFullLevelFilesHandler(AbstractCommandHandler):
         self.bus.publish(events.FullLevelFilesParsed(workflow_id=cmd.workflow_id))
 
 
-class MatchOrderLevelRecordsHandler(AbstractCommandHandler):
+class MatchOrderLevelRecords(WorkflowCommandHandler):
     """Handle record matching for order-level MARC records."""
 
     def __init__(
@@ -290,7 +325,7 @@ class MatchOrderLevelRecordsHandler(AbstractCommandHandler):
         self.bus.publish(events.OrderLevelRecordsMatched(workflow_id=cmd.workflow_id))
 
 
-class MatchFullLevelRecordsHandler(AbstractCommandHandler):
+class MatchFullLevelRecords(WorkflowCommandHandler):
     """Handle record matching for full-level MARC records."""
 
     def __init__(
@@ -330,7 +365,7 @@ class MatchFullLevelRecordsHandler(AbstractCommandHandler):
         self.bus.publish(events.FullLevelRecordsMatched(workflow_id=cmd.workflow_id))
 
 
-class UpdateAndOutputOrderLevelRecordsHandler(AbstractCommandHandler):
+class OutputOrderLevelRecords(WorkflowCommandHandler):
     """Handle record updates and file outputs for order-level MARC records."""
 
     def __init__(
@@ -354,12 +389,12 @@ class UpdateAndOutputOrderLevelRecordsHandler(AbstractCommandHandler):
         self.uow = uow
         self.updater = updater
 
-    def __call__(self, cmd: commands.UpdateAndOutputOrderLevelRecords) -> None:
-        """Call the `UpdateAndOutputOrderLevelRecords` command.
+    def __call__(self, cmd: commands.OutputOrderLevelRecords) -> None:
+        """Call the `OutputOrderLevelRecords` command.
 
         Args:
             cmd:
-                a `commands.UpdateAndOutputOrderLevelRecords` object.
+                a `commands.OutputOrderLevelRecords` object.
                 Command contains the workflow ID, library, collection,
                 record type, and template data for the workflow.
 
@@ -382,7 +417,7 @@ class UpdateAndOutputOrderLevelRecordsHandler(AbstractCommandHandler):
         self.bus.publish(events.WorkflowCompleted(workflow_id=cmd.workflow_id))
 
 
-class UpdateAndOutputFullLevelRecordsHandler(AbstractCommandHandler):
+class OutputFullLevelRecords(WorkflowCommandHandler):
     """Handle record updates and file outputs for full-level MARC records."""
 
     def __init__(
@@ -407,12 +442,12 @@ class UpdateAndOutputFullLevelRecordsHandler(AbstractCommandHandler):
         self.uow = uow
         self.updater = updater
 
-    def __call__(self, cmd: commands.UpdateAndOutputFullLevelRecords) -> None:
-        """Call the `UpdateAndOutputFullLevelRecords` command.
+    def __call__(self, cmd: commands.OutputFullLevelRecords) -> None:
+        """Call the `OutputFullLevelRecords` command.
 
         Args:
             cmd:
-                a `commands.UpdateAndOutputFullLevelRecords` object.
+                a `commands.OutputFullLevelRecords` object.
                 Command contains the workflow ID, library, collection,
                 and record type for the workflow.
 
@@ -439,7 +474,7 @@ class UpdateAndOutputFullLevelRecordsHandler(AbstractCommandHandler):
 # ---------------------------------------------------------
 
 
-class UploadFileToWorkflowHandler:
+class UploadFileToWorkflow(AbstractCommandHandler):
     """Save file data to storage and file metadata to database."""
 
     def __init__(
@@ -487,7 +522,7 @@ class UploadFileToWorkflowHandler:
             self.uow.commit()
 
 
-class DeleteFileFromWorkflowHandler:
+class DeleteFileFromWorkflow(AbstractCommandHandler):
     """Delete an incoming file from the workflow's list of files."""
 
     def __init__(self, uow: ports.UnitOfWorkProtocol) -> None:
@@ -519,7 +554,7 @@ class DeleteFileFromWorkflowHandler:
             self.uow.commit()
 
 
-class CreateOrderTemplateHandler:
+class CreateOrderTemplate(AbstractCommandHandler):
     """Save an order template."""
 
     def __init__(self, uow: ports.UnitOfWorkProtocol) -> None:
@@ -549,7 +584,7 @@ class CreateOrderTemplateHandler:
             self.uow.commit()
 
 
-class UpdateOrderTemplateHandler:
+class UpdateOrderTemplate(AbstractCommandHandler):
     """Save an order template."""
 
     def __init__(self, uow: ports.UnitOfWorkProtocol) -> None:
@@ -580,7 +615,7 @@ class UpdateOrderTemplateHandler:
             self.uow.commit()
 
 
-class CleanUpWorkflowFilesHandler:
+class CleanUpWorkflowFiles(AbstractCommandHandler):
     """Delete all intermediate files and database records for a completed workflow."""
 
     def __init__(
@@ -612,7 +647,6 @@ class CleanUpWorkflowFilesHandler:
         with self.uow:
             incoming_files = self.uow.incoming_files.list_by_id(cmd.workflow_id)
             file_references = [f.reference for f in incoming_files]
-        # Delete physical files after DB transaction commits
         for ref in file_references:
             self.storage.delete(reference=ref)
         self.storage.delete_intermediate_records(id=cmd.workflow_id)

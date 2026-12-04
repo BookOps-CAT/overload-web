@@ -45,6 +45,16 @@ class WorkflowCompleted(Event):
     """Event marking completion of processing workflow."""
 
     workflow_id: str
+    status = "COMPLETED"
+
+
+@dataclass
+class WorkflowFailed(Event):
+    """Event marking failure of processing workflow."""
+
+    workflow_id: str
+    error_message: str
+    status = "FAILED"
 
 
 @dataclass

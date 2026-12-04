@@ -59,7 +59,4 @@ class TestBarcodeValidator:
             ],
         )
         assert missing == ["333332222222222"]
-        assert caplog.messages == [
-            "Integrity validation: False, missing_barcodes: ['333332222222222']",
-            "Barcodes integrity error: ['333332222222222']",
-        ]
+        assert caplog.messages == ["Barcodes integrity error: ['333332222222222']"]
