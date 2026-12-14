@@ -1,6 +1,5 @@
 """Test file I/O interactions within infrastructure layer."""
 
-import os
 import pathlib
 from contextlib import nullcontext as does_not_raise
 
@@ -92,21 +91,12 @@ def mock_client(monkeypatch):
     monkeypatch.setattr("overload_web.infrastructure.file_io.paramiko.RSAKey", host_key)
 
 
-class TestLocalFileRetriever:
-    def test_local_download(self, tmp_path, tmp_files):
-        retriever = file_io.LocalFileRetriever()
-        loaded_file = retriever.download(name="foo.mrc", dir=tmp_path)
-        assert b"333331234567890" in loaded_file
-        assert "foo.mrc" in os.listdir(tmp_path)
-
-
 class TestSFTPFileRetriever:
     def test_sftp_retriever(self, mock_client):
         retriever = file_io.SFTPFileRetriever(
             name="foo", username="bar", password="baz", host="qux", port=22
         )
         assert hasattr(retriever, "list_file_info")
-        assert hasattr(retriever, "list_files")
         assert hasattr(retriever, "download")
         assert retriever.name == "FOO"
 

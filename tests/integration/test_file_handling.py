@@ -10,20 +10,17 @@ from overload_web.application.pvf.file_handling import (
     DownloadVendorFile,
     ListVendorFiles,
 )
-from overload_web.domain.pvf import commands
+from overload_web.domain.pvf import commands, ports
 
 
-class FakeFileRetriever:
+class FakeFileRetriever(ports.FileRetriever):
     def __init__(self) -> None:
         pass
 
     def list_file_info(self, dir: str) -> list[dict[str, Any]]:
         return [{"filename": "foo.mrc", "update_date": 1794849966, "size": 1024}]
 
-    def list_files(self, dir: str) -> list[str]:
-        return ["foo.mrc"]
-
-    def download(self, name: str, dir: str) -> bytes:
+    def download(self, dir: str, name: str) -> bytes:
         return b""
 
 
@@ -62,7 +59,7 @@ class TestFileIOHandlers:
 
     def test_delete_file_from_workflow(self, stub_order_level_manager, caplog):
         bus = stub_order_level_manager.bus
-        bus.send(commands.DeleteFileFromWorkflow(workflow_id="12345", file_id=1))
+        bus.send(commands.DeleteFileFromWorkflow(workflow_id="12345", file_id="1"))
         assert len(caplog.records) == 2
         assert "Handling command: DeleteFileFromWorkflow" == caplog.messages[0]
         assert "File removed from workflow 12345: 1." == caplog.messages[1]

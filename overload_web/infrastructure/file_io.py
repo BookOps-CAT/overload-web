@@ -85,21 +85,6 @@ class LocalFileStorage(ports.FileStorage):
             pickle.dump(job, f)
 
 
-class LocalFileRetriever(ports.FileRetriever):
-    """Loads files from the local filesystem.
-
-    This class implements the `FileRetriever` protocol by listing and loading file
-    contents from a specific directory on a local computer.
-    """
-
-    def download(self, dir: str, name: str) -> bytes:
-        """Load a file from a local directory."""
-        with open(os.path.join(dir, name), "rb") as fh:
-            file = fh.read()
-        logger.info("File loaded: %s", name)
-        return file
-
-
 class SFTPFileRetriever(ports.FileRetriever):
     """Loads files from a remote FTP/SFTP server.
 
