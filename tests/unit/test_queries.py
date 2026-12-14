@@ -30,30 +30,6 @@ class TestQueries:
             queries.get_batch_data(workflow_id="1", uow=fake_uow_no_data)
         assert str(exc.value) == "ProcessedFileBatch 1 not found."
 
-    def test_get_detailed_report_data(self, fake_uow):
-        out = queries.get_detailed_report_data(workflow_id="1", uow=fake_uow)
-        assert sorted(out[0].keys()) == sorted(
-            [
-                "vendor",
-                "resource_id",
-                "action",
-                "target_bib_id",
-                "updated_by_vendor",
-                "target_title",
-                "call_number_match",
-                "call_number",
-                "target_call_no",
-                "duplicate_records",
-                "mixed",
-                "other",
-            ]
-        )
-
-    def test_get_detailed_report_data_no_data(self, fake_uow_no_data):
-        with pytest.raises(RecordNotFoundError) as exc:
-            queries.get_detailed_report_data(workflow_id="1", uow=fake_uow_no_data)
-        assert str(exc.value) == "ProcessedFileBatch 1 not found."
-
     def test_get_order_template(self, fake_uow):
         template = queries.get_order_template(template_id="1", uow=fake_uow)
         assert template is not None

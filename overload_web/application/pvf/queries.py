@@ -19,19 +19,6 @@ def get_batch_data(
     )
 
 
-def get_detailed_report_data(
-    workflow_id: str, uow: ports.UnitOfWorkProtocol
-) -> list[dict[str, Any]]:
-    """Create a detailed processing report for a batch of processed records."""
-    with uow:
-        data = uow.processed_batches.get(workflow_id)
-        if data:
-            return data.stats
-    raise RecordNotFoundError(
-        resource_type="ProcessedFileBatch", resource_id=workflow_id
-    )
-
-
 def get_order_template(
     template_id: str, uow: ports.UnitOfWorkProtocol
 ) -> order_templates.OrderTemplate:
