@@ -580,6 +580,7 @@ class WorkflowState(WorkflowStateBase):
     collection: str | None
     library: str
     record_type: str
+    error: str | None = None
     error_message: str | None = None
     matchpoints: dict[str, str] = field(default_factory=dict)
     template_data: dict[str, Any] = field(default_factory=dict)
