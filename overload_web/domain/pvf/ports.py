@@ -72,18 +72,6 @@ class FileRetriever(Protocol):  # pragma: no branch
         """
         ...
 
-    def list_files(self, dir: str) -> list[str]:
-        """List available files.
-
-        Args:
-            dir: the directory whose files to list
-
-        Returns:
-            a list of file names as strings
-
-        """
-        ...
-
 
 @runtime_checkable
 class FileStorage(Protocol[T]):  # pragma: no branch
