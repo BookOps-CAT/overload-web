@@ -197,7 +197,7 @@ class MessageBusPort(Protocol):  # pragma: no branch
         """Register a handler for a command."""
         ...
 
-    def register_event(self, command_type: type[Event], handler: Callable) -> None:
+    def register_event(self, event_type: type[Event], handler: Callable) -> None:
         """Register a listener for an event."""
         ...
 

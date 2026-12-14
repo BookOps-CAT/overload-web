@@ -257,9 +257,7 @@ class WorkflowManager:
             )
         )
 
-    def handle_workflow_failed(
-        self, event: events.WorkflowCompleted | events.WorkflowFailed
-    ) -> None:
+    def handle_workflow_failed(self, event: events.WorkflowFailed) -> None:
         """Handle a `WorkflowFailed` event after an error is raised.
 
         Args:

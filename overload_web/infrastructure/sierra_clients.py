@@ -167,20 +167,20 @@ class BPLSolrSession(SolrSession):
         json_response = response.json()
         return json_response["response"]["docs"]
 
-    def _prep_sierra_number(self, id: str | int) -> str:
+    def _prep_sierra_number(self, bid: str | int) -> str:
         """Format Sierra ID numbers.
 
         Overrides method in parent class that raises errors when the number
         doesn't look like a Sierra ID.
 
         Args:
-            id: Sierra bib, item, or order number as string or int
+            bid: Sierra bib, item, or order number as string or int
 
         Returns:
             Sierra id number as a string.
 
         """
-        id = str(id).strip(".")
+        id = str(bid).strip(".")
         if id.casefold()[0] in ["b", "i", "o"]:
             id = id[1:]
         if len(id) == 9:
@@ -236,20 +236,20 @@ class NYPLPlatformSession(PlatformSession):
         json_response = response.json()
         return json_response.get("data", [])
 
-    def _prep_sierra_number(self, id: str | int) -> str:
+    def _prep_sierra_number(self, sid: str | int) -> str:
         """Format Sierra ID numbers.
 
         Overrides method in parent class that unnecessarily raises
         errors when the number doesn't look like a Sierra ID.
 
         Args:
-            id: Sierra bib, item, or order number as string or int
+            sid: Sierra bib, item, or order number as string or int
 
         Returns:
             Sierra id number as a string.
 
         """
-        id = str(id).strip(".")
+        id = str(sid).strip(".")
         if id.casefold()[0] in ["b", "i", "o"]:
             id = id[1:]
         if len(id) == 9:

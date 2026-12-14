@@ -571,12 +571,6 @@ class WorkflowStateBase:
 
     id: str
     status: WorkflowStatus
-    collection: str | None = None
-    error_message: str | None = None
-    library: str | None = None
-    record_type: str | None = None
-    matchpoints: dict[str, str] = field(default_factory=dict)
-    template_data: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(kw_only=True)
@@ -584,6 +578,8 @@ class WorkflowState(WorkflowStateBase):
     """Domain entity representing workflow state."""
 
     collection: str | None
-    id: str
     library: str
     record_type: str
+    error_message: str | None = None
+    matchpoints: dict[str, str] = field(default_factory=dict)
+    template_data: dict[str, Any] = field(default_factory=dict)
