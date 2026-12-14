@@ -61,6 +61,8 @@ class TestApp:
         mocker.patch.object(file_handling.ListVendorFiles, "execute", files)
         response = self.client.get("/files/remote/list?vendor=foo")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert response.url == f"{self.base_url}/files/remote/list?vendor=foo"
         assert sorted(response.context.keys()) == sorted(["files", "request", "vendor"])
         assert response.context["files"] == [{"filename": "foo.mrc"}]
@@ -106,6 +108,8 @@ class TestApp:
         mocker.patch.object(queries, "list_workflow_files", file_list)
         response = self.client.get("/files/list?workflow_id=1")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert response.url == f"{self.base_url}/files/list?workflow_id=1"
         assert len(response.context["files"]) == 1
         assert response.context["files"][0]["filename"] == "baz.mrc"
@@ -144,12 +148,16 @@ class TestApp:
     def test_frontend_router_root_get(self):
         response = self.client.get("/")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert "Overload Web" in response.text
         assert response.url == f"{self.base_url}/"
 
     def test_frontend_router_vendor_file_page_get(self):
         response = self.client.get("/process")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert "Process Vendor File" in response.text
         assert response.url == f"{self.base_url}/process"
         assert response.context["page_title"] == "Process Vendor File"
@@ -169,6 +177,8 @@ class TestApp:
             f"/update-context?library={library}&collection={collection}&record_type={record_type}"
         )
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert response.context["library"] == library
         assert response.context["collection"] == collection
         assert response.context["record_type"] == record_type
@@ -182,6 +192,8 @@ class TestApp:
     def test_frontend_router_wc2sierra_page_get(self):
         response = self.client.get("/wc2sierra")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert "WorldCat2Sierra" in response.text
         assert response.url == f"{self.base_url}/wc2sierra"
         assert response.context["page_title"] == "WorldCat2Sierra"
@@ -189,6 +201,8 @@ class TestApp:
     def test_ot_router_get_template_form(self):
         response = self.client.get("/ot/forms/templates")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert sorted(response.context.keys()) == ["request"]
         assert response.url == f"{self.base_url}/ot/forms/templates"
 
@@ -207,6 +221,8 @@ class TestApp:
         mocker.patch.object(queries, "get_order_template", template)
         response = self.client.get("/ot/template?template_id=1")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert sorted(response.context.keys()) == ["request", "template"]
         assert response.url == f"{self.base_url}/ot/template?template_id=1"
 
@@ -215,6 +231,8 @@ class TestApp:
         mocker.patch.object(queries, "list_order_templates", templates)
         response = self.client.get("/ot/templates")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert sorted(response.context.keys()) == ["request", "templates"]
         assert response.url == f"{self.base_url}/ot/templates"
 
@@ -239,7 +257,6 @@ class TestApp:
         mock_obj = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock_obj)
         response = self.client.get("/pvf/workflow")
-        assert response.status_code == 200
         assert response.status_code == 200
         assert 'name="workflow_id"' in response.text
         assert response.url == f"{self.base_url}/pvf/workflow"
@@ -266,6 +283,8 @@ class TestApp:
         }
         response = self.client.post("/pvf/process", data=context)
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert response.url == f"{self.base_url}/pvf/process"
 
     @pytest.mark.parametrize(
@@ -284,6 +303,8 @@ class TestApp:
         }
         response = self.client.post("/pvf/process", data=context)
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert response.url == f"{self.base_url}/pvf/process"
 
     def test_pvf_router_process_order_records_nypl_collection_error(self, caplog):
@@ -353,13 +374,15 @@ class TestApp:
         mocker.patch.object(queries, "get_workflow_state", mock_obj)
         response = self.client.get("/pvf/workflow/123/status")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert "Processing vendor file..." in response.text
         assert response.url == f"{self.base_url}/pvf/workflow/123/status"
 
     def test_pvf_router_workflow_status_check_completed(self, mocker):
         mock_obj = mocker.Mock(
             return_value=tables.WorkflowStateModel(
-                id="123", status="COMPLETED", workflow_id=1
+                id="123", status="COMPLETED", record_type="acq"
             )
         )
         mock_batch = mocker.Mock(
@@ -375,12 +398,15 @@ class TestApp:
                 total_records=1,
                 vendor_report=[],
                 files=[],
+                record_type="cat",
             )
         )
         mocker.patch.object(queries, "get_workflow_state", mock_obj)
         mocker.patch.object(queries, "get_batch_data", mock_batch)
         response = self.client.get("/pvf/workflow/123/status")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert "workflow_id" in response.context
         assert "vendor_report" in response.context
         assert response.url == f"{self.base_url}/pvf/workflow/123/status"
@@ -394,6 +420,8 @@ class TestApp:
         mocker.patch.object(queries, "get_workflow_state", mock_obj)
         response = self.client.get("/pvf/workflow/123/status")
         assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
         assert (
             '<span class="alert-dismiss" role="button" aria-label="Dismiss alert"></span>'
             in response.text
@@ -401,18 +429,17 @@ class TestApp:
         assert response.url == f"{self.base_url}/pvf/workflow/123/status"
 
     def test_reports_router_write_report_to_google_sheet(self, mocker):
-        mock_data = mocker.Mock(
-            return_value={
-                "duplicate_report": [{"foo": "bar"}],
-                "call_number_report": [{"foo": "bar"}],
-            }
-        )
+        mock_data = mocker.Mock(return_value=([{"foo": "bar"}], [{"foo": "bar"}]))
         mocker.patch.object(queries, "get_processing_report", mock_data)
         mock = mocker.Mock()
         mocker.patch.object(report_service.WriteOutputReport, "execute", mock)
         response = self.client.post("/reports/write?workflow_id=1")
         assert response.status_code == 200
         assert response.url == f"{self.base_url}/reports/write?workflow_id=1"
+        assert (
+            'class="status-banner status-ok">Processing Statistics Saved'
+            in response.text
+        )
 
     @pytest.mark.parametrize(
         "library, collection", [("nypl", "BL"), ("nypl", "RL"), ("bpl", "")]
@@ -434,9 +461,10 @@ class TestApp:
             data=context,
             files={"file": ("foo.txt", b"9781234567890", "text/plain")},
         )
-        context = response.context
         assert response.status_code == 200
-        assert len(context["wc2s_results"]) > 0
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
+        assert len(response.context["wc2s_results"]) > 0
         assert response.url == f"{self.base_url}/wc2s/match_record"
 
     def test_wc2s_router_match_record_unicode_error(self, mock_wc_session, caplog):
@@ -521,3 +549,5 @@ class TestApp:
         with TestClient(app) as client:
             response = client.get("/")
             assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)

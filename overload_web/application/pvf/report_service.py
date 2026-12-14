@@ -12,12 +12,15 @@ class WriteOutputReport:
     """Write processing statistics to a google sheet."""
 
     @staticmethod
-    def execute(report_data: dict[str, Any], writer: ports.ReportWriter) -> None:
+    def execute(
+        report_data: tuple[list[dict[str, Any]], list[dict[str, Any]] | None],
+        writer: ports.ReportWriter,
+    ) -> None:
         """Execute `WriteOutputReport` command.
 
         Args:
             report_data:
-                Processing statistics for a workflow as a dictionary.
+                Processing statistics for a workflow a tuple of dictionaries.
             writer:
                 a `ports.ReportWriter` object used by the command.
 
@@ -25,9 +28,7 @@ class WriteOutputReport:
             The report data as a dictionary.
 
         """
-        call_no_report = report_data.get("call_number_report")
-        if call_no_report:
-            prepped_data = writer.prep_report(data=call_no_report)
+        reports = [i for i in report_data if i is not None]
+        for report in reports:
+            prepped_data = writer.prep_report(data=report)
             writer.write_report(prepped_data)
-        prepped_data = writer.prep_report(data=report_data["duplicate_report"])
-        writer.write_report(prepped_data)

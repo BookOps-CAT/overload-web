@@ -55,22 +55,13 @@ class TestQueries:
         assert str(exc.value) == "ProcessedFileBatch 1 not found."
 
     def test_get_order_template(self, fake_uow):
-        template = queries.get_order_template(template_id=1, uow=fake_uow)
+        template = queries.get_order_template(template_id="1", uow=fake_uow)
         assert template is not None
         assert template.id == 1
 
     def test_get_processing_report(self, fake_uow):
         out = queries.get_processing_report(workflow_id="1", uow=fake_uow)
-        assert out == {
-            "total_records": 1,
-            "file_names": ["foo.mrc"],
-            "total_files": 1,
-            "vendor_report": [],
-            "duplicate_report": [],
-            "call_number_report": [],
-            "missing_barcodes": [],
-            "processing_integrity": True,
-        }
+        assert out == ([], [])
 
     def test_get_processing_report_no_data(self, fake_uow_no_data):
         with pytest.raises(RecordNotFoundError) as exc:

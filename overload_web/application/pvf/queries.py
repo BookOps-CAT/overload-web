@@ -65,21 +65,12 @@ def get_workflow_state(
 
 def get_processing_report(
     workflow_id: str, uow: ports.UnitOfWorkProtocol
-) -> dict[str, Any]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]] | None]:
     """Create a report summary for a batch of processed records."""
     with uow:
         data = uow.processed_batches.get(workflow_id)
         if data:
-            return {
-                "total_records": data.total_records,
-                "file_names": data.file_names,
-                "total_files": data.total_files,
-                "vendor_report": data.vendor_report,
-                "duplicate_report": data.duplicate_report,
-                "missing_barcodes": data.missing_barcodes,
-                "processing_integrity": data.processing_integrity,
-                "call_number_report": data.call_number_report,
-            }
+            return (data.duplicate_report, data.call_number_report)
     raise RecordNotFoundError(
         resource_type="ProcessedFileBatch", resource_id=workflow_id
     )

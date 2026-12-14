@@ -2,7 +2,7 @@
 
 import pytest
 from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import InstalledAppFlow  # type: ignore
+from google_auth_oauthlib.flow import InstalledAppFlow
 
 from overload_web.application.pvf.report_service import WriteOutputReport
 from overload_web.domain.shared.exceptions import GoogleSheetsReportError
@@ -10,24 +10,15 @@ from overload_web.infrastructure import reporter
 
 
 class MockCreds:
-    def __init__(self) -> None:
+    def __init__(self, expired: bool | None = False, valid: bool | None = True) -> None:
         self.token = "foo"
         self.refresh_token = "bar"
-
-    @property
-    def valid(self):
-        return True
-
-    @property
-    def expired(self):
-        return False
+        self.expired = expired
+        self.valid = valid
 
     def refresh(self, *args, **kwargs):
         self.expired = False
         self.valid = True
-
-    def to_json(self, *args, **kwargs):
-        pass
 
     def run_local_server(self, *args, **kwargs):
         return self
@@ -43,8 +34,12 @@ def mock_config(monkeypatch) -> None:
 
 @pytest.fixture
 def mock_config_expired_creds(monkeypatch, mock_config):
-    monkeypatch.setattr(MockCreds, "valid", False)
-    monkeypatch.setattr(MockCreds, "expired", True)
+    def mock_creds(*args, **kwargs):
+        return MockCreds(valid=False, expired=True)
+
+    monkeypatch.setattr(Credentials, "from_authorized_user_info", mock_creds)
+    # monkeypatch.setattr(MockCreds, "valid", False)
+    # monkeypatch.setattr(MockCreds, "expired", True)
 
 
 @pytest.fixture
@@ -158,16 +153,7 @@ class TestReporter:
 class TestReportService:
     def test_write_output_report(self, mock_sheet_service, caplog):
         WriteOutputReport.execute(
-            report_data={
-                "total_records": 1,
-                "file_names": ["foo.mrc"],
-                "total_files": 1,
-                "vendor_report": [],
-                "duplicate_report": [{"foo": "bar"}],
-                "missing_barcodes": [],
-                "processing_integrity": True,
-                "call_number_report": [{"foo": "bar"}],
-            },
+            report_data=([{"foo": "bar"}], [{"foo": "bar"}]),
             writer=reporter.GoogleSheetsReporter(),
         )
         assert len(caplog.records) == 2
@@ -176,17 +162,7 @@ class TestReportService:
 
     def test_write_output_report_no_call_no_report(self, mock_sheet_service, caplog):
         WriteOutputReport.execute(
-            report_data={
-                "total_records": 1,
-                "file_names": ["foo.mrc"],
-                "total_files": 1,
-                "vendor_report": [],
-                "duplicate_report": [],
-                "missing_barcodes": [],
-                "processing_integrity": True,
-                "call_number_report": [],
-            },
-            writer=reporter.GoogleSheetsReporter(),
+            report_data=([], None), writer=reporter.GoogleSheetsReporter()
         )
         assert len(caplog.records) == 1
         assert "Data written to Google Sheet: " in caplog.text
