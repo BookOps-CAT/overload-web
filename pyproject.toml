@@ -75,6 +75,7 @@ extend-safe-fixes = ["ANN204", "C4", "D"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ANN","B", "D","E501"]
+"__init__.py" = ["D104"]
 
 [tool.ruff.format]
 skip-magic-trailing-comma = true
