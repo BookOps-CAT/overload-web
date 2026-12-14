@@ -65,7 +65,7 @@ class BriefRecordResult:
         issns: list[str] | None = None,
         publisher: str | None = None,
         pub_place: str | None = None,
-        update_datetime: datetime.datetime | None = None,
+        update_datetime: str | datetime.datetime | None = None,
     ) -> None:
         """Initialize a `BriefRecordResult` instance.
 
@@ -111,9 +111,9 @@ class BriefRecordResult:
         return self._update_datetime
 
     @update_datetime.setter
-    def update_datetime(self, value: str | None) -> None:
+    def update_datetime(self, value: str | datetime.datetime | None) -> None:
         """Create `datetime.datetime` object from a string."""
-        if value:
+        if isinstance(value, str):
             self._update_datetime = datetime.datetime.strptime(value, "%y%m%d")
 
 
