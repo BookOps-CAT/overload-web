@@ -121,7 +121,7 @@ class StartOrderLevelRecordsWorkflow(WorkflowCommandHandler):
                 matchpoints, vendor, and template data for the workflow.
 
         Returns:
-            None. New workflow is started and a `OrderLevelWorkflowStarted` event
+            None. New workflow is started and a `WorkflowStartedOrderLevel` event
             is published to the message bus.
 
         """
@@ -131,7 +131,7 @@ class StartOrderLevelRecordsWorkflow(WorkflowCommandHandler):
             job.load_files(files=incoming_files, storage=self.storage)
         self.storage.save_intermediate_records(id=cmd.workflow_id, job=job)
         self.bus.publish(
-            events.OrderLevelWorkflowStarted(
+            events.WorkflowStartedOrderLevel(
                 workflow_id=cmd.workflow_id,
                 vendor=cmd.vendor,
                 matchpoints=cmd.matchpoints,
@@ -174,7 +174,7 @@ class StartFullLevelRecordsWorkflow(WorkflowCommandHandler):
                 for the workflow.
 
         Returns:
-            None. New workflow is started and a `FullLevelWorkflowStarted` event
+            None. New workflow is started and a `WorkflowStartedFullLevel` event
             is published to the message bus.
 
         """
@@ -184,7 +184,7 @@ class StartFullLevelRecordsWorkflow(WorkflowCommandHandler):
             job.load_files(files=incoming_files, storage=self.storage)
         self.storage.save_intermediate_records(id=cmd.workflow_id, job=job)
         self.bus.publish(
-            events.FullLevelWorkflowStarted(
+            events.WorkflowStartedFullLevel(
                 workflow_id=cmd.workflow_id,
                 library=cmd.library,
                 collection=cmd.collection,
@@ -224,7 +224,7 @@ class ParseOrderLevelFiles(WorkflowCommandHandler):
                 and vendor for the workflow.
 
         Returns:
-            None. Intermediate records are saved and `OrderLevelFilesParsed` event
+            None. Intermediate records are saved and `WorkflowParsedOrderLevel` event
             is published to the message bus.
 
         """
@@ -236,7 +236,7 @@ class ParseOrderLevelFiles(WorkflowCommandHandler):
             vendor=cmd.vendor,
         )
         self.storage.save_intermediate_records(id=cmd.workflow_id, job=job)
-        self.bus.publish(events.OrderLevelFilesParsed(workflow_id=cmd.workflow_id))
+        self.bus.publish(events.WorkflowParsedOrderLevel(workflow_id=cmd.workflow_id))
 
 
 class ParseFullLevelFiles(WorkflowCommandHandler):
@@ -270,7 +270,7 @@ class ParseFullLevelFiles(WorkflowCommandHandler):
                 record type for the workflow.
 
         Returns:
-            None. Intermediate records are saved and `FullLevelFilesParsed` event
+            None. Intermediate records are saved and `WorkflowParsedFullLevel` event
             is published to the message bus.
 
         """
@@ -279,7 +279,7 @@ class ParseFullLevelFiles(WorkflowCommandHandler):
             parser=self.parser, library=cmd.library, record_type=cmd.record_type
         )
         self.storage.save_intermediate_records(id=cmd.workflow_id, job=job)
-        self.bus.publish(events.FullLevelFilesParsed(workflow_id=cmd.workflow_id))
+        self.bus.publish(events.WorkflowParsedFullLevel(workflow_id=cmd.workflow_id))
 
 
 class MatchOrderLevelRecords(WorkflowCommandHandler):
@@ -312,7 +312,7 @@ class MatchOrderLevelRecords(WorkflowCommandHandler):
                 the workflow ID, library, and matchpoints for the workflow.
 
         Returns:
-            None. Intermediate records are saved and `OrderLevelRecordsMatched` event
+            None. Intermediate records are saved and `WorkflowMatchedOrderLevel` event
             is published to the message bus.
 
         """
@@ -321,7 +321,7 @@ class MatchOrderLevelRecords(WorkflowCommandHandler):
             matcher=self.matcher, matchpoints=cmd.matchpoints, library=cmd.library
         )
         self.storage.save_intermediate_records(id=cmd.workflow_id, job=job)
-        self.bus.publish(events.OrderLevelRecordsMatched(workflow_id=cmd.workflow_id))
+        self.bus.publish(events.WorkflowMatchedOrderLevel(workflow_id=cmd.workflow_id))
 
 
 class MatchFullLevelRecords(WorkflowCommandHandler):
@@ -354,14 +354,14 @@ class MatchFullLevelRecords(WorkflowCommandHandler):
                 the workflow ID, and library, for the workflow.
 
         Returns:
-            None. Intermediate records are saved and `FullLevelRecordsMatched`
+            None. Intermediate records are saved and `WorkflowMatchedFullLevel`
             event is published to the message bus.
 
         """
         job = self.storage.load_intermediate_records(id=cmd.workflow_id)
         job.match_records(matcher=self.matcher, library=cmd.library)
         self.storage.save_intermediate_records(id=cmd.workflow_id, job=job)
-        self.bus.publish(events.FullLevelRecordsMatched(workflow_id=cmd.workflow_id))
+        self.bus.publish(events.WorkflowMatchedFullLevel(workflow_id=cmd.workflow_id))
 
 
 class OutputOrderLevelRecords(WorkflowCommandHandler):

@@ -59,13 +59,13 @@ class WorkflowManager:
             )
 
     def handle_workflow_started_order_level(
-        self, event: events.OrderLevelWorkflowStarted
+        self, event: events.WorkflowStartedOrderLevel
     ) -> None:
-        """Handle a `OrderLevelWorkflowStarted` event starting an initialized workflow.
+        """Handle a `WorkflowStartedOrderLevel` event starting an initialized workflow.
 
         Args:
             event:
-                an `events.OrderLevelWorkflowStarted` object.
+                an `events.WorkflowStartedOrderLevel` object.
                 The event contains the following attributes:
                     collection: str | None
                     library: str
@@ -105,13 +105,13 @@ class WorkflowManager:
         )
 
     def handle_files_parsed_order_level(
-        self, event: events.OrderLevelFilesParsed
+        self, event: events.WorkflowParsedOrderLevel
     ) -> None:
-        """Handle a `OrderLevelFilesParsed` event after file parsing.
+        """Handle a `WorkflowParsedOrderLevel` event after file parsing.
 
         Args:
             event:
-                an `events.OrderLevelFilesParsed` object containing
+                an `events.WorkflowParsedOrderLevel` object containing
                 the workflow ID.
 
         Returns:
@@ -133,13 +133,13 @@ class WorkflowManager:
         )
 
     def handle_records_matched_order_level(
-        self, event: events.OrderLevelRecordsMatched
+        self, event: events.WorkflowMatchedOrderLevel
     ) -> None:
-        """Handle a `OrderLevelRecordsMatched` event after file parsing.
+        """Handle a `WorkflowMatchedOrderLevel` event after file parsing.
 
         Args:
             event:
-                an `events.OrderLevelFilesParsed` object containing
+                an `events.WorkflowParsedOrderLevel` object containing
                 the workflow ID.
 
         Returns:
@@ -163,13 +163,13 @@ class WorkflowManager:
         )
 
     def handle_workflow_started_full_level(
-        self, event: events.FullLevelWorkflowStarted
+        self, event: events.WorkflowStartedFullLevel
     ) -> None:
-        """Handle a `FullLevelWorkflowStarted` event starting an initialized workflow.
+        """Handle a `WorkflowStartedFullLevel` event starting an initialized workflow.
 
         Args:
             event:
-                an `events.FullLevelWorkflowStarted` object.
+                an `events.WorkflowStartedFullLevel` object.
                 The event contains the following attributes:
                     collection: str | None
                     library: str
@@ -203,13 +203,13 @@ class WorkflowManager:
         )
 
     def handle_files_parsed_full_level(
-        self, event: events.FullLevelFilesParsed
+        self, event: events.WorkflowParsedFullLevel
     ) -> None:
-        """Handle a `FullLevelFilesParsed` event after records have been matched.
+        """Handle a `WorkflowParsedFullLevel` event after records have been matched.
 
         Args:
             event:
-                an `events.FullLevelFilesParsed` object containing
+                an `events.WorkflowParsedFullLevel` object containing
                 the workflow ID.
 
         Returns:
@@ -229,13 +229,13 @@ class WorkflowManager:
         )
 
     def handle_records_matched_full_level(
-        self, event: events.FullLevelRecordsMatched
+        self, event: events.WorkflowMatchedFullLevel
     ) -> None:
-        """Handle a `FullLevelRecordsMatched` event after records have been matched.
+        """Handle a `WorkflowMatchedFullLevel` event after records have been matched.
 
         Args:
             event:
-                an `events.FullLevelRecordsMatched` object containing
+                an `events.WorkflowMatchedFullLevel` object containing
                 the workflow ID.
 
         Returns:

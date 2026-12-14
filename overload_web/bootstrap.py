@@ -86,18 +86,22 @@ def bootstrap_message_bus(
     # Register workflow events
     bus.register_event(events.WorkflowInitialized, pm.handle_workflow_initialized)
     bus.register_event(
-        events.OrderLevelWorkflowStarted, pm.handle_workflow_started_order_level
-    )
-    bus.register_event(events.OrderLevelFilesParsed, pm.handle_files_parsed_order_level)
-    bus.register_event(
-        events.OrderLevelRecordsMatched, pm.handle_records_matched_order_level
+        events.WorkflowStartedOrderLevel, pm.handle_workflow_started_order_level
     )
     bus.register_event(
-        events.FullLevelWorkflowStarted, pm.handle_workflow_started_full_level
+        events.WorkflowParsedOrderLevel, pm.handle_files_parsed_order_level
     )
-    bus.register_event(events.FullLevelFilesParsed, pm.handle_files_parsed_full_level)
     bus.register_event(
-        events.FullLevelRecordsMatched, pm.handle_records_matched_full_level
+        events.WorkflowMatchedOrderLevel, pm.handle_records_matched_order_level
+    )
+    bus.register_event(
+        events.WorkflowStartedFullLevel, pm.handle_workflow_started_full_level
+    )
+    bus.register_event(
+        events.WorkflowParsedFullLevel, pm.handle_files_parsed_full_level
+    )
+    bus.register_event(
+        events.WorkflowMatchedFullLevel, pm.handle_records_matched_full_level
     )
     bus.register_event(events.WorkflowCompleted, pm.handle_workflow_completed)
     bus.register_event(events.WorkflowFailed, pm.handle_workflow_failed)

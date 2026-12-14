@@ -48,7 +48,7 @@ class TestWorkflowManagerHandlers:
         self, stub_order_level_manager, caplog
     ):
         stub_order_level_manager.handle_workflow_started_order_level(
-            event=events.OrderLevelWorkflowStarted(
+            event=events.WorkflowStartedOrderLevel(
                 workflow_id="1",
                 vendor="Foo",
                 template_data={"format": "a", "vendor": "UNKNOWN"},
@@ -71,7 +71,7 @@ class TestWorkflowManagerHandlers:
             stub_order_level_manager.uow.processed_batches, "save", error
         )
         stub_order_level_manager.handle_workflow_started_order_level(
-            event=events.OrderLevelWorkflowStarted(
+            event=events.WorkflowStartedOrderLevel(
                 workflow_id="1",
                 vendor="Foo",
                 template_data={"format": "a", "vendor": "UNKNOWN"},
@@ -84,10 +84,10 @@ class TestWorkflowManagerHandlers:
         assert len(caplog.messages) == 11
         assert caplog.messages[0] == "Workflow 1 transitioned to PROCESSING"
         assert caplog.messages[1] == "Handling command: ParseOrderLevelFiles"
-        assert caplog.messages[2] == "Publishing event: OrderLevelFilesParsed"
+        assert caplog.messages[2] == "Publishing event: WorkflowParsedOrderLevel"
         assert caplog.messages[3] == "Workflow 1 transitioned to MATCHING"
         assert caplog.messages[4] == "Handling command: MatchOrderLevelRecords"
-        assert caplog.messages[5] == "Publishing event: OrderLevelRecordsMatched"
+        assert caplog.messages[5] == "Publishing event: WorkflowMatchedOrderLevel"
         assert caplog.messages[6] == "Workflow 1 transitioned to UPDATING"
         assert caplog.messages[7] == "Handling command: OutputOrderLevelRecords"
         assert (
@@ -99,7 +99,7 @@ class TestWorkflowManagerHandlers:
 
     def test_handle_workflow_started_full_level(self, stub_full_level_manager, caplog):
         stub_full_level_manager.handle_workflow_started_full_level(
-            event=events.FullLevelWorkflowStarted(
+            event=events.WorkflowStartedFullLevel(
                 workflow_id="1", library="foo", collection="bar", record_type="baz"
             )
         )
@@ -116,17 +116,17 @@ class TestWorkflowManagerHandlers:
             stub_full_level_manager.uow.processed_batches, "save", error
         )
         stub_full_level_manager.handle_workflow_started_full_level(
-            event=events.FullLevelWorkflowStarted(
+            event=events.WorkflowStartedFullLevel(
                 workflow_id="1", library="foo", collection="bar", record_type="baz"
             )
         )
         assert len(caplog.messages) == 11
         assert caplog.messages[0] == "Workflow 1 transitioned to PROCESSING"
         assert caplog.messages[1] == "Handling command: ParseFullLevelFiles"
-        assert caplog.messages[2] == "Publishing event: FullLevelFilesParsed"
+        assert caplog.messages[2] == "Publishing event: WorkflowParsedFullLevel"
         assert caplog.messages[3] == "Workflow 1 transitioned to MATCHING"
         assert caplog.messages[4] == "Handling command: MatchFullLevelRecords"
-        assert caplog.messages[5] == "Publishing event: FullLevelRecordsMatched"
+        assert caplog.messages[5] == "Publishing event: WorkflowMatchedFullLevel"
         assert caplog.messages[6] == "Workflow 1 transitioned to UPDATING"
         assert caplog.messages[7] == "Handling command: OutputFullLevelRecords"
         assert (
