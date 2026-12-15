@@ -264,6 +264,10 @@ class IncomingFileRepositoryProtocol(Protocol[T]):  # pragma: no branch
         """Delete an object from a database."""
         ...
 
+    def get(self, id: str) -> T:
+        """Delete an object from a database."""
+        ...
+
     def list_by_id(self, id: str) -> Sequence[T]:
         """List all objects in a database filtering by a specific id."""
         ...

@@ -114,6 +114,19 @@ class IncomingFileRepository(ports.IncomingFileRepositoryProtocol):
         file = results.one_or_none()
         self.session.delete(file)
 
+    def get(self, id: str) -> tables.IncomingFileModel | None:
+        """Retrieve a `IncomingFileModel` object by its ID.
+
+        Args:
+            id: the primary key of the `IncomingFileModel`.
+
+        Returns:
+            a `IncomingFileModel` object or None if not found.
+
+        """
+        batch = self.session.get(tables.IncomingFileModel, id)
+        return batch if batch else None
+
     def list_by_id(self, id: str) -> Sequence[tables.IncomingFileModel]:
         """Retrieve all `IncomingFileModel` objects in the database.
 

@@ -28,7 +28,8 @@ def bootstrap_message_bus(
         handlers.UploadFileToWorkflow(uow=uow, storage=storage),
     )
     bus.register_command(
-        commands.DeleteFileFromWorkflow, handlers.DeleteFileFromWorkflow(uow=uow)
+        commands.DeleteFileFromWorkflow,
+        handlers.DeleteFileFromWorkflow(storage=storage, uow=uow),
     )
     bus.register_command(
         commands.CleanUpWorkflowFiles,

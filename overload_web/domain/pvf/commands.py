@@ -72,8 +72,8 @@ class MatchOrderLevelRecords(Command):
     """Command to match order-level records after they have been parsed."""
 
     library: str
-    workflow_id: str
     matchpoints: dict[str, str]
+    workflow_id: str
 
 
 @dataclass
@@ -123,18 +123,18 @@ class CleanUpWorkflowFiles(Command):
 class UploadFileToWorkflow(Command):
     """Command to add an incoming file to a workflow."""
 
-    workflow_id: str
-    filename: str
     content: bytes
+    filename: str
     source: str
+    workflow_id: str
 
 
 @dataclass(frozen=True)
 class DeleteFileFromWorkflow(Command):
     """Command to remove a file from a workflow."""
 
-    workflow_id: str
     file_id: str
+    workflow_id: str
 
 
 # ==========================================================================
@@ -153,8 +153,8 @@ class CreateOrderTemplate(Command):
 class UpdateOrderTemplate(Command):
     """Command to update an existing order template within the database."""
 
-    template_id: str
     data: order_templates.OrderTemplateBase
+    template_id: int
 
 
 # ==========================================================================
@@ -166,5 +166,5 @@ class UpdateOrderTemplate(Command):
 class CreateOutputReport(Command):
     """Command a report summary for a batch of processed records."""
 
-    workflow_id: str
     record_type: str
+    workflow_id: str

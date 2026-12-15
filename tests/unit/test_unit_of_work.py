@@ -62,6 +62,7 @@ class TestSqlModelUnitOfWork:
             uow.incoming_files.delete(new_file.id)
             uow.commit()
             all_files = uow.incoming_files.list_by_id(id="12345")
+            get_file = uow.incoming_files.get("1")
         assert new_file_data == {
             "id": "1",
             "workflow_id": "12345",
@@ -70,6 +71,7 @@ class TestSqlModelUnitOfWork:
             "reference": "bar/foo.mrc",
         }
         assert len(all_files) == 0
+        assert get_file is None
 
     def test_order_templates(self, mock_engine, caplog):
         template = order_templates.OrderTemplate(
@@ -161,7 +163,7 @@ class TestSqlModelUnitOfWork:
     def test_processed_files(self, mock_engine):
         uow = unit_of_work.SqlModelUnitOfWork(engine=mock_engine)
         with uow:
-            processed_file = uow.processed_files.get(1)
+            processed_file = uow.processed_files.get("1")
             uow.commit()
         assert processed_file is None
 

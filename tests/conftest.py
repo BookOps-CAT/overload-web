@@ -349,6 +349,9 @@ class FakeIncomingFileRepository(unit_of_work.IncomingFileRepository):
     def __init__(self):
         self.session = None
 
+    def get(self, id):
+        return self.FILE
+
     def delete(self, id):
         pass
 

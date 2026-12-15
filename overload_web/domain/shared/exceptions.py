@@ -24,7 +24,7 @@ class MissingDomainAttributeError(BaseDomainError):
 class RecordNotFoundError(BaseDomainError):
     """Error raised when object not found in DB."""
 
-    def __init__(self, resource_type: str, resource_id: str) -> None:
+    def __init__(self, resource_type: str, resource_id: str | int) -> None:
         """Initialize a `RecordNotFoundError` instance.
 
         Args:

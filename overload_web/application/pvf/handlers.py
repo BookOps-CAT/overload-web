@@ -477,7 +477,7 @@ class UploadFileToWorkflow(AbstractCommandHandler):
     """Save file data to storage and file metadata to database."""
 
     def __init__(
-        self, uow: ports.UnitOfWorkProtocol, storage: ports.FileStorage
+        self, storage: ports.FileStorage, uow: ports.UnitOfWorkProtocol
     ) -> None:
         """Initialize the handler with injected dependencies and application services.
 
@@ -486,8 +486,8 @@ class UploadFileToWorkflow(AbstractCommandHandler):
             uow: a `ports.UnitOfWorkProcotol` object.
 
         """
-        self.uow = uow
         self.storage = storage
+        self.uow = uow
 
     def __call__(self, cmd: commands.UploadFileToWorkflow) -> None:
         """Excecute `UploadFileToWorkflow` command.
@@ -524,13 +524,17 @@ class UploadFileToWorkflow(AbstractCommandHandler):
 class DeleteFileFromWorkflow(AbstractCommandHandler):
     """Delete an incoming file from the workflow's list of files."""
 
-    def __init__(self, uow: ports.UnitOfWorkProtocol) -> None:
+    def __init__(
+        self, storage: ports.FileStorage, uow: ports.UnitOfWorkProtocol
+    ) -> None:
         """Initialize the handler with injected dependencies and application services.
 
         Args:
+            storage: a `ports.FileStorage` object where files are located.
             uow: a `ports.UnitOfWorkProcotol` object.
 
         """
+        self.storage = storage
         self.uow = uow
 
     def __call__(self, cmd: commands.DeleteFileFromWorkflow) -> None:
@@ -545,6 +549,9 @@ class DeleteFileFromWorkflow(AbstractCommandHandler):
             None. File is deleted from workflow.
 
         """
+        with self.uow:
+            file = self.uow.incoming_files.get(cmd.file_id)
+            self.storage.delete(reference=file.reference)
         with self.uow:
             self.uow.incoming_files.delete(cmd.file_id)
             logger.info(

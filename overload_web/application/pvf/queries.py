@@ -20,7 +20,7 @@ def get_batch_data(
 
 
 def get_order_template(
-    template_id: str, uow: ports.UnitOfWorkProtocol
+    template_id: int, uow: ports.UnitOfWorkProtocol
 ) -> order_templates.OrderTemplate:
     """Retrieve an order template by its ID."""
     with uow:

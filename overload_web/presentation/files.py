@@ -143,7 +143,7 @@ def remove_file(
     """Rempve a file from the workflow.
 
     Args:
-        bus: a `ports.MessageBusPort` object used by the workflow
+        bus: a `ports.MessageBusPort` object used by the workflow.
         file_id: the ID for the file to be removed from the workflow.
         workflow_id: the ID for the given workflow.
 
