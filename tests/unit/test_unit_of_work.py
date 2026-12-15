@@ -84,20 +84,22 @@ class TestSqlModelUnitOfWork:
             new_template_data = new_template.model_dump()
             uow.commit()
             saved_template = uow.order_templates.get(new_template.id)
-            saved_workflow_id = saved_template.id
+            assert saved_template is not None
+            saved_id = saved_template.id
             saved_template_primary = saved_template.primary_matchpoint
             uow.commit()
-            updated_template = uow.order_templates.update(data=update_data, id="1")
+            updated_template = uow.order_templates.update(data=update_data, id=1)
+            assert updated_template is not None
             updated_template_id = updated_template.id
             updated_template_primary = updated_template.primary_matchpoint
             uow.commit()
-            invalid_template = uow.order_templates.update(data=update_data, id="2")
+            invalid_template = uow.order_templates.update(data=update_data, id=2)
             uow.commit()
-            all_templates = uow.order_templates.list_templates()
+            all_templates = uow.order_templates.list_templates(limit=20)
         assert new_template_data["primary_matchpoint"] == "isbn"
         assert new_template_data["format"] is None
-        assert saved_workflow_id == 1
-        assert saved_workflow_id == updated_template_id
+        assert saved_id == 1
+        assert saved_id == updated_template_id
         assert saved_template_primary != updated_template_primary
         assert len(all_templates) == 1
         assert invalid_template is None
@@ -133,6 +135,7 @@ class TestSqlModelUnitOfWork:
             new_batch_data = new_batch.model_dump()
             uow.commit()
             saved_batch = uow.processed_batches.get(new_batch.id)
+            assert saved_batch is not None
             saved_batch_data = saved_batch.model_dump()
             uow.commit()
             invalid_batch = uow.processed_batches.get(id="2")
@@ -177,10 +180,12 @@ class TestSqlModelUnitOfWork:
             new_workflow_status = new_workflow.status
             uow.commit()
             saved_workflow = uow.workflow_states.get(new_workflow.id)
+            assert saved_workflow is not None
             saved_workflow_id = saved_workflow.id
             saved_workflow_status = saved_workflow.status
             uow.commit()
             updated_workflow = uow.workflow_states.update(data=update_data, id="1")
+            assert updated_workflow is not None
             updated_workflow_id = updated_workflow.id
             updated_workflow_status = updated_workflow.status
             uow.commit()

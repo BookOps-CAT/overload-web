@@ -218,7 +218,7 @@ class TemplateRepositoryProtocol(Protocol[T]):  # pragma: no branch
     Includes methods for fetching and saving generic objects.
     """
 
-    def get(self, id: str) -> T | None:
+    def get(self, id: int) -> T | None:
         """Get objects from a database."""
         ...
 
@@ -232,7 +232,7 @@ class TemplateRepositoryProtocol(Protocol[T]):  # pragma: no branch
         """Save a new object to a database."""
         ...
 
-    def update(self, data: T, id: str) -> T | None:
+    def update(self, data: T, id: int) -> T | None:
         """Update an existing object in a database."""
         ...
 

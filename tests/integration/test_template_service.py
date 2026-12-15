@@ -1,37 +1,11 @@
 """Test template handling application services."""
 
-import inspect
-
 import pytest
 
 from overload_web.application.pvf import queries
-from overload_web.domain.pvf import commands, order_templates
+from overload_web.domain.pvf import commands
 from overload_web.domain.shared.exceptions import RecordNotFoundError
 from overload_web.infrastructure import tables
-from overload_web.presentation import schemas
-
-
-def test_template_attrs():
-    """TemplateUpdateModel, TemplateDataModel and OrderTemplateBase are the same
-    OrderTemplate and TemplateModel are the same.
-
-    """
-    sql_base = list(inspect.signature(tables.TemplateUpdateModel).parameters.keys())
-    pydantic_patch = list(
-        inspect.signature(schemas.TemplateDataModel).parameters.keys()
-    )
-    pydantic_create = list(
-        inspect.signature(schemas.TemplateCreateModel).parameters.keys()
-    )
-    domain_base = list(
-        inspect.signature(order_templates.OrderTemplateBase).parameters.keys()
-    )
-    template_sql_model = list(inspect.signature(tables.TemplateModel).parameters.keys())
-    template_domain_model = list(
-        inspect.signature(order_templates.OrderTemplate).parameters.keys()
-    )
-    assert sql_base == pydantic_patch == domain_base == pydantic_create
-    assert template_sql_model == template_domain_model
 
 
 class TestTemplateService:
@@ -82,7 +56,9 @@ class TestTemplateService:
         template = tables.TemplateModel(
             id=1, name="foo", agent="bar", country="xxu", primary_matchpoint="isbn"
         )
-        template_patch = schemas.TemplateDataModel(primary_matchpoint="upc", lang="eng")
+        template_patch = tables.TemplateUpdateModel(
+            primary_matchpoint="upc", lang="eng"
+        )
         bus = stub_order_level_manager.bus
         uow = stub_order_level_manager.uow
         bus.send(commands.CreateOrderTemplate(data=template))

@@ -6,9 +6,10 @@ import json
 import logging
 import os
 from functools import lru_cache
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import Depends, Request
+from pydantic import BaseModel, BeforeValidator, model_validator
 from sqlalchemy import Engine
 from sqlmodel import SQLModel, create_engine
 
@@ -20,10 +21,77 @@ from overload_web.infrastructure import (
     message_bus,
     reporter,
     sierra_clients,
+    tables,
     unit_of_work,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def parse_collection(
+    value: Literal["BL", "RL", ""] | None,
+) -> Literal["BL", "RL"] | None:
+    """Parse value of `collection` param from html forms."""
+    return value if value else None
+
+
+class ProcessingContext(BaseModel):
+    """A model that represents context necessary to determine processing workflow."""
+
+    library: Literal["nypl", "bpl"]
+    record_type: Literal["acq", "cat", "sel"]
+    collection: Annotated[
+        Literal["BL", "RL", ""] | None, BeforeValidator(parse_collection)
+    ] = None
+
+    @model_validator(mode="after")
+    def validate_values(self) -> ProcessingContext:
+        """Ensure `collection` is not passed when processing BPL records."""
+        if self.library == "nypl" and not self.collection:
+            raise ValueError("Collection is required for NYPL records.")
+        elif self.library == "bpl" and self.collection:
+            raise ValueError("Collection should be `None` for BPL records.")
+        return self
+
+
+class TemplateDataModel(tables.TemplateModel):
+    """A model that represents an order template used in a processing workflow."""
+
+    @property
+    def matchpoints(self) -> dict[str, str]:
+        """Identifiers used by `BibMatcher`."""
+        matchpoints = {
+            "primary_matchpoint": self.primary_matchpoint,
+            "secondary_matchpoint": self.secondary_matchpoint,
+            "tertiary_matchpoint": self.tertiary_matchpoint,
+        }
+        return {k: v for k, v in matchpoints.items() if v}
+
+    @property
+    def template_data(self) -> dict[str, Any]:
+        """Values used to update `Order` objects during processing."""
+        # return {k: v for k, v in self.model_dump() if v and "matchpoint" not in k}
+        return {
+            "acquisition_type": self.acquisition_type,
+            "blanket_po": self.blanket_po,
+            "claim_code": self.claim_code,
+            "country": self.country,
+            "format": self.format,
+            "internal_note": self.internal_note,
+            "lang": self.lang,
+            "material_form": self.material_form,
+            "order_code_1": self.order_code_1,
+            "order_code_2": self.order_code_2,
+            "order_code_3": self.order_code_3,
+            "order_code_4": self.order_code_4,
+            "order_note": self.order_note,
+            "order_type": self.order_type,
+            "receive_action": self.receive_action,
+            "selector_note": self.selector_note,
+            "vendor_code": self.vendor_code,
+            "vendor_notes": self.vendor_notes,
+            "vendor_title_no": self.vendor_title_no,
+        }
 
 
 def get_uri_for_engine() -> str:

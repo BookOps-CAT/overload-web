@@ -210,7 +210,8 @@ class TestApp:
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
         response = self.client.post(
-            "/ot/template", data={"name": "Foo", "agent": "Bar", "id": 1}
+            "/ot/template",
+            data={"name": "Foo", "agent": "Bar", "primary_matchpoint": "isbn"},
         )
         assert response.status_code == 204
         assert dict(response.headers.items()) == {"hx-trigger": "templatesChanged"}
@@ -262,25 +263,44 @@ class TestApp:
         assert response.url == f"{self.base_url}/pvf/workflow"
 
     @pytest.mark.parametrize(
-        "library, collection", [("nypl", "BL"), ("nypl", "RL"), ("bpl", "")]
+        "record_type, context_data",
+        [
+            (
+                "acq",
+                {
+                    "vendor": "INGRAM",
+                    "primary_matchpoint": "isbn",
+                    "name": "foo",
+                    "agent": "bar",
+                    "id": 1,
+                },
+            ),
+            ("cat", {}),
+            (
+                "sel",
+                {
+                    "vendor": "INGRAM",
+                    "primary_matchpoint": "isbn",
+                    "name": "foo",
+                    "agent": "bar",
+                    "id": 1,
+                },
+            ),
+        ],
     )
-    @pytest.mark.parametrize("record_type", ["acq", "sel"])
-    def test_pvf_router_process_order_records(
-        self, library, collection, record_type, mocker
+    @pytest.mark.parametrize("collection", ["BL", "RL"])
+    def test_pvf_router_process_nypl(
+        self, collection, record_type, context_data, mocker
     ):
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
         context = {
-            "library": library,
+            "library": "nypl",
             "collection": collection,
             "record_type": record_type,
-            "vendor": "INGRAM",
-            "primary_matchpoint": "isbn",
-            "name": "foo",
-            "agent": "bar",
-            "id": 1,
             "workflow_id": "1",
         }
+        context.update(context_data)
         response = self.client.post("/pvf/process", data=context)
         assert response.status_code == 200
         assert hasattr(response, "context")
@@ -288,70 +308,66 @@ class TestApp:
         assert response.url == f"{self.base_url}/pvf/process"
 
     @pytest.mark.parametrize(
-        "library, collection", [("nypl", "BL"), ("nypl", "RL"), ("bpl", "")]
+        "collection", [{"collection": ""}, {"collection": None}, {}]
     )
-    def test_pvf_router_process_full_records(
-        self, library, collection, mocker, stub_full_level_manager
+    @pytest.mark.parametrize(
+        "record_type, context_data",
+        [
+            (
+                "acq",
+                {
+                    "vendor": "INGRAM",
+                    "primary_matchpoint": "isbn",
+                    "name": "foo",
+                    "agent": "bar",
+                    "id": 1,
+                },
+            ),
+            ("cat", {}),
+            (
+                "sel",
+                {
+                    "vendor": "INGRAM",
+                    "primary_matchpoint": "isbn",
+                    "name": "foo",
+                    "agent": "bar",
+                    "id": 1,
+                },
+            ),
+        ],
+    )
+    def test_pvf_router_process_bpl(
+        self, collection, record_type, context_data, mocker
     ):
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
-        context = {
-            "library": library,
-            "collection": collection,
-            "record_type": "cat",
-            "workflow_id": "1",
-        }
+        context = {"library": "bpl", "record_type": record_type, "workflow_id": "1"}
+        context.update(context_data)
+        context.update(collection)
         response = self.client.post("/pvf/process", data=context)
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
         assert response.url == f"{self.base_url}/pvf/process"
 
-    def test_pvf_router_process_order_records_nypl_collection_error(self, caplog):
+    @pytest.mark.parametrize(
+        "collection", [{"collection": ""}, {"collection": None}, {}]
+    )
+    def test_pvf_router_process_nypl_collection_error(self, collection, caplog):
         """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
         context = {
             "library": "nypl",
-            "collection": "",
-            "record_type": "acq",
-            "vendor": "FOO",
-            "workflow_id": "1",
-        }
-        response = self.client.post("/pvf/process", data=context)
-        assert response.status_code == 422
-        assert "Validation error on /pvf/process: " in caplog.text
-        assert "Value error, Collection is required for NYPL records." in caplog.text
-
-    def test_pvf_router_process_full_records_nypl_collection_error(self, caplog):
-        """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
-        context = {
-            "library": "nypl",
-            "collection": "",
             "record_type": "cat",
             "vendor": "FOO",
             "workflow_id": "1",
         }
+        context.update(collection)
         response = self.client.post("/pvf/process", data=context)
         assert response.status_code == 422
         assert "Validation error on /pvf/process: " in caplog.text
         assert "Value error, Collection is required for NYPL records." in caplog.text
 
-    def test_pvf_router_process_order_records_bpl_collection_error(self, caplog):
-        """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
-        context = {
-            "library": "bpl",
-            "collection": "BL",
-            "record_type": "sel",
-            "vendor": "FOO",
-            "workflow_id": "1",
-        }
-        response = self.client.post("/pvf/process", data=context)
-        assert response.status_code == 422
-        assert "Validation error on /pvf/process: " in caplog.text
-        assert (
-            "Value error, Collection should be `None` for BPL records." in caplog.text
-        )
-
-    def test_pvf_router_process_full_records_bpl_collection_error(self, caplog):
+    def test_pvf_router_process_bpl_collection_error(self, caplog):
         """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
         context = {
             "library": "bpl",

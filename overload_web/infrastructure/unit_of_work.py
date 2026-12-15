@@ -160,7 +160,7 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
         """
         self.session = session
 
-    def get(self, id: str | int) -> tables.TemplateModel | None:
+    def get(self, id: int) -> tables.TemplateModel | None:
         """Retrieve a `TemplateModel` object by its ID.
 
         Args:
@@ -174,7 +174,7 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
         return template if template else None
 
     def list_templates(
-        self, offset: int | None = 0, limit: int | None = 5
+        self, offset: int | None = 0, limit: int | None = 0
     ) -> Sequence[tables.TemplateModel]:
         """Retrieve all `TemplateModel` objects in the database.
 
@@ -207,7 +207,7 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
         self.session.refresh(valid_obj)
         return valid_obj
 
-    def update(self, data: SQLModel, id: str) -> tables.TemplateModel | None:
+    def update(self, data: SQLModel, id: int) -> tables.TemplateModel | None:
         """Update an existing `TemplateModel` in the database.
 
         Args:

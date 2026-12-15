@@ -4,21 +4,20 @@ from __future__ import annotations
 
 import logging
 import uuid
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
 from fastapi.responses import HTMLResponse
 
 from overload_web.application.pvf import queries
 from overload_web.domain.pvf import commands, models
-from overload_web.presentation import pvf_deps, schemas
+from overload_web.presentation import pvf_deps
 from overload_web.presentation.templates import templates
 from overload_web.presentation.utils import safe_html
 
 logger = logging.getLogger(__name__)
 
 
-api_router = APIRouter()
 DOMAIN_ERROR_CATALOG: dict[str, tuple[str, str]] = {
     "RecordNotFoundError": ("warning", "Item Not Found"),
     "DuplicateBarcodeError": ("warning", "Duplicate Barcodes Found"),
@@ -27,10 +26,12 @@ DOMAIN_ERROR_CATALOG: dict[str, tuple[str, str]] = {
     "GoogleSheetsReportError": ("error", "Google Sheets Report Error"),
 }
 
+api_router = APIRouter()
+
 
 @api_router.get("/workflow", response_class=HTMLResponse)
 def initialize_workflow(
-    bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
+    bus: Annotated[pvf_deps.message_bus.MessageBus, Depends(pvf_deps.get_message_bus)],
 ) -> HTMLResponse:
     """Initialize a workflow for processing vendor files."""
     workflow_id = str(uuid.uuid4())
@@ -48,11 +49,9 @@ def initialize_workflow(
 def process_records(
     request: Request,
     background_tasks: BackgroundTasks,
-    bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
-    context: Annotated[
-        schemas.ProcessingContext, Depends(schemas.ProcessingContext.from_form)
-    ],
-    order_template: Annotated[Any, Depends(schemas.TemplateDataModel.from_form)],
+    bus: Annotated[pvf_deps.message_bus.MessageBus, Depends(pvf_deps.get_message_bus)],
+    context: Annotated[pvf_deps.ProcessingContext, Form()],
+    order_template: Annotated[pvf_deps.TemplateDataModel, Form()],
     workflow_id: Annotated[str, Form(...)],
 ) -> HTMLResponse:
     """Process one or more files of MARC records.
@@ -63,7 +62,7 @@ def process_records(
         bus:
             a `ports.MessageBusPort` object used by the workflow
         context:
-            a `schemas.ProcessingContext` object containing the library, collection,
+            a `ProcessingContext` object containing the library, collection,
             and record_type for the workflow.
         order_template:
             an order template loaded from the database or input via an html form.
@@ -106,7 +105,9 @@ def process_records(
 
 @api_router.get("/workflow/{workflow_id}/status", response_class=HTMLResponse)
 def workflow_status_check(
-    request: Request, workflow_id: str, uow: Annotated[Any, Depends(pvf_deps.get_uow)]
+    request: Request,
+    workflow_id: str,
+    uow: Annotated[pvf_deps.unit_of_work.SqlModelUnitOfWork, Depends(pvf_deps.get_uow)],
 ) -> HTMLResponse:
     """HTMX endpoint to poll workflow progress."""
     state = queries.get_workflow_state(workflow_id=workflow_id, uow=uow)

@@ -10,7 +10,8 @@ from fastapi.responses import HTMLResponse, Response
 
 from overload_web.application.pvf import queries
 from overload_web.domain.pvf import commands
-from overload_web.presentation import pvf_deps, schemas
+from overload_web.infrastructure import tables
+from overload_web.presentation import pvf_deps
 from overload_web.presentation.templates import templates
 
 logger = logging.getLogger(__name__)
@@ -22,7 +23,7 @@ api_router = APIRouter()
 @api_router.post("/template", response_class=Response)
 def create_template(
     bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
-    template: Annotated[Any, Depends(schemas.TemplateCreateModel.from_form)],
+    template: Annotated[tables.TemplateCreateModel, Form()],
 ) -> Response:
     """Save a new order template to the template database.
 
@@ -94,7 +95,7 @@ def get_template_list(
 def update_template(
     bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
     template_id: Annotated[str, Form(...)],
-    template_patch: Annotated[Any, Depends(schemas.TemplateDataModel.from_form)],
+    template_patch: Annotated[tables.TemplateUpdateModel, Form()],
 ) -> Response:
     """Apply patch updates to an order template in the database.
 
