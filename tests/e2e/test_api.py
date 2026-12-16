@@ -460,14 +460,14 @@ class TestApp:
         )
         assert response.url == f"{self.base_url}/pvf/workflow/{stub_uuid}/status"
 
-    def test_reports_router_write_report_to_google_sheet(self, mocker):
+    def test_reports_router_write_report_to_google_sheet(self, stub_uuid, mocker):
         mock_data = mocker.Mock(return_value=([{"foo": "bar"}], [{"foo": "bar"}]))
         mocker.patch.object(queries, "get_processing_report", mock_data)
         mock = mocker.Mock()
         mocker.patch.object(report_service.WriteOutputReport, "execute", mock)
-        response = self.client.post("/reports/write?workflow_id=1")
+        response = self.client.post(f"/reports/write?workflow_id={stub_uuid}")
         assert response.status_code == 200
-        assert response.url == f"{self.base_url}/reports/write?workflow_id=1"
+        assert response.url == f"{self.base_url}/reports/write?workflow_id={stub_uuid}"
         assert (
             'class="status-banner status-ok">Processing Statistics Saved'
             in response.text

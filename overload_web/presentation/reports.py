@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
@@ -37,7 +38,9 @@ def save_processing_statistics(
         in a `HTMLResponse` object.
 
     """
-    report_data = queries.get_processing_report(workflow_id=workflow_id, uow=uow)
+    report_data = queries.get_processing_report(
+        workflow_id=uuid.UUID(workflow_id), uow=uow
+    )
     WriteOutputReport.execute(report_data=report_data, writer=writer)
     partial = """
     <span id="save-report-button"

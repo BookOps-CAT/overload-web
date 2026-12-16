@@ -48,9 +48,10 @@ class TestSqlModelUnitOfWork:
             empty[1]
 
     def test_incoming_files(self, mock_engine):
+        stub_id = uuid.uuid4()
         file = files.IncomingFile(
             id="1",
-            workflow_id="12345",
+            workflow_id=stub_id,
             filename="foo.mrc",
             source="ftp",
             reference="bar/foo.mrc",
@@ -62,11 +63,11 @@ class TestSqlModelUnitOfWork:
             uow.commit()
             uow.incoming_files.delete(new_file.id)
             uow.commit()
-            all_files = uow.incoming_files.list_by_id(id="12345")
+            all_files = uow.incoming_files.list_by_id(id=stub_id)
             get_file = uow.incoming_files.get("1")
         assert new_file_data == {
             "id": "1",
-            "workflow_id": "12345",
+            "workflow_id": stub_id,
             "filename": "foo.mrc",
             "source": "ftp",
             "reference": "bar/foo.mrc",

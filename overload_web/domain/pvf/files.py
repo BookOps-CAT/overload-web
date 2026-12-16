@@ -12,6 +12,7 @@ Classes:
 from __future__ import annotations
 
 import datetime
+import uuid
 from dataclasses import dataclass
 
 
@@ -32,7 +33,7 @@ class IncomingFile:
     id: str
     source: str
     reference: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 @dataclass(kw_only=True)

@@ -1,6 +1,7 @@
 """Test file I/O interactions within infrastructure layer."""
 
 import pathlib
+import uuid
 from contextlib import nullcontext as does_not_raise
 
 import paramiko
@@ -150,17 +151,19 @@ class TestLocalFileStorage:
             storage.delete(reference="12345.mrc")
 
     def test_delete_intermediate_records(self, tmp_path, mock_path, caplog):
+        stub_id = uuid.uuid4()
         path = tmp_path / "temp"
         storage = file_io.LocalFileStorage(base_path=path)
-        storage.delete_intermediate_records(id="12345")
+        storage.delete_intermediate_records(id=stub_id)
         assert "Deleted intermediate state file: " in caplog.text
-        assert "12345_state.pkl" in caplog.text
+        assert f"{stub_id}_state.pkl" in caplog.text
 
     def test_delete_intermediate_records_not_found(self, tmp_path):
+        stub_id = uuid.uuid4()
         path = tmp_path / "temp"
         storage = file_io.LocalFileStorage(base_path=path)
         with does_not_raise():
-            storage.delete_intermediate_records(id="12345")
+            storage.delete_intermediate_records(id=stub_id)
 
     def test_load(self, tmp_path, mock_read_file):
         path = tmp_path / "temp"
@@ -169,11 +172,14 @@ class TestLocalFileStorage:
         assert loaded_file == b"foo"
 
     def test_load_intermediate_records(self, tmp_path):
+        stub_id = uuid.uuid4()
         path = tmp_path / "temp"
         storage = file_io.LocalFileStorage(base_path=path)
         with pytest.raises(FileNotFoundError) as exc:
-            storage.load_intermediate_records(id="12345")
-        assert str(exc.value) == "Intermediate state file 12345_state.pkl not found."
+            storage.load_intermediate_records(id=stub_id)
+        assert (
+            str(exc.value) == f"Intermediate state file {stub_id}_state.pkl not found."
+        )
 
     def test_save(self, tmp_path):
         path = tmp_path / "temp"
@@ -182,9 +188,10 @@ class TestLocalFileStorage:
         assert saved_file.endswith("12345_foo.mrc")
 
     def test_save_intermediate_records(self, tmp_path):
+        stub_id = uuid.uuid4()
         path = tmp_path / "temp"
         storage = file_io.LocalFileStorage(base_path=path)
-        job = aggregate.OrderLevelJob(workflow_id="1", vendor="UNKNOWN")
-        storage.save_intermediate_records(id="12345", job=job)
-        loaded = storage.load_intermediate_records(id="12345")
+        job = aggregate.OrderLevelJob(workflow_id=stub_id, vendor="UNKNOWN")
+        storage.save_intermediate_records(id=stub_id, job=job)
+        loaded = storage.load_intermediate_records(id=stub_id)
         assert loaded is not None

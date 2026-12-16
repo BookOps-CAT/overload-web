@@ -1,6 +1,7 @@
 """Test domain aggregates for process vendor file workflows."""
 
 import random
+import uuid
 
 import pytest
 
@@ -27,44 +28,49 @@ def create_stub_bib(library, collection, record_type):
 
 
 @pytest.fixture
-def stub_aggregate(request):
+def stub_uuid():
+    return uuid.uuid4()
+
+
+@pytest.fixture
+def stub_aggregate(request, stub_uuid):
     marker = request.node.get_closest_marker("workflow")
     record_type = marker.kwargs["record_type"]
     if record_type == "cat":
-        job = aggregate.FullRecordJob(workflow_id="1")
+        job = aggregate.FullRecordJob(workflow_id=stub_uuid)
     else:
-        job = aggregate.OrderLevelJob(workflow_id="1", vendor="UNKNOWN")
+        job = aggregate.OrderLevelJob(workflow_id=stub_uuid, vendor="UNKNOWN")
     job.batches_data = {"foo.mrc": b""}
     return job
 
 
 @pytest.fixture
-def stub_parsed_aggregate(request):
+def stub_parsed_aggregate(request, stub_uuid):
     marker = request.node.get_closest_marker("workflow")
     record_type = marker.kwargs["record_type"]
     record = create_stub_bib("bpl", None, record_type)
     if record_type == "cat":
-        job = aggregate.FullRecordJob(workflow_id="1")
+        job = aggregate.FullRecordJob(workflow_id=stub_uuid)
         job.records = [record]
         job.original_barcodes = record.barcodes
     else:
-        job = aggregate.OrderLevelJob(workflow_id="1", vendor="UNKNOWN")
+        job = aggregate.OrderLevelJob(workflow_id=stub_uuid, vendor="UNKNOWN")
         job.file_records = {"foo.mrc": [record]}
     return job
 
 
 @pytest.fixture
-def stub_matched_aggregate(request):
+def stub_matched_aggregate(request, stub_uuid):
     marker = request.node.get_closest_marker("workflow")
     record_type = marker.kwargs["record_type"]
     record = create_stub_bib("nypl", "RL", record_type)
     record.action = "attach"
     if record_type == "cat":
-        job = aggregate.FullRecordJob(workflow_id="1")
+        job = aggregate.FullRecordJob(workflow_id=stub_uuid)
         job.records = [record]
         job.original_barcodes = record.barcodes
     else:
-        job = aggregate.OrderLevelJob(workflow_id="1", vendor="UNKNOWN")
+        job = aggregate.OrderLevelJob(workflow_id=stub_uuid, vendor="UNKNOWN")
         job.file_records = {"foo.mrc": [record]}
     job.report_data = [
         {
@@ -97,8 +103,8 @@ class TestOrderLevelJob:
         assert stub_aggregate.file_names == ["foo.mrc"]
 
     @pytest.mark.workflow(record_type="acq")
-    def test_load_files(self, fake_storage):
-        job = aggregate.OrderLevelJob(workflow_id="1", vendor="UNKNOWN")
+    def test_load_files(self, fake_storage, stub_uuid):
+        job = aggregate.OrderLevelJob(workflow_id=stub_uuid, vendor="UNKNOWN")
         job.load_files(
             files=[
                 files.IncomingFile(
@@ -106,7 +112,7 @@ class TestOrderLevelJob:
                     id="1",
                     source="ftp",
                     reference="bar/foo.mrc",
-                    workflow_id="1",
+                    workflow_id=stub_uuid,
                 )
             ],
             storage=fake_storage,

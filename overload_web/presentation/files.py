@@ -70,9 +70,10 @@ def select_ftp_file(
         204 response with 'workflowFilesChanged' in headers for htmx trigger.
 
     """
-    vendor_dir = f"/NSDROP/vendor_records/{retriever.name.lower()}"
     file_content = DownloadVendorFile.execute(
-        name=remote_file, dir=vendor_dir, retriever=retriever
+        name=remote_file,
+        dir=f"/NSDROP/vendor_records/{retriever.name.lower()}",
+        retriever=retriever,
     )
     bus.send(
         commands.UploadFileToWorkflow(

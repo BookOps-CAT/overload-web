@@ -55,7 +55,9 @@ class IncomingFileModel(SQLModel, table=True):
     filename: str = Field(nullable=False)
     reference: str = Field(nullable=False)
     source: str = Field(nullable=False)
-    workflow_id: str = Field(nullable=False, index=True, foreign_key="workflows.id")
+    workflow_id: uuid.UUID = Field(
+        nullable=False, index=True, foreign_key="workflows.id"
+    )
 
     workflow: "WorkflowStateModel" = Relationship(back_populates="files")
 
