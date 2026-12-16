@@ -53,7 +53,7 @@ def process_records(
     bus: Annotated[pvf_deps.message_bus.MessageBus, Depends(pvf_deps.get_message_bus)],
     context: Annotated[pvf_deps.ProcessingContext, Form()],
     order_template: Annotated[pvf_deps.TemplateDataModel, Form()],
-    workflow_id: Annotated[str, Form(...)],
+    workflow_id: Annotated[str, Form()],
 ) -> HTMLResponse:
     """Process one or more files of MARC records.
 

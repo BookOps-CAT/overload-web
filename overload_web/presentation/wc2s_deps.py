@@ -40,9 +40,9 @@ class UserCriteria(BaseModel):
     @classmethod
     def from_form(
         self,
-        id_type: Literal["isbn", "issn", "lccn", "upc", "oclc_number"] = Form(...),
-        record_level: Literal["1", "2", "3"] = Form(...),
-        library: Literal["nypl", "bpl"] = Form(...),
+        id_type: Literal["isbn", "issn", "lccn", "upc", "oclc_number"] = Form(),
+        record_level: Literal["1", "2", "3"] = Form(),
+        library: Literal["nypl", "bpl"] = Form(),
         collection: Literal["BL", "RL", ""] | None = Form(None),
         material_type: Literal["any", "bluray", "dvd", "large_print", "print"] = Form(
             default="any"

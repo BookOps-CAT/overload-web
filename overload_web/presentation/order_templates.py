@@ -94,7 +94,7 @@ def get_template_list(
 @api_router.patch("/template", response_class=Response)
 def update_template(
     bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
-    template_id: Annotated[str, Form(...)],
+    template_id: Annotated[str, Form()],
     template_patch: Annotated[tables.TemplateUpdateModel, Form()],
 ) -> Response:
     """Apply patch updates to an order template in the database.
