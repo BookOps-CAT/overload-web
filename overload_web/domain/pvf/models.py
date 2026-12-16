@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import logging
+import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -569,7 +570,7 @@ class WorkflowStatus(StrEnum):
 class WorkflowStateBase:
     """Defines a base entity for a long-running process."""
 
-    id: str
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
     status: WorkflowStatus
 
 

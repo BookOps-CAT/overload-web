@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
@@ -34,14 +33,16 @@ def initialize_workflow(
     bus: Annotated[pvf_deps.message_bus.MessageBus, Depends(pvf_deps.get_message_bus)],
 ) -> HTMLResponse:
     """Initialize a workflow for processing vendor files."""
-    workflow_id = str(uuid.uuid4())
-    bus.send(commands.InitializeWorkflow(workflow_id=workflow_id))
+    workflow = models.WorkflowStateBase(status=models.WorkflowStatus.PENDING)
+    bus.send(
+        commands.InitializeWorkflow(workflow_id=workflow.id, status=workflow.status)
+    )
     partial = """
     <input value={workflow_id}
        name="workflow_id"
        id="workflow_id"
        type="hidden">"""
-    html_str = safe_html(partial, workflow_id=workflow_id)
+    html_str = safe_html(partial, workflow_id=workflow.id)
     return HTMLResponse(html_str)
 
 
@@ -112,7 +113,7 @@ def workflow_status_check(
     """HTMX endpoint to poll workflow progress."""
     state = queries.get_workflow_state(workflow_id=workflow_id, uow=uow)
     if state.status == models.WorkflowStatus.COMPLETED:
-        batch = queries.get_batch_data(workflow_id=state.id, uow=uow)
+        batch = queries.get_batch_data(workflow_id=str(state.id), uow=uow)
         return templates.TemplateResponse(
             request=request,
             name="pvf/partials/workflow/completed.html",

@@ -1,5 +1,7 @@
 """Exceptions raised within app."""
 
+import uuid
+
 
 class BaseDomainError(Exception):
     """Base exception for all errors."""
@@ -24,7 +26,7 @@ class MissingDomainAttributeError(BaseDomainError):
 class RecordNotFoundError(BaseDomainError):
     """Error raised when object not found in DB."""
 
-    def __init__(self, resource_type: str, resource_id: str | int) -> None:
+    def __init__(self, resource_type: str, resource_id: str | int | uuid.UUID) -> None:
         """Initialize a `RecordNotFoundError` instance.
 
         Args:

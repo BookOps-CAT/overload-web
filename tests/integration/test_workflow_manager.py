@@ -1,13 +1,18 @@
 """Test domain commands and events via WorkflowManager saga."""
 
-from overload_web.domain.pvf import commands, events
+from overload_web.domain.pvf import commands, events, models
 
 
 class TestWorkflowManager:
     def test_initialize_workflow(self, stub_full_level_manager, caplog):
         bus = stub_full_level_manager.bus
-        bus.send(commands.InitializeWorkflow(workflow_id="12345"))
-        assert "Workflow 12345 created. Status is PENDING." == caplog.messages[-1]
+        workflow = models.WorkflowStateBase(status=models.WorkflowStatus.PENDING)
+        bus.send(
+            commands.InitializeWorkflow(workflow_id=workflow.id, status=workflow.status)
+        )
+        assert (
+            f"Workflow {workflow.id} created. Status is PENDING." == caplog.messages[-1]
+        )
 
     def test_start_order_level_workflow(self, stub_order_level_manager, caplog):
         bus = stub_order_level_manager.bus
@@ -39,10 +44,13 @@ class TestWorkflowManager:
 
 class TestWorkflowManagerHandlers:
     def test_handle_workflow_initialized(self, stub_order_level_manager, caplog):
+        workflow = models.WorkflowStateBase(status=models.WorkflowStatus.PENDING)
         stub_order_level_manager.handle_workflow_initialized(
-            event=events.WorkflowInitialized(workflow_id="1")
+            event=events.WorkflowInitialized(
+                workflow_id=workflow.id, status=workflow.status
+            )
         )
-        assert "Workflow 1 created. Status is PENDING." in caplog.text
+        assert f"Workflow {workflow.id} created. Status is PENDING." in caplog.text
 
     def test_handle_workflow_started_order_level(
         self, stub_order_level_manager, caplog

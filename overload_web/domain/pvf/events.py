@@ -1,8 +1,10 @@
 """Events describing stages of vendor processing workflows."""
 
+import uuid
 from dataclasses import dataclass
 from typing import Any
 
+from overload_web.domain.pvf.models import WorkflowStatus
 from overload_web.domain.shared.models import Event
 
 # Process Vendor File Workflow Steps
@@ -13,7 +15,8 @@ from overload_web.domain.shared.models import Event
 class WorkflowInitialized(Event):
     """Event marking creation of new workflow."""
 
-    workflow_id: str
+    status: WorkflowStatus
+    workflow_id: uuid.UUID
 
 
 # 2) Start

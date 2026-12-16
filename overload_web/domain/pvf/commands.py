@@ -1,9 +1,11 @@
 """Commands used in vendor processing workflows."""
 
+import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from overload_web.domain.pvf import order_templates
+from overload_web.domain.pvf.models import WorkflowStatus
+from overload_web.domain.pvf.order_templates import OrderTemplateBase
 from overload_web.domain.shared.models import Command
 
 # ==========================================================================
@@ -17,7 +19,8 @@ from overload_web.domain.shared.models import Command
 class InitializeWorkflow(Command):
     """Command to create a new workflow."""
 
-    workflow_id: str
+    status: WorkflowStatus
+    workflow_id: uuid.UUID
 
 
 # 2) Start
@@ -146,14 +149,14 @@ class DeleteFileFromWorkflow(Command):
 class CreateOrderTemplate(Command):
     """Command to save a new order template to the database."""
 
-    data: order_templates.OrderTemplateBase
+    data: OrderTemplateBase
 
 
 @dataclass(frozen=True)
 class UpdateOrderTemplate(Command):
     """Command to update an existing order template within the database."""
 
-    data: order_templates.OrderTemplateBase
+    data: OrderTemplateBase
     template_id: int
 
 

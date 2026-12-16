@@ -87,7 +87,9 @@ class InitializeWorkflow(WorkflowCommandHandler):
             is published to the message bus.
 
         """
-        self.bus.publish(events.WorkflowInitialized(workflow_id=cmd.workflow_id))
+        self.bus.publish(
+            events.WorkflowInitialized(workflow_id=cmd.workflow_id, status=cmd.status)
+        )
 
 
 class StartOrderLevelRecordsWorkflow(WorkflowCommandHandler):
