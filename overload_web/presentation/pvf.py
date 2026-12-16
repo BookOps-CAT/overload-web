@@ -12,8 +12,7 @@ from fastapi.responses import HTMLResponse
 from overload_web.application.pvf import queries
 from overload_web.domain.pvf import commands, models
 from overload_web.presentation import pvf_deps
-from overload_web.presentation.templates import templates
-from overload_web.presentation.utils import safe_html
+from overload_web.presentation.templates import safe_html, templates
 
 logger = logging.getLogger(__name__)
 

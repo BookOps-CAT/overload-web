@@ -42,8 +42,9 @@ def list_remote_files(
         the list of files wrapped in a `HTMLResponse` object
 
     """
-    vendor_dir = f"/NSDROP/vendor_records/{vendor.lower()}"
-    files = ListVendorFiles.execute(dir=vendor_dir, retriever=retriever)
+    files = ListVendorFiles.execute(
+        dir=f"/NSDROP/vendor_records/{vendor.lower()}", retriever=retriever
+    )
     return templates.TemplateResponse(
         request=request,
         name="pvf/partials/files/remote_list.html",

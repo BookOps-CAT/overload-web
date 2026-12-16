@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import logging
 from functools import lru_cache
@@ -22,6 +23,12 @@ def load_constants() -> dict[str, Any]:
     with open(BASE_DIR / "data/form_constants.json", "r", encoding="utf-8") as fh:
         constants.update(json.load(fh))
     return constants
+
+
+def safe_html(template: str, **kwargs: Any) -> str:
+    """Escapes all kwargs and formats them into the template string."""
+    escaped_kwargs = {key: html.escape(str(value)) for key, value in kwargs.items()}
+    return template.format(**escaped_kwargs)
 
 
 constants = load_constants()

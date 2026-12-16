@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, Response
 
 from overload_web.application.pvf import queries
-from overload_web.domain.pvf import commands
+from overload_web.domain.pvf import commands, order_templates
 from overload_web.infrastructure import tables
 from overload_web.presentation import pvf_deps
 from overload_web.presentation.templates import templates
@@ -35,13 +35,18 @@ def create_template(
         204 response with 'templatesChanged' in headers for htmx trigger.
 
     """
-    bus.send(commands.CreateOrderTemplate(data=template))
+    template_data = template.model_dump()
+    bus.send(
+        commands.CreateOrderTemplate(
+            data=order_templates.OrderTemplateBase(**template_data)
+        )
+    )
     return Response(status_code=204, headers={"HX-Trigger": "templatesChanged"})
 
 
 @api_router.get("/template", response_class=HTMLResponse)
 def get_template(
-    request: Request, template_id: str, uow: Annotated[Any, Depends(pvf_deps.get_uow)]
+    request: Request, template_id: int, uow: Annotated[Any, Depends(pvf_deps.get_uow)]
 ) -> HTMLResponse:
     """Retrieve an order template from the database.
 
@@ -94,7 +99,7 @@ def get_template_list(
 @api_router.patch("/template", response_class=Response)
 def update_template(
     bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
-    template_id: Annotated[str, Form()],
+    template_id: Annotated[int, Form()],
     template_patch: Annotated[tables.TemplateUpdateModel, Form()],
 ) -> Response:
     """Apply patch updates to an order template in the database.
@@ -111,7 +116,13 @@ def update_template(
         204 response with 'templatesChanged' in headers for htmx trigger.
 
     """
-    bus.send(commands.UpdateOrderTemplate(template_id=template_id, data=template_patch))
+    template_data = template_patch.model_dump()
+    bus.send(
+        commands.UpdateOrderTemplate(
+            template_id=template_id,
+            data=order_templates.OrderTemplateBase(**template_data),
+        )
+    )
     return Response(status_code=204, headers={"HX-Trigger": "templatesChanged"})
 
 

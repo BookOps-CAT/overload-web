@@ -8,7 +8,7 @@ from sqlmodel import create_engine
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from overload_web.application.pvf import file_handling, queries, report_service
-from overload_web.domain.pvf import files
+from overload_web.domain.pvf import files, ports
 from overload_web.infrastructure import message_bus, tables
 from overload_web.main import app
 
@@ -34,6 +34,20 @@ class FakeFileStorage:
         return b"foo"
 
 
+class FakeUnitOfWork(ports.UnitOfWorkProtocol):
+    def __enter__(self):
+        pass
+
+    def __exit__(self, *args, **kwargs):
+        pass
+
+    def commit(self):
+        pass
+
+    def rollback(self):
+        pass
+
+
 @pytest.fixture
 def overrides(monkeypatch):
     def fetcher(*args, **kwargs):
@@ -45,11 +59,17 @@ def overrides(monkeypatch):
     def storage(*args, **kwargs):
         return FakeFileStorage()
 
+    def uow(*args, **kwargs):
+        return FakeUnitOfWork()
+
     monkeypatch.setattr(
         "overload_web.infrastructure.sierra_clients.FetcherFactory.make", fetcher
     )
     monkeypatch.setattr("overload_web.infrastructure.file_io.SFTPFileRetriever", client)
     monkeypatch.setattr("overload_web.infrastructure.file_io.LocalFileStorage", storage)
+    monkeypatch.setattr(
+        "overload_web.infrastructure.unit_of_work.SqlModelUnitOfWork", uow
+    )
 
 
 @pytest.fixture
