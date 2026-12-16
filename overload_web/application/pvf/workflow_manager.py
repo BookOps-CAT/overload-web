@@ -1,6 +1,7 @@
 """Application service for managing full vendor file processing workflow."""
 
 import logging
+import uuid
 from typing import Any
 
 from overload_web.domain.pvf import commands, events, models, ports
@@ -25,7 +26,7 @@ class WorkflowManager:
         self.uow = uow
 
     def _update_workflow_state(
-        self, id: str, state: dict[str, Any]
+        self, id: uuid.UUID, state: dict[str, Any]
     ) -> models.WorkflowState | None:
         """Update the workflow state based on an event triggered by the workflow."""
         with self.uow:
