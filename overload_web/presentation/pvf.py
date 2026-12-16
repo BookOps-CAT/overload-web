@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
@@ -84,7 +85,7 @@ def process_records(
             collection=context.collection,
             library=context.library,
             record_type=context.record_type,
-            workflow_id=workflow_id,
+            workflow_id=uuid.UUID(workflow_id),
         )
     else:
         command = commands.StartOrderLevelRecordsWorkflow(
@@ -94,7 +95,7 @@ def process_records(
             record_type=context.record_type,
             template_data=order_template.template_data,
             vendor=getattr(order_template, "vendor", "UNKNOWN"),
-            workflow_id=workflow_id,
+            workflow_id=uuid.UUID(workflow_id),
         )
     background_tasks.add_task(bus.send, command)
     return templates.TemplateResponse(
@@ -111,9 +112,9 @@ def workflow_status_check(
     uow: Annotated[pvf_deps.unit_of_work.SqlModelUnitOfWork, Depends(pvf_deps.get_uow)],
 ) -> HTMLResponse:
     """HTMX endpoint to poll workflow progress."""
-    state = queries.get_workflow_state(workflow_id=workflow_id, uow=uow)
+    state = queries.get_workflow_state(workflow_id=uuid.UUID(workflow_id), uow=uow)
     if state.status == models.WorkflowStatus.COMPLETED:
-        batch = queries.get_batch_data(workflow_id=str(state.id), uow=uow)
+        batch = queries.get_batch_data(workflow_id=state.id, uow=uow)
         return templates.TemplateResponse(
             request=request,
             name="pvf/partials/workflow/completed.html",

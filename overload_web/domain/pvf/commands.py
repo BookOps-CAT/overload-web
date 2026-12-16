@@ -34,7 +34,7 @@ class StartOrderLevelRecordsWorkflow(Command):
     record_type: str
     template_data: dict[str, Any]
     vendor: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 @dataclass
@@ -44,7 +44,7 @@ class StartFullLevelRecordsWorkflow(Command):
     collection: str | None
     library: str
     record_type: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 # 3) Parse MARC files to domain objects
@@ -55,7 +55,7 @@ class ParseOrderLevelFiles(Command):
     collection: str | None
     library: str
     record_type: str
-    workflow_id: str
+    workflow_id: uuid.UUID
     vendor: str
 
 
@@ -66,7 +66,7 @@ class ParseFullLevelFiles(Command):
     collection: str | None
     library: str
     record_type: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 # 4) Match records in Sierra
@@ -76,7 +76,7 @@ class MatchOrderLevelRecords(Command):
 
     library: str
     matchpoints: dict[str, str]
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 @dataclass
@@ -84,7 +84,7 @@ class MatchFullLevelRecords(Command):
     """Command to match full MARC records after they have been parsed."""
 
     library: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 # 5) Update records and output to .mrc files
@@ -96,7 +96,7 @@ class OutputOrderLevelRecords(Command):
     library: str
     record_type: str
     template_data: dict[str, Any]
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 @dataclass
@@ -106,7 +106,7 @@ class OutputFullLevelRecords(Command):
     collection: str | None
     library: str
     record_type: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 # 6) Finish workflow
@@ -114,7 +114,7 @@ class OutputFullLevelRecords(Command):
 class CleanUpWorkflowFiles(Command):
     """Delete all intermediate and files after processing."""
 
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 # ==========================================================================
@@ -129,7 +129,7 @@ class UploadFileToWorkflow(Command):
     content: bytes
     filename: str
     source: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 @dataclass(frozen=True)
@@ -137,7 +137,7 @@ class DeleteFileFromWorkflow(Command):
     """Command to remove a file from a workflow."""
 
     file_id: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 # ==========================================================================
@@ -170,4 +170,4 @@ class CreateOutputReport(Command):
     """Command a report summary for a batch of processed records."""
 
     record_type: str
-    workflow_id: str
+    workflow_id: uuid.UUID

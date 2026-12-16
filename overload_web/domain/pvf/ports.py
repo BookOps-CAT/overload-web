@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import uuid
 from collections.abc import Callable, Iterator, Sequence
 from types import TracebackType
 from typing import Any, Protocol, Self, TypeVar, runtime_checkable
@@ -244,7 +245,7 @@ class BatchRepositoryProtocol(Protocol[T]):  # pragma: no branch
     Includes methods for fetching and saving generic objects.
     """
 
-    def get(self, id: str) -> T | None:
+    def get(self, id: uuid.UUID) -> T | None:
         """Get objects from a database."""
         ...
 
@@ -296,15 +297,15 @@ class WorkflowRepositoryProtocol(Protocol[T]):  # pragma: no branch
     Includes methods for fetching and saving generic objects.
     """
 
-    def delete(self, id: str) -> None:
+    def delete(self, id: uuid.UUID) -> None:
         """Delete an object from a database."""
         ...
 
-    def get(self, id: str) -> T | None:
+    def get(self, id: uuid.UUID) -> T | None:
         """Get objects from a database."""
         ...
 
-    def update(self, data: T, id: str) -> T | None:
+    def update(self, data: T, id: uuid.UUID) -> T | None:
         """Update an existing object in a database."""
         ...
 

@@ -1,5 +1,6 @@
 """Read queries for process vendor file workflow."""
 
+import uuid
 from typing import Any
 
 from overload_web.domain.pvf import aggregate, files, models, order_templates, ports
@@ -7,7 +8,7 @@ from overload_web.domain.shared.exceptions import RecordNotFoundError
 
 
 def get_batch_data(
-    workflow_id: str, uow: ports.UnitOfWorkProtocol
+    workflow_id: uuid.UUID, uow: ports.UnitOfWorkProtocol
 ) -> aggregate.ProcessedFileBatch:
     """Get all processed files and report data from a processed batch."""
     with uow:
@@ -40,7 +41,7 @@ def get_processed_file(file_id: str, uow: ports.UnitOfWorkProtocol) -> files.Ven
 
 
 def get_workflow_state(
-    workflow_id: str, uow: ports.UnitOfWorkProtocol
+    workflow_id: uuid.UUID, uow: ports.UnitOfWorkProtocol
 ) -> models.WorkflowState:
     """Get current status of workflow."""
     with uow:
@@ -51,7 +52,7 @@ def get_workflow_state(
 
 
 def get_processing_report(
-    workflow_id: str, uow: ports.UnitOfWorkProtocol
+    workflow_id: uuid.UUID, uow: ports.UnitOfWorkProtocol
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]] | None]:
     """Create a report summary for a batch of processed records."""
     with uow:

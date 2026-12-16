@@ -27,7 +27,7 @@ class WorkflowStartedFullLevel(Event):
     collection: str | None
     library: str
     record_type: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 @dataclass
@@ -40,7 +40,7 @@ class WorkflowStartedOrderLevel(Event):
     record_type: str
     template_data: dict[str, Any]
     vendor: str
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 # 3) Parse MARC files to domain objects
@@ -48,14 +48,14 @@ class WorkflowStartedOrderLevel(Event):
 class WorkflowParsedFullLevel(Event):
     """Event marking completion of full MARC record parsing."""
 
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 @dataclass
 class WorkflowParsedOrderLevel(Event):
     """Event marking completion of order-level record parsing."""
 
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 # 4) Match records in Sierra
@@ -63,14 +63,14 @@ class WorkflowParsedOrderLevel(Event):
 class WorkflowMatchedFullLevel(Event):
     """Event marking completion of full MARC record matching."""
 
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 @dataclass
 class WorkflowMatchedOrderLevel(Event):
     """Event marking completion of order-level record matching."""
 
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 # 5) Finish workflow
@@ -78,13 +78,13 @@ class WorkflowMatchedOrderLevel(Event):
 class WorkflowCompleted(Event):
     """Event marking completion of processing workflow."""
 
-    workflow_id: str
+    workflow_id: uuid.UUID
 
 
 @dataclass
 class WorkflowFailed(Event):
     """Event marking failure of processing workflow."""
 
-    workflow_id: str
+    workflow_id: uuid.UUID
     error: str
     error_message: str

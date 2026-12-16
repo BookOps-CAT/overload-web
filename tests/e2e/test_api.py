@@ -1,5 +1,7 @@
 """End-to-end tests for overload."""
 
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import create_engine
@@ -48,6 +50,11 @@ def overrides(monkeypatch):
     )
     monkeypatch.setattr("overload_web.infrastructure.file_io.SFTPFileRetriever", client)
     monkeypatch.setattr("overload_web.infrastructure.file_io.LocalFileStorage", storage)
+
+
+@pytest.fixture
+def stub_uuid():
+    return uuid.uuid4()
 
 
 @pytest.mark.usefixtures("overrides")
@@ -290,7 +297,7 @@ class TestApp:
     )
     @pytest.mark.parametrize("collection", ["BL", "RL"])
     def test_pvf_router_process_nypl(
-        self, collection, record_type, context_data, mocker
+        self, collection, record_type, context_data, stub_uuid, mocker
     ):
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
@@ -298,7 +305,7 @@ class TestApp:
             "library": "nypl",
             "collection": collection,
             "record_type": record_type,
-            "workflow_id": "1",
+            "workflow_id": stub_uuid,
         }
         context.update(context_data)
         response = self.client.post("/pvf/process", data=context)
@@ -337,11 +344,15 @@ class TestApp:
         ],
     )
     def test_pvf_router_process_bpl(
-        self, collection, record_type, context_data, mocker
+        self, collection, record_type, context_data, stub_uuid, mocker
     ):
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
-        context = {"library": "bpl", "record_type": record_type, "workflow_id": "1"}
+        context = {
+            "library": "bpl",
+            "record_type": record_type,
+            "workflow_id": stub_uuid,
+        }
         context.update(context_data)
         context.update(collection)
         response = self.client.post("/pvf/process", data=context)
@@ -353,13 +364,15 @@ class TestApp:
     @pytest.mark.parametrize(
         "collection", [{"collection": ""}, {"collection": None}, {}]
     )
-    def test_pvf_router_process_nypl_collection_error(self, collection, caplog):
+    def test_pvf_router_process_nypl_collection_error(
+        self, collection, stub_uuid, caplog
+    ):
         """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
         context = {
             "library": "nypl",
             "record_type": "cat",
             "vendor": "FOO",
-            "workflow_id": "1",
+            "workflow_id": stub_uuid,
         }
         context.update(collection)
         response = self.client.post("/pvf/process", data=context)
@@ -367,14 +380,14 @@ class TestApp:
         assert "Validation error on /pvf/process: " in caplog.text
         assert "Value error, Collection is required for NYPL records." in caplog.text
 
-    def test_pvf_router_process_bpl_collection_error(self, caplog):
+    def test_pvf_router_process_bpl_collection_error(self, stub_uuid, caplog):
         """Tests incorrect collection passed to `ProcessingContext` called in `deps.py`."""
         context = {
             "library": "bpl",
             "collection": "BL",
             "record_type": "sel",
             "vendor": "FOO",
-            "workflow_id": "1",
+            "workflow_id": stub_uuid,
         }
         response = self.client.post("/pvf/process", data=context)
         assert response.status_code == 422
@@ -383,27 +396,27 @@ class TestApp:
             "Value error, Collection should be `None` for BPL records." in caplog.text
         )
 
-    def test_pvf_router_workflow_status_check_pending(self, mocker):
+    def test_pvf_router_workflow_status_check_pending(self, stub_uuid, mocker):
         mock_obj = mocker.Mock(
-            return_value=tables.WorkflowStateModel(id="123", status="PENDING")
+            return_value=tables.WorkflowStateModel(id=stub_uuid, status="PENDING")
         )
         mocker.patch.object(queries, "get_workflow_state", mock_obj)
-        response = self.client.get("/pvf/workflow/123/status")
+        response = self.client.get(f"/pvf/workflow/{stub_uuid}/status")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
         assert "Processing vendor file..." in response.text
-        assert response.url == f"{self.base_url}/pvf/workflow/123/status"
+        assert response.url == f"{self.base_url}/pvf/workflow/{stub_uuid}/status"
 
-    def test_pvf_router_workflow_status_check_completed(self, mocker):
+    def test_pvf_router_workflow_status_check_completed(self, stub_uuid, mocker):
         mock_obj = mocker.Mock(
             return_value=tables.WorkflowStateModel(
-                id="123", status="COMPLETED", record_type="acq"
+                id=stub_uuid, status="COMPLETED", record_type="acq"
             )
         )
         mock_batch = mocker.Mock(
             return_value=tables.PVFBatch(
-                id="123",
+                id=stub_uuid,
                 call_number_report=[],
                 duplicate_report=[],
                 file_names=[],
@@ -419,22 +432,25 @@ class TestApp:
         )
         mocker.patch.object(queries, "get_workflow_state", mock_obj)
         mocker.patch.object(queries, "get_batch_data", mock_batch)
-        response = self.client.get("/pvf/workflow/123/status")
+        response = self.client.get(f"/pvf/workflow/{stub_uuid}/status")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
         assert "workflow_id" in response.context
         assert "vendor_report" in response.context
-        assert response.url == f"{self.base_url}/pvf/workflow/123/status"
+        assert response.url == f"{self.base_url}/pvf/workflow/{stub_uuid}/status"
 
-    def test_pvf_router_workflow_status_check_failed(self, mocker):
+    def test_pvf_router_workflow_status_check_failed(self, stub_uuid, mocker):
         mock_obj = mocker.Mock(
             return_value=tables.WorkflowStateModel(
-                id="123", status="FAILED", error_message="Workflow failed", error="Foo"
+                id=stub_uuid,
+                status="FAILED",
+                error_message="Workflow failed",
+                error="Foo",
             )
         )
         mocker.patch.object(queries, "get_workflow_state", mock_obj)
-        response = self.client.get("/pvf/workflow/123/status")
+        response = self.client.get(f"/pvf/workflow/{stub_uuid}/status")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
@@ -442,7 +458,7 @@ class TestApp:
             '<span class="alert-dismiss" role="button" aria-label="Dismiss alert"></span>'
             in response.text
         )
-        assert response.url == f"{self.base_url}/pvf/workflow/123/status"
+        assert response.url == f"{self.base_url}/pvf/workflow/{stub_uuid}/status"
 
     def test_reports_router_write_report_to_google_sheet(self, mocker):
         mock_data = mocker.Mock(return_value=([{"foo": "bar"}], [{"foo": "bar"}]))

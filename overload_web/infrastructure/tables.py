@@ -39,6 +39,7 @@ Models:
 """
 
 import logging
+import uuid
 from typing import Any
 
 from sqlmodel import JSON, Column, Field, Relationship, SQLModel
@@ -65,7 +66,7 @@ class ProcessedFileModel(SQLModel, table=True):
     __tablename__ = "files"
 
     id: int | None = Field(default=None, primary_key=True, index=True, exclude=True)
-    workflow_id: str = Field(default=None, foreign_key="batches.id", exclude=True)
+    workflow_id: uuid.UUID = Field(default=None, foreign_key="batches.id", exclude=True)
     filename: str = Field(nullable=False, index=True)
     records: bytes = Field(nullable=False)
 
@@ -77,7 +78,7 @@ class PVFBatch(SQLModel, table=True):
 
     __tablename__ = "batches"
 
-    id: str = Field(default=None, primary_key=True, index=True)
+    id: uuid.UUID = Field(default=None, primary_key=True, index=True)
     call_number_report: list[dict[str, Any]] | None = Field(sa_column=Column(JSON))
     duplicate_report: list[dict[str, Any]] = Field(sa_column=Column(JSON))
     file_names: list[str] = Field(sa_column=Column(JSON))
@@ -173,7 +174,7 @@ class WorkflowStateModel(WorkflowUpdateModel, table=True):
     """Tracks the state of a long-running process."""
 
     __tablename__ = "workflows"
-    id: str = Field(primary_key=True, index=True)
+    id: uuid.UUID = Field(primary_key=True, index=True)
 
     files: list["IncomingFileModel"] = Relationship(
         back_populates="workflow",

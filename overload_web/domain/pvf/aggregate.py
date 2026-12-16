@@ -2,6 +2,7 @@
 
 import datetime
 import logging
+import uuid
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -27,7 +28,7 @@ class ProcessedFileBatch:
         self,
         file_names: list[str],
         files: list[ProcessedFile],
-        id: str,
+        id: uuid.UUID,
         record_type: str,
         stats: list[dict[str, Any]],
         missing_barcodes: list[str] | None = None,
@@ -158,7 +159,7 @@ class ProcessedFileBatch:
 class AbstractProcessingJob(ABC):  # pragma: no branch
     """Abstract base class for the aggregate root."""
 
-    workflow_id: str
+    workflow_id: uuid.UUID
     vendor: str | None = None
     processed_files: list[ProcessedFile]
     report_data: list[dict[str, Any]]
@@ -226,7 +227,7 @@ class OrderLevelJob(AbstractProcessingJob):
 
     """
 
-    def __init__(self, workflow_id: str, vendor: str) -> None:
+    def __init__(self, workflow_id: uuid.UUID, vendor: str) -> None:
         """Initialize an order-level processing job.
 
         Args:
@@ -390,7 +391,7 @@ class FullRecordJob(AbstractProcessingJob):
 
     """
 
-    def __init__(self, workflow_id: str) -> None:
+    def __init__(self, workflow_id: uuid.UUID) -> None:
         """Initialize an cataloging/full-level MARC record processing job.
 
         Args:

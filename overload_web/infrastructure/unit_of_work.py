@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import uuid
 from collections.abc import Sequence
 from types import TracebackType
 from typing import Any, Self
@@ -257,7 +258,7 @@ class PVFBatchRepository(ports.BatchRepositoryProtocol):
         """
         self.session = session
 
-    def get(self, id: str | int) -> tables.PVFBatch | None:
+    def get(self, id: uuid.UUID) -> tables.PVFBatch | None:
         """Retrieve a `PVFBatch` object by its ID.
 
         Args:
@@ -342,7 +343,7 @@ class WorkflowStatusRepository(ports.WorkflowRepositoryProtocol):
         """
         self.session = session
 
-    def delete(self, id: str) -> None:
+    def delete(self, id: uuid.UUID) -> None:
         """Delete a `WorkflowStateModel` and its cascaded incoming files.
 
         Args:
@@ -359,7 +360,7 @@ class WorkflowStatusRepository(ports.WorkflowRepositoryProtocol):
         workflow = results.one_or_none()
         self.session.delete(workflow)
 
-    def get(self, id: str | int) -> tables.WorkflowStateModel | None:
+    def get(self, id: uuid.UUID) -> tables.WorkflowStateModel | None:
         """Retrieve an `WorkflowStateModel` object by its ID.
 
         Args:
@@ -388,7 +389,9 @@ class WorkflowStatusRepository(ports.WorkflowRepositoryProtocol):
         self.session.refresh(valid_obj)
         return valid_obj
 
-    def update(self, data: dict[str, Any], id: str) -> tables.WorkflowStateModel | None:
+    def update(
+        self, data: dict[str, Any], id: uuid.UUID
+    ) -> tables.WorkflowStateModel | None:
         """Update an existing `WorkflowStateModel` in the database.
 
         Args:
