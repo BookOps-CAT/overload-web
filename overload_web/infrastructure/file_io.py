@@ -14,6 +14,7 @@ import io
 import logging
 import os
 import pickle
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +45,7 @@ class LocalFileStorage(ports.FileStorage):
             path.unlink()
             logger.info("Deleted original file: %s", path)
 
-    def delete_intermediate_records(self, id: str) -> None:
+    def delete_intermediate_records(self, id: uuid.UUID) -> None:
         """Delete serialized intermediate domain state from disk."""
         file_path = self.base_path / f"{id}_state.pkl"
         if file_path.exists():
@@ -57,7 +58,9 @@ class LocalFileStorage(ports.FileStorage):
             file = fh.read()
         return file
 
-    def load_intermediate_records(self, id: str) -> aggregate.AbstractProcessingJob:
+    def load_intermediate_records(
+        self, id: uuid.UUID
+    ) -> aggregate.AbstractProcessingJob:
         """Deserialize the domain objects back into memory."""
         file_path = self.base_path / f"{id}_state.pkl"
         if not file_path.exists():
@@ -77,7 +80,7 @@ class LocalFileStorage(ports.FileStorage):
         return str(path)
 
     def save_intermediate_records(
-        self, id: str, job: aggregate.AbstractProcessingJob
+        self, id: uuid.UUID, job: aggregate.AbstractProcessingJob
     ) -> None:
         """Serialize the intermediate domain objects to disk."""
         file_path = self.base_path / f"{id}_state.pkl"

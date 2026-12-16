@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import logging
 import urllib.parse
+import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Form, Request, UploadFile
@@ -75,7 +76,7 @@ def select_ftp_file(
     )
     bus.send(
         commands.UploadFileToWorkflow(
-            workflow_id=workflow_id,
+            workflow_id=uuid.UUID(workflow_id),
             filename=remote_file,
             content=file_content.content,
             source="ftp",
@@ -126,7 +127,7 @@ def list_workflow_files(
         the list of files wrapped in a `HTMLResponse` object
 
     """
-    files = queries.list_workflow_files(uow=uow, workflow_id=workflow_id)
+    files = queries.list_workflow_files(uow=uow, workflow_id=uuid.UUID(workflow_id))
     return templates.TemplateResponse(
         name="pvf/partials/files/selected.html",
         request=request,
@@ -151,7 +152,11 @@ def remove_file(
         204 response with 'workflowFilesChanged' in headers for htmx trigger.
 
     """
-    bus.send(commands.DeleteFileFromWorkflow(workflow_id=workflow_id, file_id=file_id))
+    bus.send(
+        commands.DeleteFileFromWorkflow(
+            workflow_id=uuid.UUID(workflow_id), file_id=file_id
+        )
+    )
     return Response(status_code=204, headers={"HX-Trigger": "workflowFilesChanged"})
 
 
@@ -174,7 +179,7 @@ def upload_file(
     """
     bus.send(
         commands.UploadFileToWorkflow(
-            workflow_id=workflow_id,
+            workflow_id=uuid.UUID(workflow_id),
             filename=str(file.filename),
             content=file.file.read(),
             source="local",
@@ -189,5 +194,5 @@ def cleanup_workflow_files(
     workflow_id: Annotated[str, Form()],
 ) -> Response:
     """Delete all staged incoming files after a workflow completes."""
-    bus.send(commands.CleanUpWorkflowFiles(workflow_id=workflow_id))
+    bus.send(commands.CleanUpWorkflowFiles(workflow_id=uuid.UUID(workflow_id)))
     return Response(status_code=204, headers={"HX-Trigger": "workflowFilesChanged"})

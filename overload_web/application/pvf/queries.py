@@ -74,7 +74,7 @@ def list_order_templates(
 
 
 def list_workflow_files(
-    workflow_id: str, uow: ports.UnitOfWorkProtocol
+    workflow_id: uuid.UUID, uow: ports.UnitOfWorkProtocol
 ) -> list[dict[str, Any]]:
     """List all files associated with a workflow ID."""
     with uow:

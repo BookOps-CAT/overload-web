@@ -93,7 +93,7 @@ class FileStorage(Protocol[T]):  # pragma: no branch
         """
         ...
 
-    def delete_intermediate_records(self, id: str) -> None:
+    def delete_intermediate_records(self, id: uuid.UUID) -> None:
         """Delete records from intermediate stage of processing workflow."""
         ...
 
@@ -109,7 +109,7 @@ class FileStorage(Protocol[T]):  # pragma: no branch
         """
         ...
 
-    def load_intermediate_records(self, id: str) -> T:
+    def load_intermediate_records(self, id: uuid.UUID) -> T:
         """Load records from intermediate stage of processing workflow."""
         ...
 
@@ -127,7 +127,7 @@ class FileStorage(Protocol[T]):  # pragma: no branch
         """
         ...
 
-    def save_intermediate_records(self, id: str, job: T) -> None:
+    def save_intermediate_records(self, id: uuid.UUID, job: T) -> None:
         """Save records at intermediate stage of processing workflow."""
         ...
 
@@ -269,7 +269,7 @@ class IncomingFileRepositoryProtocol(Protocol[T]):  # pragma: no branch
         """Delete an object from a database."""
         ...
 
-    def list_by_id(self, id: str) -> Sequence[T]:
+    def list_by_id(self, id: uuid.UUID) -> Sequence[T]:
         """List all objects in a database filtering by a specific id."""
         ...
 

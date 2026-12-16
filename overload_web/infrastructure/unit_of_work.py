@@ -128,7 +128,7 @@ class IncomingFileRepository(ports.IncomingFileRepositoryProtocol):
         batch = self.session.get(tables.IncomingFileModel, id)
         return batch if batch else None
 
-    def list_by_id(self, id: str) -> Sequence[tables.IncomingFileModel]:
+    def list_by_id(self, id: uuid.UUID) -> Sequence[tables.IncomingFileModel]:
         """Retrieve all `IncomingFileModel` objects in the database.
 
         Args:

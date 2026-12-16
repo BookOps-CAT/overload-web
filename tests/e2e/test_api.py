@@ -74,7 +74,7 @@ class TestApp:
         assert sorted(response.context.keys()) == sorted(["files", "request", "vendor"])
         assert response.context["files"] == [{"filename": "foo.mrc"}]
 
-    def test_files_router_select_ftp_file(self, mocker):
+    def test_files_router_select_ftp_file(self, stub_uuid, mocker):
         download = mocker.Mock(
             return_value=files.VendorFile(content=b"", filename="bar.mrc")
         )
@@ -83,7 +83,7 @@ class TestApp:
         mocker.patch.object(message_bus.MessageBus, "send", upload)
         response = self.client.post(
             "/files/remote/select?vendor=foo",
-            data={"remote_file": "bar.mrc", "workflow_id": "1"},
+            data={"remote_file": "bar.mrc", "workflow_id": stub_uuid},
         )
         assert response.status_code == 204
         assert response.url == f"{self.base_url}/files/remote/select?vendor=foo"
@@ -104,50 +104,50 @@ class TestApp:
         }
         assert response.content == b"filecontent"
 
-    def test_files_router_list_workflow_files(self, mocker):
+    def test_files_router_list_workflow_files(self, stub_uuid, mocker):
         file = {
             "filename": "baz.mrc",
             "reference": "baz",
-            "workflow_id": 1,
+            "workflow_id": stub_uuid,
             "source": "local",
         }
         file_list = mocker.Mock(return_value=[file])
         mocker.patch.object(queries, "list_workflow_files", file_list)
-        response = self.client.get("/files/list?workflow_id=1")
+        response = self.client.get(f"/files/list?workflow_id={stub_uuid}")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
-        assert response.url == f"{self.base_url}/files/list?workflow_id=1"
+        assert response.url == f"{self.base_url}/files/list?workflow_id={stub_uuid}"
         assert len(response.context["files"]) == 1
         assert response.context["files"][0]["filename"] == "baz.mrc"
         assert response.context["files"][0]["source"] == "local"
 
-    def test_files_router_upload_file(self, mocker):
+    def test_files_router_upload_file(self, stub_uuid, mocker):
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
         response = self.client.post(
             "/files/upload",
-            data={"vendor": None, "workflow_id": "1"},
+            data={"vendor": None, "workflow_id": str(stub_uuid)},
             files={"file": ("baz.mrc", b"", "text/plain")},
         )
         assert response.status_code == 204
         assert response.url == f"{self.base_url}/files/upload"
         assert dict(response.headers.items()) == {"hx-trigger": "workflowFilesChanged"}
 
-    def test_files_router_remove_file(self, mocker):
+    def test_files_router_remove_file(self, stub_uuid, mocker):
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
         response = self.client.post(
-            "/files/remove", data={"file_id": 1, "workflow_id": "1"}
+            "/files/remove", data={"file_id": 1, "workflow_id": stub_uuid}
         )
         assert response.status_code == 204
         assert response.url == f"{self.base_url}/files/remove"
         assert dict(response.headers.items()) == {"hx-trigger": "workflowFilesChanged"}
 
-    def test_files_router_cleanup(self, mocker):
+    def test_files_router_cleanup(self, stub_uuid, mocker):
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
-        response = self.client.post("/files/cleanup", data={"workflow_id": "1"})
+        response = self.client.post("/files/cleanup", data={"workflow_id": stub_uuid})
         assert response.status_code == 204
         assert response.url == f"{self.base_url}/files/cleanup"
         assert dict(response.headers.items()) == {"hx-trigger": "workflowFilesChanged"}
@@ -530,10 +530,10 @@ class TestApp:
             in caplog.text
         )
 
-    def test_timeout_error(self, mocker, caplog):
+    def test_timeout_error(self, stub_uuid, mocker, caplog):
         error = mocker.Mock(side_effect=TimeoutError())
         mocker.patch.object(queries, "list_workflow_files", error)
-        response = self.client.get("/files/list?workflow_id=1")
+        response = self.client.get(f"/files/list?workflow_id={stub_uuid}")
         assert response.status_code == 504
         assert "Timeout on /files/list: " in caplog.text
         assert (
@@ -543,18 +543,18 @@ class TestApp:
     @pytest.mark.parametrize(
         "status_code, title", [(404, "Not Found"), (405, "Request Failed")]
     )
-    def test_http_exception(self, mocker, status_code, title):
+    def test_http_exception(self, stub_uuid, mocker, status_code, title):
         error = mocker.Mock(side_effect=StarletteHTTPException(status_code=status_code))
         mocker.patch.object(queries, "list_workflow_files", error)
-        response = self.client.get("/files/list?workflow_id=1")
+        response = self.client.get(f"/files/list?workflow_id={stub_uuid}")
         assert response.status_code == status_code
         assert title in response.text
 
-    def test_http_exception_hx_headers(self, mocker):
+    def test_http_exception_hx_headers(self, stub_uuid, mocker):
         error = mocker.Mock(side_effect=StarletteHTTPException(status_code=404))
         mocker.patch.object(queries, "list_workflow_files", error)
         response = self.client.get(
-            "/files/list?workflow_id=1", headers={"HX-Request": "true"}
+            f"/files/list?workflow_id={stub_uuid}", headers={"HX-Request": "true"}
         )
         assert response.status_code == 404
         assert (
