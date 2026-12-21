@@ -57,6 +57,7 @@ def select_ftp_file(
     bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
     remote_file: Annotated[str, Form()],
     retriever: Annotated[Any, Depends(pvf_deps.remote_file_retriever)],
+    vendor: str,
     workflow_id: Annotated[str, Form()],
 ) -> Response:
     """Upload a file from an SFTP client to the workflow.
@@ -65,6 +66,7 @@ def select_ftp_file(
         bus: a `ports.MessageBusPort` object used by the workflow
         remote_file: the name of the file to be loaded.
         retriever: a file retriever for the given vendor.
+        vendor: the vendor whose files are being retrieved.
         workflow_id: the ID for the given workflow.
 
     Returns:
@@ -73,7 +75,7 @@ def select_ftp_file(
     """
     file_content = DownloadVendorFile.execute(
         name=remote_file,
-        dir=f"/NSDROP/vendor_records/{retriever.name.lower()}",
+        dir=f"/NSDROP/vendor_records/{vendor.lower()}",
         retriever=retriever,
     )
     bus.send(

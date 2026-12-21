@@ -12,9 +12,10 @@ from __future__ import annotations
 import base64
 import io
 import logging
-import os
 import pickle
 import uuid
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -95,28 +96,34 @@ class SFTPFileRetriever(ports.FileRetriever):
     to connect to an FTP/SFTP server.
     """
 
-    def __init__(
-        self, name: str, username: str, password: str, host: str, port: int
-    ) -> None:
+    def __init__(self, name: str, sftp: paramiko.SFTPClient) -> None:
         """Initialize `SFTPFileRetriever` instance.
 
         Args:
-            host: the client's host
             name: the name of the SFTP client (ie. NSDROP)
-            password: the password to use when logging into the client
-            port: the client's port
-            username: the username to use when logging into the client
+            sftp: the paramiko SFTPClient to use.
 
         """
         self.name = name.upper()
+        self.sftp = sftp
 
-        host = os.environ["NSDROP_HOST"]
+    @classmethod
+    @contextmanager
+    def connect(
+        cls,
+        name: str,
+        username: str,
+        password: str,
+        host: str,
+        port: int,
+        host_key_b64: str,
+        host_key_type: str,
+    ) -> Generator[SFTPFileRetriever]:
+        """Connect to SFTP client with credentials."""
         ssh = paramiko.SSHClient()
         ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
-        host_key = paramiko.RSAKey(data=base64.b64decode(os.environ["NSDROP_HOST_KEY"]))
-        ssh.get_host_keys().add(
-            hostname=host, keytype=os.environ["NSDROP_HOST_KEY_TYPE"], key=host_key
-        )
+        host_key = paramiko.RSAKey(data=base64.b64decode(host_key_b64))
+        ssh.get_host_keys().add(hostname=host, keytype=host_key_type, key=host_key)
         ssh.connect(
             username=username,
             password=password,
@@ -125,7 +132,8 @@ class SFTPFileRetriever(ports.FileRetriever):
             look_for_keys=False,
             allow_agent=False,
         )
-        self.sftp = ssh.open_sftp()
+        with ssh, ssh.open_sftp() as sftp:
+            yield cls(name=name.upper(), sftp=sftp)
 
     def list_file_info(self, dir: str) -> list[dict[str, Any]]:
         """List files in a remote directory."""

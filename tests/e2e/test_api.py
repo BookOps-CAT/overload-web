@@ -20,6 +20,16 @@ class FakeFTPClient:
     def __init__(self) -> None:
         self.name = "foo"
 
+    def __enter__(self):
+        pass
+
+    def __exit__(self, *args, **kwargs):
+        pass
+
+    @classmethod
+    def connect(cls, *args, **kwargs):
+        return cls(*args, **kwargs)
+
 
 class FakeFileStorage:
     def __init__(self) -> None:
@@ -63,7 +73,9 @@ def overrides(monkeypatch):
     monkeypatch.setattr(
         "overload_web.infrastructure.sierra_clients.FetcherFactory.make", fetcher
     )
-    monkeypatch.setattr("overload_web.infrastructure.file_io.SFTPFileRetriever", client)
+    monkeypatch.setattr(
+        "overload_web.infrastructure.file_io.SFTPFileRetriever.connect", client
+    )
     monkeypatch.setattr("overload_web.infrastructure.file_io.LocalFileStorage", storage)
     monkeypatch.setattr(
         "overload_web.infrastructure.unit_of_work.SqlModelUnitOfWork", uow

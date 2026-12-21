@@ -3,6 +3,7 @@
 import pathlib
 import uuid
 from contextlib import nullcontext as does_not_raise
+from typing import cast
 
 import paramiko
 import pytest
@@ -50,16 +51,22 @@ class FakeHostKey:
 
 
 class FakeSSHClient:
-    def get_host_keys(*args, **kwargs):
+    def __enter__(self, *args, **kwargs):
+        return self
+
+    def __exit__(self, *args, **kwargs):
+        pass
+
+    def get_host_keys(self, *args, **kwargs):
         return paramiko.HostKeys()
 
-    def set_missing_host_key_policy(*args, **kwargs):
+    def set_missing_host_key_policy(self, *args, **kwargs):
         pass
 
-    def connect(*args, **kwargs):
+    def connect(self, *args, **kwargs):
         pass
 
-    def open_sftp(*args, **kwargs):
+    def open_sftp(self, *args, **kwargs):
         return FakeSFTPClient()
 
 
@@ -67,16 +74,25 @@ class FakeSFTPClient:
     def __init__(self, name: str | None = "FOO"):
         self.name = name
 
-    def chdir(*args, **kwargs):
+    def __enter__(self, *args, **kwargs):
+        return self
+
+    def __exit__(self, *args, **kwargs):
         pass
 
-    def getfo(*args, **kwargs):
+    def close(self, *args, **kwargs):
         pass
 
-    def listdir(*args, **kwargs):
+    def chdir(self, *args, **kwargs):
+        pass
+
+    def getfo(self, *args, **kwargs):
+        pass
+
+    def listdir(self, *args, **kwargs):
         return ["foo.mrc"]
 
-    def listdir_attr(*args, **kwargs):
+    def listdir_attr(self, *args, **kwargs):
         return [FakeFileObj()]
 
 
@@ -94,44 +110,53 @@ def mock_client(monkeypatch):
 
 class TestSFTPFileRetriever:
     def test_sftp_retriever(self, mock_client):
-        retriever = file_io.SFTPFileRetriever(
-            name="foo", username="bar", password="baz", host="qux", port=22
-        )
-        assert hasattr(retriever, "list_file_info")
-        assert hasattr(retriever, "download")
-        assert retriever.name == "FOO"
+        with file_io.SFTPFileRetriever.connect(
+            name="foo",
+            username="bar",
+            password="baz",
+            host="qux",
+            port=22,
+            host_key_b64="spam",
+            host_key_type="key",
+        ) as retriever:
+            assert hasattr(retriever, "list_file_info")
+            assert hasattr(retriever, "download")
+            assert retriever.name == "FOO"
 
     def test_sftp_list_file_info(self, mock_client):
-        retriever = file_io.SFTPFileRetriever(
-            name="foo", username="bar", password="baz", host="qux", port=22
-        )
-        file_list = retriever.list_file_info(dir="test")
+        with file_io.SFTPFileRetriever.connect(
+            name="foo",
+            username="bar",
+            password="baz",
+            host="qux",
+            port=22,
+            host_key_b64="spam",
+            host_key_type="key",
+        ) as retriever:
+            file_list = retriever.list_file_info(dir="test")
         assert len(file_list) == 1
         assert file_list[0]["filename"] == "foo.mrc"
 
     def test_sftp_list_file_info_file_not_found(self, mock_client, mocker):
         error = mocker.Mock(side_effect=FileNotFoundError("Foo"))
         mocker.patch.object(FakeSFTPClient, "listdir_attr", error)
-        retriever = file_io.SFTPFileRetriever(
-            name="foo", username="bar", password="baz", host="qux", port=22
-        )
+        client = cast(paramiko.SFTPClient, FakeSFTPClient())
+        retriever = file_io.SFTPFileRetriever(name="foo", sftp=client)
         with pytest.raises(FileNotFoundError) as exc:
             retriever.list_file_info(dir="test")
         assert str(exc.value) == "File directory test not found: Foo"
 
     def test_sftp_download(self, mock_client):
-        retriever = file_io.SFTPFileRetriever(
-            name="foo", username="bar", password="baz", host="qux", port=22
-        )
+        client = cast(paramiko.SFTPClient, FakeSFTPClient())
+        retriever = file_io.SFTPFileRetriever(name="foo", sftp=client)
         file = retriever.download(name="foo.mrc", dir="test")
         assert file == b""
 
     def test_sftp_download_file_not_found(self, mock_client, mocker):
         error = mocker.Mock(side_effect=FileNotFoundError("Foo"))
         mocker.patch.object(FakeSFTPClient, "getfo", error)
-        retriever = file_io.SFTPFileRetriever(
-            name="foo", username="bar", password="baz", host="qux", port=22
-        )
+        client = cast(paramiko.SFTPClient, FakeSFTPClient())
+        retriever = file_io.SFTPFileRetriever(name="foo", sftp=client)
         with pytest.raises(FileNotFoundError) as exc:
             retriever.download(name="foo.mrc", dir="test")
         assert str(exc.value) == "File foo.mrc not found: Foo"

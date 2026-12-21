@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+from collections.abc import Generator
 from functools import lru_cache
 from typing import Annotated, Any, Literal
 
@@ -122,15 +123,18 @@ def local_file_storage() -> file_io.LocalFileStorage:
     return file_io.LocalFileStorage(base_path="temp/uploads")
 
 
-def remote_file_retriever(vendor: str) -> file_io.SFTPFileRetriever:
-    """Create an SFTP file retriever service."""
-    return file_io.SFTPFileRetriever(
+def remote_file_retriever(vendor: str) -> Generator[file_io.SFTPFileRetriever]:
+    """Yield an SFTP file retriever service and ensure it closes after the request."""
+    with file_io.SFTPFileRetriever.connect(
         name=vendor.upper(),
         username=os.environ["NSDROP_USER"],
         password=os.environ["NSDROP_PASSWORD"],
         host=os.environ["NSDROP_HOST"],
         port=int(os.environ["NSDROP_PORT"]),
-    )
+        host_key_b64=os.environ["NSDROP_HOST_KEY"],
+        host_key_type=os.environ["NSDROP_HOST_KEY_TYPE"],
+    ) as retriever:
+        yield retriever
 
 
 def get_report_writer() -> reporter.GoogleSheetsReporter:

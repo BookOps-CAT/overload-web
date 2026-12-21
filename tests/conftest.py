@@ -41,6 +41,12 @@ def test_env(caplog, monkeypatch):
     monkeypatch.setenv("NYPL_WORLDCAT_SECRET", "bar")
     monkeypatch.setenv("BPL_WORLDCAT_CLIENT_KEY", "foo")
     monkeypatch.setenv("BPL_WORLDCAT_SECRET", "bar")
+    monkeypatch.setenv("DB_TYPE", "sqlite")
+    monkeypatch.setenv("POSTGRES_USER", "bar")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "baz")
+    monkeypatch.setenv("POSTGRES_HOST", "qux")
+    monkeypatch.setenv("POSTGRES_PORT", "1")
+    monkeypatch.setenv("POSTGRES_DB", "1")
 
 
 class MockHTTPResponse:
