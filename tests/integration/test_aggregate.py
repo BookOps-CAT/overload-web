@@ -1,7 +1,6 @@
 """Test domain aggregates for process vendor file workflows."""
 
 import random
-import uuid
 
 import pytest
 
@@ -25,11 +24,6 @@ def create_stub_bib(library, collection, record_type):
         ),
         parsed_fields=[],
     )
-
-
-@pytest.fixture
-def stub_uuid():
-    return uuid.uuid4()
 
 
 @pytest.fixture

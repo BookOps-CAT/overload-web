@@ -1,15 +1,6 @@
 """Test domain commands and events via WorkflowManager saga."""
 
-import uuid
-
-import pytest
-
 from overload_web.domain.pvf import commands, events, models
-
-
-@pytest.fixture
-def stub_uuid():
-    return uuid.uuid4()
 
 
 class TestWorkflowManager:

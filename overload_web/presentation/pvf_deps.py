@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import Depends, Request
 from pydantic import BaseModel, BeforeValidator, model_validator
-from sqlalchemy import Engine
+from sqlalchemy import URL, Engine
 from sqlmodel import SQLModel, create_engine
 
 from overload_web.bootstrap import bootstrap_message_bus
@@ -79,20 +79,20 @@ class TemplateDataModel(tables.TemplateBase):
         }
 
 
-def get_uri_for_engine() -> str:
+def get_uri_for_engine() -> URL:
     """Get the Postgres database URI from environment variables."""
-    db_type = os.environ.get("DB_TYPE", "sqlite")
-    user = os.environ.get("POSTGRES_USER")
-    pw = os.environ.get("POSTGRES_PASSWORD")
-    host = os.environ.get("POSTGRES_HOST")
-    port = os.environ.get("POSTGRES_PORT")
-    name = os.environ.get("POSTGRES_DB")
-    uri = f"{db_type}://{user}:{pw}@{host}:{port}/{name}"
-    uri = uri.replace("sqlite://None:None@None:None/None", "sqlite:///:memory:")
-    return uri
+    url_str = URL.create(
+        drivername=os.environ["DB_TYPE"],
+        username=os.environ["POSTGRES_USER"],
+        password=os.environ["POSTGRES_PASSWORD"],
+        host=os.environ["POSTGRES_HOST"],
+        port=int(os.environ["POSTGRES_PORT"]),
+        database=os.environ["POSTGRES_DB"],
+    )
+    return url_str
 
 
-def get_engine(uri: str) -> Engine:
+def get_engine(uri: URL | str) -> Engine:
     """Build an engine for the URI."""
     engine = create_engine(uri)
     return engine

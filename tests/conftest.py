@@ -1,6 +1,7 @@
 import datetime
 import json
 import random
+import uuid
 from typing import Any
 
 import pytest
@@ -11,6 +12,8 @@ from overload_web.application.pvf.workflow_manager import WorkflowManager
 from overload_web.bootstrap import bootstrap_message_bus
 from overload_web.domain.pvf import aggregate, models, ports, services
 from overload_web.infrastructure import oclc, sierra_clients, tables, unit_of_work
+
+STUB_ID = uuid.uuid4()
 
 
 @pytest.fixture(autouse=True)
@@ -70,7 +73,7 @@ class FakeSierraSession(sierra_clients.SierraSessionProtocol):
     def _get_bibs_by_issn(self, value: str | int):
         pass
 
-    def _get_bibs_by_oclc_number(self, value: str | int):
+    def _get_bibs_by_control_number(self, value: str | int):
         pass
 
     def _get_bibs_by_upc(self, value: str | int):
@@ -168,8 +171,8 @@ def mock_wc_session_error(monkeypatch, mock_wc_session):
     return FakeOCLCSession()
 
 
-class FakeOCLCSession:
-    def _get_credentials(self):
+class FakeOCLCSession(oclc.OclcSessionProtocol):
+    def _get_credentials(self, *args, **kwargs):
         return "foo"
 
     def _check_authorization(self):
@@ -202,7 +205,7 @@ class FakeOCLCSession:
     def _brief_bibs_get_by_id(self, params: dict[str, Any]):
         pass
 
-    def _full_bib_get_by_id(self, value: str | int):
+    def _full_bib_get_by_id(self, oclc_number: str | int):
         return MockHTTPResponse(status_code=200, ok=True, _json={}, _content=b"")
 
     def _full_bib_json_get_by_id(self, oclc_number: str):
@@ -297,7 +300,11 @@ class FakeUpdater(services.BibUpdater):
 
 class FakeBatchRepository(unit_of_work.PVFBatchRepository):
     BATCH = tables.PVFBatch(
-        files=[tables.ProcessedFileModel(filename="foo.mrc", records=b"")],
+        files=[
+            tables.ProcessedFileModel(
+                filename="foo.mrc", records=b"", workflow_id=STUB_ID
+            )
+        ],
         stats=[
             {
                 "action": "insert",
@@ -341,7 +348,7 @@ class FakeIncomingFileRepository(unit_of_work.IncomingFileRepository):
     FILE = tables.IncomingFileModel(
         id="1",
         filename="foo.mrc",
-        workflow_id="1",
+        workflow_id=STUB_ID,
         source="local",
         reference="temp/foo.mrc",
     )
@@ -370,7 +377,7 @@ class FakeProcessedFileRepository(unit_of_work.ProcessedFileRepository):
 
     def get(self, id):
         return tables.ProcessedFileModel(
-            id=id, workflow_id=1, filename="foo.mrc", records=b""
+            id=id, workflow_id=STUB_ID, filename="foo.mrc", records=b""
         )
 
 
@@ -385,7 +392,7 @@ class FakeTemplateRepository(unit_of_work.OrderTemplateRepository):
             return templates[0]
         return None
 
-    def list_templates(self, offset, limit):
+    def list_templates(self, offset=0, limit=5):
         return self.templates
 
     def save(self, obj):
@@ -440,11 +447,26 @@ class FakeUnitOfWork(ports.UnitOfWorkProtocol):
     processed_files = FakeProcessedFileRepository()
     workflow_states = FakeWorkflowRepository()
 
+    def __enter__(self, *args, **kwargs):
+        pass
+
+    def __exit__(self, *args, **kwargs):
+        pass
+
     def commit(self) -> None:
+        pass
+
+    def rollback(self) -> None:
         pass
 
 
 class FakeFileStorage(ports.FileStorage):
+    def delete(self, *args, **kwargs):
+        return b""
+
+    def delete_intermediate_records(self, *args, **kwargs):
+        pass
+
     def load(self, *args, **kwargs):
         return b""
 
@@ -553,3 +575,8 @@ def manager_no_workflows(monkeypatch):
         return None
 
     monkeypatch.setattr(FakeWorkflowRepository, "update", mock_get_workflows)
+
+
+@pytest.fixture
+def stub_uuid():
+    return STUB_ID

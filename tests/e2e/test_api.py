@@ -1,7 +1,5 @@
 """End-to-end tests for overload."""
 
-import uuid
-
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import create_engine
@@ -70,11 +68,6 @@ def overrides(monkeypatch):
     monkeypatch.setattr(
         "overload_web.infrastructure.unit_of_work.SqlModelUnitOfWork", uow
     )
-
-
-@pytest.fixture
-def stub_uuid():
-    return uuid.uuid4()
 
 
 @pytest.mark.usefixtures("overrides")

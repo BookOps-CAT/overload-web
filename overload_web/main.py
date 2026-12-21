@@ -45,7 +45,7 @@ logging.config.dictConfig(get_log_config())
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Create and drop database tables on startup/shutdown."""
+    """Create and drop database tables on startup, dispose of engine on shutdown."""
     logger.info("Starting up Overload...")
     uri = pvf_deps.get_uri_for_engine()
     engine = pvf_deps.get_engine(uri)
