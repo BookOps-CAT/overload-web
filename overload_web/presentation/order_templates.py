@@ -35,7 +35,7 @@ def create_template(
         204 response with 'templatesChanged' in headers for htmx trigger.
 
     """
-    template_data = template.model_dump()
+    template_data = template.model_dump(exclude_unset=True)
     bus.send(
         commands.CreateOrderTemplate(
             data=order_templates.OrderTemplateBase(**template_data)

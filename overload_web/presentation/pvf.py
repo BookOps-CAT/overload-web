@@ -28,7 +28,7 @@ DOMAIN_ERROR_CATALOG: dict[str, tuple[str, str]] = {
 api_router = APIRouter()
 
 
-@api_router.get("/workflow", response_class=HTMLResponse)
+@api_router.post("/workflow", response_class=HTMLResponse)
 def initialize_workflow(
     bus: Annotated[pvf_deps.message_bus.MessageBus, Depends(pvf_deps.get_message_bus)],
 ) -> HTMLResponse:

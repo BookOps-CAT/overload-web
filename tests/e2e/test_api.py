@@ -284,7 +284,7 @@ class TestApp:
     def test_pvf_router_initialize_workflow(self, mocker):
         mock_obj = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock_obj)
-        response = self.client.get("/pvf/workflow")
+        response = self.client.post("/pvf/workflow")
         assert response.status_code == 200
         assert 'name="workflow_id"' in response.text
         assert response.url == f"{self.base_url}/pvf/workflow"

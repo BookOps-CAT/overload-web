@@ -54,8 +54,12 @@ class ProcessingContext(BaseModel):
         return self
 
 
-class TemplateDataModel(tables.TemplateModel):
+class TemplateDataModel(tables.TemplateBase):
     """A model that represents an order template used in a processing workflow."""
+
+    primary_matchpoint: str | None = None
+    secondary_matchpoint: str | None = None
+    tertiary_matchpoint: str | None = None
 
     @property
     def matchpoints(self) -> dict[str, str]:
@@ -70,27 +74,8 @@ class TemplateDataModel(tables.TemplateModel):
     @property
     def template_data(self) -> dict[str, Any]:
         """Values used to update `Order` objects during processing."""
-        # return {k: v for k, v in self.model_dump() if v and "matchpoint" not in k}
         return {
-            "acquisition_type": self.acquisition_type,
-            "blanket_po": self.blanket_po,
-            "claim_code": self.claim_code,
-            "country": self.country,
-            "format": self.format,
-            "internal_note": self.internal_note,
-            "lang": self.lang,
-            "material_form": self.material_form,
-            "order_code_1": self.order_code_1,
-            "order_code_2": self.order_code_2,
-            "order_code_3": self.order_code_3,
-            "order_code_4": self.order_code_4,
-            "order_note": self.order_note,
-            "order_type": self.order_type,
-            "receive_action": self.receive_action,
-            "selector_note": self.selector_note,
-            "vendor_code": self.vendor_code,
-            "vendor_notes": self.vendor_notes,
-            "vendor_title_no": self.vendor_title_no,
+            k: v for k, v in self.model_dump().items() if v and "matchpoint" not in k
         }
 
 
