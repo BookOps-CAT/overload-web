@@ -38,7 +38,10 @@ def render_alert(
         )
 
     return templates.TemplateResponse(
-        request=request, name="error.html", context=context, status_code=status_code
+        request=request,
+        name="pages/error.html",
+        context=context,
+        status_code=status_code,
     )
 
 

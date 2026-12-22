@@ -31,7 +31,7 @@ def root(request: Request, page_title: str = "Overload Web") -> HTMLResponse:
 
     """
     return templates.TemplateResponse(
-        request=request, name="home.html", context={"page_title": page_title}
+        request=request, name="pages/home.html", context={"page_title": page_title}
     )
 
 
@@ -55,7 +55,7 @@ def vendor_file_page(
 
     """
     return templates.TemplateResponse(
-        request=request, name="pvf/index.html", context={"page_title": page_title}
+        request=request, name="pages/pvf_index.html", context={"page_title": page_title}
     )
 
 
@@ -120,5 +120,7 @@ def wc2sierra_page(
 
     """
     return templates.TemplateResponse(
-        request=request, name="wc2s/index.html", context={"page_title": page_title}
+        request=request,
+        name="pages/wc2s_index.html",
+        context={"page_title": page_title},
     )
