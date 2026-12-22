@@ -79,7 +79,7 @@ class SierraBibFetcher(ports.BibFetcher):
         """
         self.session = session
 
-    def get_bibs_by_id(self, value: str | int, key: str) -> list[dict[str, Any]]:
+    def get_bibs_by_id(self, value: str | int | None, key: str) -> list[dict[str, Any]]:
         """Retrieve bib records by a specific matchpoint (e.g., isbn, control_number).
 
         Args:
