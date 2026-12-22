@@ -2,20 +2,18 @@
 
 from __future__ import annotations
 
-import json
 import logging
 import logging.config
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from functools import lru_cache
 from pathlib import Path
-from typing import Any
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from overload_web.presentation import (
+    config,
     error_handlers,
     files,
     frontend,
@@ -32,15 +30,7 @@ load_dotenv(dotenv_path=".env")
 logger = logging.getLogger("overload_web")
 
 
-@lru_cache
-def get_log_config() -> dict[str, Any]:
-    """Load logger configuration."""
-    with open(BASE_DIR / "data/logging_config.json", "r", encoding="utf-8") as fh:
-        constants = json.load(fh)
-    return constants
-
-
-logging.config.dictConfig(get_log_config())
+logging.config.dictConfig(config.get_log_config())
 
 
 @asynccontextmanager
