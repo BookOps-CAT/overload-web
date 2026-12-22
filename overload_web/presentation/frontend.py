@@ -55,7 +55,17 @@ def vendor_file_page(
 
     """
     return templates.TemplateResponse(
-        request=request, name="pages/pvf_index.html", context={"page_title": page_title}
+        request=request,
+        name="pages/pvf_index.html",
+        context={
+            "page_title": page_title,
+            "context_fields": request.app.state.context_fields,
+            "fixed_fields": request.app.state.fixed_fields,
+            "var_fields": request.app.state.var_fields,
+            "vendors": request.app.state.vendors,
+            "material_form": request.app.state.material_form,
+            "matchpoints": request.app.state.matchpoints,
+        },
     )
 
 
@@ -99,6 +109,12 @@ def get_context_update(
             "record_type": record_type,
             "collection_disabled": collection_disabled,
             "template_form_enabled": template_form_enabled,
+            "context_fields": request.app.state.context_fields,
+            "fixed_fields": request.app.state.fixed_fields,
+            "var_fields": request.app.state.var_fields,
+            "vendors": request.app.state.vendors,
+            "material_form": request.app.state.material_form,
+            "matchpoints": request.app.state.matchpoints,
         },
     )
 
@@ -122,5 +138,9 @@ def wc2sierra_page(
     return templates.TemplateResponse(
         request=request,
         name="pages/wc2s_index.html",
-        context={"page_title": page_title},
+        context={
+            "page_title": page_title,
+            "wc2sierra_fields": request.app.state.wc2sierra_fields,
+            "context_fields": request.app.state.context_fields,
+        },
     )

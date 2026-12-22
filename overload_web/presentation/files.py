@@ -47,7 +47,7 @@ def list_remote_files(
     )
     return templates.TemplateResponse(
         request=request,
-        name="pvf/partials/files/remote_list.html",
+        name="pvf/partials/vendor_file_list.html",
         context={"files": files, "vendor": vendor},
     )
 
@@ -133,7 +133,7 @@ def list_workflow_files(
     """
     files = queries.list_workflow_files(uow=uow, workflow_id=uuid.UUID(workflow_id))
     return templates.TemplateResponse(
-        name="pvf/partials/files/selected.html",
+        name="pvf/partials/selected_files.html",
         request=request,
         context={"files": files},
     )

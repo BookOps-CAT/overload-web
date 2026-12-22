@@ -1,0 +1,22 @@
+<div class="table-container">
+  <div class="remote-file-header table-heading" aria-hidden="true">
+    <span class="header-check"></span>
+    <span>Filename</span>
+    <span class="text-right">Date modified</span>
+    <span class="text-right">Size</span>
+  </div>
+  {% for file in files %}
+    <label class="remote-file-row" for="remote-file-{{ loop.index }}">
+      <input id="remote-file-{{ loop.index }}"
+             type="checkbox"
+             hx-post="/files/remote/select?vendor={{ vendor }}"
+             hx-trigger="change[this.checked]"
+             hx-vals='{{ {"remote_file": file.filename} | tojson | forceescape }}'
+             hx-include="#workflow_id"
+             hx-swap="none" />
+      <span class="remote-file-name truncate" title="{{ file.filename }}">{{ file.filename }}</span>
+      <span class="remote-file-meta">{{ file.update_date_str }}</span>
+      <span class="remote-file-meta">{{ file.formatted_bytes }}</span>
+    </label>
+  {% endfor %}
+</div>

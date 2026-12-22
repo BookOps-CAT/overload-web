@@ -64,7 +64,15 @@ def get_template(
     return templates.TemplateResponse(
         request=request,
         name="pvf/partials/order_templates/form.html",
-        context={"template": template_out},
+        context={
+            "template": template_out,
+            "context_fields": request.app.state.context_fields,
+            "fixed_fields": request.app.state.fixed_fields,
+            "var_fields": request.app.state.var_fields,
+            "vendors": request.app.state.vendors,
+            "material_form": request.app.state.material_form,
+            "matchpoints": request.app.state.matchpoints,
+        },
     )
 
 
@@ -130,5 +138,14 @@ def update_template(
 def get_template_form(request: Request) -> HTMLResponse:
     """Render html form used to create/edit order templates."""
     return templates.TemplateResponse(
-        request=request, name="pvf/partials/order_templates/form.html"
+        request=request,
+        name="pvf/partials/order_templates/form.html",
+        context={
+            "context_fields": request.app.state.context_fields,
+            "fixed_fields": request.app.state.fixed_fields,
+            "var_fields": request.app.state.var_fields,
+            "vendors": request.app.state.vendors,
+            "material_form": request.app.state.material_form,
+            "matchpoints": request.app.state.matchpoints,
+        },
     )

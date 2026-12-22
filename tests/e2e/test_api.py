@@ -82,6 +82,14 @@ def overrides(monkeypatch):
     )
 
 
+@pytest.fixture
+def engine_override(monkeypatch):
+    def engine(*args, **kwargs):
+        return create_engine("sqlite:///:memory:")
+
+    monkeypatch.setattr("overload_web.presentation.pvf_deps.create_engine", engine)
+
+
 @pytest.mark.usefixtures("overrides")
 class TestApp:
     client = TestClient(app, raise_server_exceptions=False)
@@ -185,8 +193,9 @@ class TestApp:
         assert "Overload Web" in response.text
         assert response.url == f"{self.base_url}/"
 
-    def test_frontend_router_vendor_file_page_get(self):
-        response = self.client.get("/process")
+    def test_frontend_router_vendor_file_page_get(self, engine_override):
+        with TestClient(app) as client:
+            response = client.get("/process")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
@@ -203,11 +212,18 @@ class TestApp:
         ],
     )
     def test_frontend_router_get_context_update(
-        self, library, collection, record_type, collection_disabled, template_enabled
+        self,
+        library,
+        collection,
+        record_type,
+        collection_disabled,
+        template_enabled,
+        engine_override,
     ):
-        response = self.client.get(
-            f"/update-context?library={library}&collection={collection}&record_type={record_type}"
-        )
+        with TestClient(app) as client:
+            response = client.get(
+                f"/update-context?library={library}&collection={collection}&record_type={record_type}"
+            )
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
@@ -221,8 +237,9 @@ class TestApp:
             == f"{self.base_url}/update-context?library={library}&collection={collection}&record_type={record_type}"
         )
 
-    def test_frontend_router_wc2sierra_page_get(self):
-        response = self.client.get("/wc2sierra")
+    def test_frontend_router_wc2sierra_page_get(self, engine_override):
+        with TestClient(app) as client:
+            response = client.get("/wc2sierra")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
@@ -230,12 +247,23 @@ class TestApp:
         assert response.url == f"{self.base_url}/wc2sierra"
         assert response.context["page_title"] == "WorldCat2Sierra"
 
-    def test_ot_router_get_template_form(self):
-        response = self.client.get("/ot/forms/templates")
+    def test_ot_router_get_template_form(self, engine_override):
+        with TestClient(app) as client:
+            response = client.get("/ot/forms/templates")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
-        assert sorted(response.context.keys()) == ["request"]
+        assert sorted(response.context.keys()) == sorted(
+            [
+                "request",
+                "context_fields",
+                "fixed_fields",
+                "vendors",
+                "material_form",
+                "matchpoints",
+                "var_fields",
+            ]
+        )
         assert response.url == f"{self.base_url}/ot/forms/templates"
 
     def test_ot_router_create_template(self, mocker):
@@ -249,14 +277,26 @@ class TestApp:
         assert dict(response.headers.items()) == {"hx-trigger": "templatesChanged"}
         assert response.url == f"{self.base_url}/ot/template"
 
-    def test_ot_router_get_template(self, mocker):
+    def test_ot_router_get_template(self, mocker, engine_override):
         template = mocker.Mock()
         mocker.patch.object(queries, "get_order_template", template)
-        response = self.client.get("/ot/template?template_id=1")
+        with TestClient(app) as client:
+            response = client.get("/ot/template?template_id=1")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
-        assert sorted(response.context.keys()) == ["request", "template"]
+        assert sorted(response.context.keys()) == sorted(
+            [
+                "request",
+                "template",
+                "context_fields",
+                "fixed_fields",
+                "vendors",
+                "material_form",
+                "matchpoints",
+                "var_fields",
+            ]
+        )
         assert response.url == f"{self.base_url}/ot/template?template_id=1"
 
     def test_ot_router_get_template_list(self, mocker):

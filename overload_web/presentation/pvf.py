@@ -99,7 +99,7 @@ def process_records(
     background_tasks.add_task(bus.send, command)
     return templates.TemplateResponse(
         request=request,
-        name="pvf/partials/workflow/poller.html",
+        name="pvf/partials/workflow_poller.html",
         context={"workflow_id": workflow_id},
     )
 
@@ -116,7 +116,7 @@ def workflow_status_check(
         batch = queries.get_batch_data(workflow_id=state.id, uow=uow)
         return templates.TemplateResponse(
             request=request,
-            name="pvf/partials/workflow/completed.html",
+            name="pvf/partials/workflow_completed.html",
             context={
                 "workflow_id": state.id,
                 "record_type": state.record_type,
@@ -143,7 +143,7 @@ def workflow_status_check(
         )
         return templates.TemplateResponse(
             request=request,
-            name="pvf/partials/workflow/failed.html",
+            name="pvf/partials/workflow_failed.html",
             context={
                 "workflow_id": state.id,
                 "level": level,
@@ -154,6 +154,6 @@ def workflow_status_check(
         )
     return templates.TemplateResponse(
         request=request,
-        name="pvf/partials/workflow/poller.html",
+        name="pvf/partials/workflow_poller.html",
         context={"workflow_id": workflow_id},
     )

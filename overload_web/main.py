@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from overload_web.infrastructure.form_constants import load_form_catalog
 from overload_web.presentation import (
     app_config,
     error_handlers,
@@ -25,6 +26,7 @@ from overload_web.presentation import (
 )
 
 BASE_DIR = Path(__file__).resolve().parent
+FORM_CONSTANTS_PATH = BASE_DIR / "data" / "form_constants.json"
 
 load_dotenv(dotenv_path=".env")
 logger = logging.getLogger("overload_web")
@@ -37,6 +39,14 @@ logging.config.dictConfig(app_config.get_log_config())
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Create and drop database tables on startup, dispose of engine on shutdown."""
     logger.info("Starting up Overload...")
+    form_catalog = load_form_catalog(FORM_CONSTANTS_PATH)
+    app.state.context_fields = form_catalog.context_fields
+    app.state.fixed_fields = form_catalog.fixed_fields
+    app.state.matchpoints = form_catalog.matchpoints
+    app.state.material_form = form_catalog.material_form
+    app.state.var_fields = form_catalog.var_fields
+    app.state.vendors = form_catalog.vendors
+    app.state.wc2sierra_fields = form_catalog.wc2sierra_fields
     uri = pvf_deps.get_uri_for_engine()
     engine = pvf_deps.get_engine(uri)
     app.state.engine = engine
