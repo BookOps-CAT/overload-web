@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from overload_web.presentation import (
-    config,
+    app_config,
     error_handlers,
     files,
     frontend,
@@ -30,7 +30,7 @@ load_dotenv(dotenv_path=".env")
 logger = logging.getLogger("overload_web")
 
 
-logging.config.dictConfig(config.get_log_config())
+logging.config.dictConfig(app_config.get_log_config())
 
 
 @asynccontextmanager
