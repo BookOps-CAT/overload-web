@@ -2,8 +2,7 @@
 <div class="nav-right" id="context-slot" hx-swap-oob="true">
   <div class="nav-logo" id="library-img">
     {% if library %}
-      <img src="{{ url_for('static', path='images/' ~ library ~ 'Logo.png') }}"
-           alt="library logo" />
+      <img src="{{ url_for('static', path='images/' ~ library ~ 'Logo.png') }}" alt="library logo" />
     {% endif %}
   </div>
   <div class="nav-text-stacked">

@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
   <div class="card flex-col gap-lg">
-    <div class='status-banner status-{{ level | default("error") }}'
-         role="alert">
+    <div class='status-banner status-{{ level | default("error") }}' role="alert">
       <div class="flex-col gap-2xs">
         <strong>{{ title }}</strong>
         <span>{{ message }}</span>

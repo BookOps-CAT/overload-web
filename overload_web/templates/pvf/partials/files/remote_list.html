@@ -14,9 +14,9 @@
                hx-trigger="change[this.checked]"
                hx-vals='{{ {"remote_file": file.filename} | tojson | forceescape }}'
                hx-include="#workflow_id"
-               hx-params="remote_file,workflow_id"
                hx-swap="none" />
-        <span class="remote-file-name truncate" title="{{ file.filename }}">{{ file.filename }}</span>
+        <span class="remote-file-name truncate"
+              title="{{ file.filename }}">{{ file.filename }}</span>
         <span class="remote-file-meta">{{ file.update_date_str }}</span>
         <span class="remote-file-meta">{{ file.formatted_bytes }}</span>
       </label>

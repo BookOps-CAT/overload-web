@@ -2,6 +2,7 @@
 {% block page_title %}<h2 id="page-title">BookOps Cataloging Department toolbox</h2>{% endblock %}
 {% block content %}
   <div class="grid-container cols-2">
-    {{ app_card('Process Vendor File', 'Process files from a vendor', url_for("vendor_file_page")) }}{{ app_card('Worldcat2Sierra', 'Search for Sierra records in WorldCat', url_for("wc2sierra_page")) }}
+    {{ app_card('Process Vendor File', 'Process files from a vendor', url_for("vendor_file_page")) }}
+    {{ app_card('Worldcat2Sierra', 'Search for Sierra records in WorldCat', url_for("wc2sierra_page")) }}
   </div>
 {% endblock %}

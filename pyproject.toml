@@ -89,6 +89,9 @@ entrypoint = "overload_web.main:app"
 
 [tool.djlint]
 indent = 2
+max_line_length=100
+max_attribute_length=100
+single_attribute_per_line = false
 
 [tool.pydeps]
 cluster = true

@@ -142,7 +142,7 @@ def list_workflow_files(
 @api_router.post("/remove", response_class=Response)
 def remove_file(
     bus: Annotated[Any, Depends(pvf_deps.get_message_bus)],
-    file_id: Annotated[str, Form()],
+    file_id: str,
     workflow_id: Annotated[str, Form()],
 ) -> Response:
     """Rempve a file from the workflow.

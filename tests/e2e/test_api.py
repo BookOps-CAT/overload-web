@@ -163,10 +163,10 @@ class TestApp:
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
         response = self.client.post(
-            "/files/remove", data={"file_id": 1, "workflow_id": stub_uuid}
+            "/files/remove?file_id=1", data={"workflow_id": stub_uuid}
         )
         assert response.status_code == 204
-        assert response.url == f"{self.base_url}/files/remove"
+        assert response.url == f"{self.base_url}/files/remove?file_id=1"
         assert dict(response.headers.items()) == {"hx-trigger": "workflowFilesChanged"}
 
     def test_files_router_cleanup(self, stub_uuid, mocker):
