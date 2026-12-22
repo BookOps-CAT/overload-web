@@ -6,12 +6,20 @@ from sqlmodel import create_engine
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from overload_web.application.pvf import file_handling, queries, report_service
-from overload_web.domain.pvf import files
+from overload_web.domain.pvf import files, ports
 from overload_web.infrastructure import message_bus, tables
 from overload_web.main import app
 
 
+class FakeFetcher:
+    def _get_credentials(self) -> str:
+        return "creds"
+
+
 class FakeFTPClient:
+    def __init__(self) -> None:
+        self.name = "foo"
+
     def __enter__(self):
         pass
 
@@ -23,13 +31,54 @@ class FakeFTPClient:
         return cls(*args, **kwargs)
 
 
+class FakeFileStorage:
+    def __init__(self) -> None:
+        self.base_path = "temp/uploads"
+
+    def save(self):
+        return "foo"
+
+    def load(self):
+        return b"foo"
+
+
+class FakeUnitOfWork(ports.UnitOfWorkProtocol):
+    def __enter__(self):
+        pass
+
+    def __exit__(self, *args, **kwargs):
+        pass
+
+    def commit(self):
+        pass
+
+    def rollback(self):
+        pass
+
+
 @pytest.fixture
-def sftp_override(monkeypatch):
+def overrides(monkeypatch):
+    def fetcher(*args, **kwargs):
+        return FakeFetcher()
+
     def client(*args, **kwargs):
         return FakeFTPClient()
 
+    def storage(*args, **kwargs):
+        return FakeFileStorage()
+
+    def uow(*args, **kwargs):
+        return FakeUnitOfWork()
+
+    monkeypatch.setattr(
+        "overload_web.infrastructure.sierra_clients.FetcherFactory.make", fetcher
+    )
     monkeypatch.setattr(
         "overload_web.infrastructure.file_io.SFTPFileRetriever.connect", client
+    )
+    monkeypatch.setattr("overload_web.infrastructure.file_io.LocalFileStorage", storage)
+    monkeypatch.setattr(
+        "overload_web.infrastructure.unit_of_work.SqlModelUnitOfWork", uow
     )
 
 
@@ -41,12 +90,13 @@ def engine_override(monkeypatch):
     monkeypatch.setattr("overload_web.presentation.pvf_deps.create_engine", engine)
 
 
+@pytest.mark.usefixtures("overrides")
 class TestApp:
     client = TestClient(app, raise_server_exceptions=False)
     app.state.engine = create_engine("sqlite:///:memory:")
     base_url = client.base_url
 
-    def test_files_router_list_remote_files_get(self, mocker, sftp_override):
+    def test_files_router_list_remote_files_get(self, mocker):
         files = mocker.Mock(return_value=[{"filename": "foo.mrc"}])
         mocker.patch.object(file_handling.ListVendorFiles, "execute", files)
         response = self.client.get("/files/remote/list?vendor=foo")
@@ -57,7 +107,7 @@ class TestApp:
         assert sorted(response.context.keys()) == sorted(["files", "request", "vendor"])
         assert response.context["files"] == [{"filename": "foo.mrc"}]
 
-    def test_files_router_select_ftp_file(self, stub_uuid, mocker, sftp_override):
+    def test_files_router_select_ftp_file(self, stub_uuid, mocker):
         download = mocker.Mock(
             return_value=files.VendorFile(content=b"", filename="bar.mrc")
         )
