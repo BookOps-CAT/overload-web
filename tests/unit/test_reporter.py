@@ -38,8 +38,6 @@ def mock_config_expired_creds(monkeypatch, mock_config):
         return MockCreds(valid=False, expired=True)
 
     monkeypatch.setattr(Credentials, "from_authorized_user_info", mock_creds)
-    # monkeypatch.setattr(MockCreds, "valid", False)
-    # monkeypatch.setattr(MockCreds, "expired", True)
 
 
 @pytest.fixture

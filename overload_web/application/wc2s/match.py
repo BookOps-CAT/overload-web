@@ -49,5 +49,4 @@ class MatchWorldcat2Sierra:
                         source_data=source,
                     )
                 )
-        # reader = parser.get_reader()
         return batches
