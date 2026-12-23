@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block page_title %}<h2 id="page-title">BookOps Cataloging Department toolbox</h2>{% endblock %}
+{% block page_title %}<h2 id="page-title">BookOps Cataloging Department toolbox</h2>{% endblock page_title %}
 {% block content %}
   <div class="grid-container cols-2">
     <div class="card card-hover">
@@ -13,4 +13,4 @@
       <a class="stretched-link" href='{{ url_for("wc2sierra_page") }}'></a>
     </div>
   </div>
-{% endblock %}
+{% endblock content %}

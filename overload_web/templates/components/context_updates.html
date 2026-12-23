@@ -31,7 +31,6 @@
         <option value="" selected></option>
         {% for k, v in collection_field.options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
       </select>
-      {% if collection_disabled %}<input type="hidden" name="collection" value="" />{% endif %}
     </div>
   </div>
 {% endif %}

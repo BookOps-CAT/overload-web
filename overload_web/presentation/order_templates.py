@@ -133,8 +133,8 @@ def update_template(
     return Response(status_code=204, headers={"HX-Trigger": "templatesChanged"})
 
 
-@api_router.get("/forms/templates", response_class=HTMLResponse)
-def get_template_form(request: Request) -> HTMLResponse:
+@api_router.get("/reset-template-form", response_class=HTMLResponse)
+def reset_template_form(request: Request) -> HTMLResponse:
     """Render html form used to create/edit order templates."""
     return templates.TemplateResponse(
         request=request,

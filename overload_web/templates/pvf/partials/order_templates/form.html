@@ -3,10 +3,7 @@
   {% set template = {} %}
 {% endif %}
 <div id="template-form-fields" class="flex-col gap-lg flex-1">
-  <input id="template_id"
-         name="template_id"
-         type="hidden"
-         value='{{ template.get("id") or "" }}' />
+  <input id="template_id" name="template_id" type="hidden" value='{{ template.get("id") or "" }}' />
   <div class="grid-container cols-2">
     {{ macro.input_field('name', {'label': 'Template Name'}, template.get('name')) }}
     {{ macro.input_field('agent', {'label': 'User'}, template.get('agent')) }}
@@ -51,7 +48,7 @@
           hx-include="#template-form-fields"
           type="button">Update Template</button>
   <button class="btn btn-nypl"
-          hx-get="/ot/forms/templates"
+          hx-get="/ot/reset-template-form"
           hx-target="#template-form"
-          type="reset">Clear Template Form</button>
+          type="button">Clear Template Form</button>
 </div>

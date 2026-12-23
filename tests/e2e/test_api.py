@@ -249,7 +249,7 @@ class TestApp:
 
     def test_ot_router_get_template_form(self, engine_override):
         with TestClient(app) as client:
-            response = client.get("/ot/forms/templates")
+            response = client.get("/ot/reset-template-form")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
@@ -263,7 +263,7 @@ class TestApp:
                 "var_fields",
             ]
         )
-        assert response.url == f"{self.base_url}/ot/forms/templates"
+        assert response.url == f"{self.base_url}/ot/reset-template-form"
 
     def test_ot_router_create_template(self, mocker):
         mock = mocker.Mock()
