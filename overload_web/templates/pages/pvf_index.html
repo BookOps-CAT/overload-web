@@ -18,9 +18,41 @@
          hx-trigger="change from:#context-section delay:200ms"
          hx-include="this"
          hx-swap="none">
-      <div id="library-select">{{ macro.context_select("library", library_form) }}</div>
-      <div id="collection-select">{{ macro.context_select("collection", collection_form) }}</div>
-      <div id="record-type-select">{{ macro.context_select("record_type", record_type_form) }}</div>
+      <div id="library-select">
+        <div class="form-group">
+          <label for="library">{{ library_field.label }}</label>
+          <select id="library" class="form-control" name="library" autocomplete="off" required>
+            <option value="" selected></option>
+            {% for k, v in library_field.options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div id="collection-select">
+        <div class="form-group">
+          <label for="collection">{{ collection_field.label }}</label>
+          <select id="collection"
+                  class="form-control"
+                  name="collection"
+                  autocomplete="off"
+                  required>
+            <option value="" selected></option>
+            {% for k, v in collection_field.options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div id="record-type-select">
+        <div class="form-group">
+          <label for="record_type">{{ record_type_field.label }}</label>
+          <select id="record_type"
+                  class="form-control"
+                  name="record_type"
+                  autocomplete="off"
+                  required>
+            <option value="" selected></option>
+            {% for k, v in record_type_field.options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
     </div>
     <div id="file-section" class="grid-container cols-2" hx-sync="#pvf-form:queue all">
       <div class="card">

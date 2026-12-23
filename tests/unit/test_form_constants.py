@@ -30,9 +30,9 @@ class TestFormConstantsCatalog:
         )
         assert sorted(catalog.as_template_context().keys()) == sorted(
             [
-                "library_form",
-                "collection_form",
-                "record_type_form",
+                "library_field",
+                "collection_field",
+                "record_type_field",
                 "fixed_fields",
                 "matchpoints",
                 "material_form",

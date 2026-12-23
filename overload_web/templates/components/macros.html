@@ -1,34 +1,11 @@
-{% macro app_card(title, text, href="#") %}
-  <div class="card card-hover">
-    <h5>{{ title }}</h5>
-    <p class="card-text">{{ text }}</p>
-    <a class="stretched-link" href="{{ href }}"></a>
-  </div>
-{% endmacro %}
-{% macro context_select(field_id, data, disabled=False) %}
-  <div class="form-group">
-    <label for="{{ field_id }}">{{ data.label }}</label>
-    <select id="{{ field_id }}"
-            class="form-control"
-            name="{{ field_id }}"
-            {{ 'disabled' if disabled else '' }}
-            autocomplete="off"
-            required>
-      <option value="" selected></option>
-      {% for k, v in data.options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
-    </select>
-    {% if disabled %}
-      <input type="hidden" name="{{ field_id }}" value="" />
-    {% endif %}
-  </div>
-{% endmacro %}
 {% macro select_field(field_id, data, field_input=None) %}
   <div class="form-group">
     <label for="{{ field_id }}">{{ data.label }}</label>
     <select id="{{ field_id }}" class="form-control" name="{{ field_id }}">
       {% if field_input %}
         <option value=""></option>
-        <option value="{{ field_input }}" selected>{{ field_input }} ({{ data.options[field_input] }})</option>
+        <option value="{{ field_input }}"
+                selected>{{ field_input }} ({{ data.options[field_input] }})</option>
         {% for k, v in data.options.items() %}
           {% if k != field_input %}<option value="{{ k }}">{{ k }} ({{ v }})</option>{% endif %}
         {% endfor %}
@@ -50,9 +27,7 @@
   </div>
 {% endmacro %}
 {% macro collapsible_section(title, id=None, open=True) %}
-  <details {% if id %}id="{{ id }}"{% endif %}
-           {{ 'open' if open else '' }}
-           class="collapsible">
+  <details {% if id %}id="{{ id }}"{% endif %} {{ 'open' if open else '' }} class="collapsible">
     <summary>
       <h5>{{ title }}</h5>
     </summary>

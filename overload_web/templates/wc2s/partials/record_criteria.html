@@ -7,8 +7,24 @@
        hx-trigger="change delay:200ms"
        hx-include="this"
        hx-swap="none">
-    <div id="library-select">{{ macro.context_select("library", library_form) }}</div>
-    <div id="collection-select">{{ macro.context_select("collection", collection_form) }}</div>
+    <div id="library-select">
+      <div class="form-group">
+        <label for="library">{{ library_field.label }}</label>
+        <select id="library" class="form-control" name="library" autocomplete="off" required>
+          <option value="" selected></option>
+          {% for k, v in library_field.options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div id="collection-select">
+      <div class="form-group">
+        <label for="collection">{{ collection_field.label }}</label>
+        <select id="collection" class="form-control" name="collection" autocomplete="off" required>
+          <option value="" selected></option>
+          {% for k, v in collection_field.options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
   </div>
   <h5>MARC Rules</h5>
   <div class="grid-container cols-2">

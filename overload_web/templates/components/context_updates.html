@@ -9,19 +9,25 @@
   <div class="nav-text-stacked">
     <div id="collection-display">
       {% if collection %}
-        <h5>{{ collection_form.options[collection] }}</h5>
+        <h5>{{ collection_field.options[collection] }}</h5>
       {% endif %}
     </div>
     <div id="record-type-display">
       {% if record_type %}
-        <h5>{{ record_type_form.options[record_type] }}</h5>
+        <h5>{{ record_type_field.options[record_type] }}</h5>
       {% endif %}
     </div>
   </div>
 </div>
-{% if collection_disabled or not collection %}
+{% if collection_disabled %}
   <div id="collection-select" hx-swap-oob="true">
-    {{ macro.context_select("collection", collection_form, disabled=collection_disabled) }}
+    <div class="form-group">
+      <label for="collection">{{ collection_field.label }}</label>
+      <select id="collection" class="form-control" name="collection" autocomplete="off" disabled>
+        <option value="" selected></option>
+        {% for k, v in collection_field.options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+      </select><input type="hidden" name="collection" value="" />
+    </div>
   </div>
 {% endif %}
 {% if template_form_enabled %}
