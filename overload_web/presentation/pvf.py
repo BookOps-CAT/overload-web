@@ -131,7 +131,7 @@ def workflow_status_check(
                 "files": batch.files,
                 "detailed_report": batch.stats,
             },
-            headers={"HX-Trigger": "workflowCompleted"},
+            headers={"HX-Trigger": "workflow-completed"},
         )
     elif state.status == models.WorkflowStatus.FAILED:
         level, title = DOMAIN_ERROR_CATALOG.get(

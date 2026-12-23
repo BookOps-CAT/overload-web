@@ -66,7 +66,8 @@
 <div class="flex-row gap-lg"  id="output-buttons">
   <button id="save-report-button"
           type="button"
-          hx-post="/reports/write?workflow_id={{ workflow_id }}"
+          hx-post="/reports/write"
+          hx-include="#workflow_id"
           hx-target="#detailed-report-container"
           hx-swap="beforeend"
           class="btn btn-nypl">Save Processing Statistics</button>
@@ -77,7 +78,7 @@
           hx-push-url="true">Reset form</button>
 </div>
 <div hx-post="/files/cleanup"
-     hx-trigger="workflowCompleted from:body"
+     hx-trigger="workflow-completed from:body"
      hx-include="#workflow_id"
      hx-swap="none"></div>
 <div id="global-alert-region" hx-swap-oob="outerHTML"></div>

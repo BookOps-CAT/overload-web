@@ -6,7 +6,8 @@
         hx-encoding="multipart/form-data"
         hx-target="#pvf-output"
         hx-sync="this:queue last"
-        autocomplete="off">
+        autocomplete="off"
+        hx-on:workflow-completed="['files-section-details','template-section-details'].forEach(id => document.getElementById(id)?.removeAttribute('open'))">
     <div id="get-workflow"
          hx-post="/pvf/workflow"
          hx-trigger="load"
@@ -94,24 +95,18 @@
                hx-get="/files/list"
                hx-include="#workflow_id"
                hx-target="this"
-               hx-trigger="workflowFilesChanged from:body"></div>
+               hx-trigger="workflow-files-changed from:body"></div>
         {% endcall %}
       </div>
     </div>
     <div id="template-section"
+         class="layout-transparent"
          hx-get="/ot/section"
          hx-trigger="change from:#record_type"
          hx-include="#record_type"></div>
     <div id="pvf-button" class="flex-row gap-lg">
       <button class="btn btn-nypl" form="pvf-form" type="submit">Process Vendor File</button>
     </div>
+    <div id="pvf-output" class="flex-col gap-lg"></div>
   </form>
-  <div id="pvf-output" class="flex-col gap-lg"></div>
-  <script>
-  document.body.addEventListener("workflowCompleted", () => {
-    ["files-section-details", "template-section-details"].forEach((id) => {
-      document.getElementById(id)?.removeAttribute("open");
-    });
-  });
-  </script>
 {% endblock content %}

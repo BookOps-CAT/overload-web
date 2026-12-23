@@ -4,7 +4,7 @@
     {% call macro.collapsible_section("Select order template", id="template-section-details") %}
       <div id="template-list"
            hx-get="/ot/templates"
-           hx-trigger="load, templatesChanged from:body"
+           hx-trigger="load, templates-changed from:body"
            hx-target="this"></div>
       <hr class="horizontal-rule" />
       <h5>Create/Update order template</h5>

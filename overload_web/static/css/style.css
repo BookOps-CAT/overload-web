@@ -217,6 +217,11 @@ strong {
   flex-direction: column;
 }
 
+/* Wrapper adds no box of its own, so an empty one leaves no flex/grid gap. */
+.layout-transparent {
+  display: contents;
+}
+
 /* Grid Columns & Spans */
 .grid-auto {
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));

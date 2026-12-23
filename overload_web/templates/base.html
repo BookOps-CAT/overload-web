@@ -22,7 +22,7 @@
           <div class="nav-right"
                id="context-slot"
                hx-get="/context/header"
-               hx-trigger="change from:#context-section"
+               hx-trigger="change from:#context-section delay:800ms"
                hx-include="#context-section">{% include "components/header_context.html" %}</div>
         {% endblock nav %}
       </div>

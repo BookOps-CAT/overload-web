@@ -120,7 +120,9 @@ class TestApp:
         )
         assert response.status_code == 204
         assert response.url == f"{self.base_url}/files/remote/select?vendor=foo"
-        assert dict(response.headers.items()) == {"hx-trigger": "workflowFilesChanged"}
+        assert dict(response.headers.items()) == {
+            "hx-trigger": "workflow-files-changed"
+        }
 
     def test_files_router_download_file(self, mocker):
         file = mocker.Mock(
@@ -165,7 +167,9 @@ class TestApp:
         )
         assert response.status_code == 204
         assert response.url == f"{self.base_url}/files/upload"
-        assert dict(response.headers.items()) == {"hx-trigger": "workflowFilesChanged"}
+        assert dict(response.headers.items()) == {
+            "hx-trigger": "workflow-files-changed"
+        }
 
     def test_files_router_remove_file(self, stub_uuid, mocker):
         mock = mocker.Mock()
@@ -175,7 +179,9 @@ class TestApp:
         )
         assert response.status_code == 204
         assert response.url == f"{self.base_url}/files/remove?file_id=1"
-        assert dict(response.headers.items()) == {"hx-trigger": "workflowFilesChanged"}
+        assert dict(response.headers.items()) == {
+            "hx-trigger": "workflow-files-changed"
+        }
 
     def test_files_router_cleanup(self, stub_uuid, mocker):
         mock = mocker.Mock()
@@ -183,7 +189,9 @@ class TestApp:
         response = self.client.post("/files/cleanup", data={"workflow_id": stub_uuid})
         assert response.status_code == 204
         assert response.url == f"{self.base_url}/files/cleanup"
-        assert dict(response.headers.items()) == {"hx-trigger": "workflowFilesChanged"}
+        assert dict(response.headers.items()) == {
+            "hx-trigger": "workflow-files-changed"
+        }
 
     def test_frontend_router_root_get(self):
         response = self.client.get("/")
@@ -266,7 +274,6 @@ class TestApp:
             [
                 "request",
                 "fixed_fields",
-                "vendors",
                 "material_form",
                 "matchpoints",
                 "var_fields",
@@ -283,7 +290,7 @@ class TestApp:
             data={"name": "Foo", "agent": "Bar", "primary_matchpoint": "isbn"},
         )
         assert response.status_code == 204
-        assert dict(response.headers.items()) == {"hx-trigger": "templatesChanged"}
+        assert dict(response.headers.items()) == {"hx-trigger": "templates-changed"}
         assert response.url == f"{self.base_url}/ot/template"
 
     def test_ot_router_get_template(self, mocker, engine_override):
@@ -299,7 +306,6 @@ class TestApp:
                 "request",
                 "template",
                 "fixed_fields",
-                "vendors",
                 "material_form",
                 "matchpoints",
                 "var_fields",
@@ -331,7 +337,7 @@ class TestApp:
             },
         )
         assert response.status_code == 204
-        assert dict(response.headers.items()) == {"hx-trigger": "templatesChanged"}
+        assert dict(response.headers.items()) == {"hx-trigger": "templates-changed"}
         assert response.url == f"{self.base_url}/ot/template"
 
     def test_pvf_router_initialize_workflow(self, mocker):
@@ -538,9 +544,9 @@ class TestApp:
         mocker.patch.object(queries, "get_processing_report", mock_data)
         mock = mocker.Mock()
         mocker.patch.object(report_service.WriteOutputReport, "execute", mock)
-        response = self.client.post(f"/reports/write?workflow_id={stub_uuid}")
+        response = self.client.post("/reports/write", data={"workflow_id": stub_uuid})
         assert response.status_code == 200
-        assert response.url == f"{self.base_url}/reports/write?workflow_id={stub_uuid}"
+        assert response.url == f"{self.base_url}/reports/write"
         assert (
             'class="status-banner status-ok">Processing Statistics Saved'
             in response.text

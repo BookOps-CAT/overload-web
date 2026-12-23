@@ -6,7 +6,7 @@ import logging
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Form
 from fastapi.responses import HTMLResponse
 
 from overload_web.application.pvf import queries
@@ -23,7 +23,7 @@ api_router = APIRouter()
 @api_router.post("/write", response_class=HTMLResponse)
 def save_processing_statistics(
     uow: Annotated[Any, Depends(pvf_deps.get_uow)],
-    workflow_id: str,
+    workflow_id: Annotated[str, Form()],
     writer: Annotated[Any, Depends(pvf_deps.get_report_writer)],
 ) -> HTMLResponse:
     """Save all processing statistics for a workflow to a google sheet.

@@ -70,7 +70,7 @@ def select_ftp_file(
         workflow_id: the ID for the given workflow.
 
     Returns:
-        204 response with 'workflowFilesChanged' in headers for htmx trigger.
+        204 response with 'workflow-files-changed' in headers for htmx trigger.
 
     """
     file_content = DownloadVendorFile.execute(
@@ -86,7 +86,7 @@ def select_ftp_file(
             source="ftp",
         )
     )
-    return Response(status_code=204, headers={"HX-Trigger": "workflowFilesChanged"})
+    return Response(status_code=204, headers={"HX-Trigger": "workflow-files-changed"})
 
 
 @api_router.get("/download/{file_id}", response_class=StreamingResponse)
@@ -153,7 +153,7 @@ def remove_file(
         workflow_id: the ID for the given workflow.
 
     Returns:
-        204 response with 'workflowFilesChanged' in headers for htmx trigger.
+        204 response with 'workflow-files-changed' in headers for htmx trigger.
 
     """
     bus.send(
@@ -161,7 +161,7 @@ def remove_file(
             workflow_id=uuid.UUID(workflow_id), file_id=file_id
         )
     )
-    return Response(status_code=204, headers={"HX-Trigger": "workflowFilesChanged"})
+    return Response(status_code=204, headers={"HX-Trigger": "workflow-files-changed"})
 
 
 @api_router.post("/upload", response_class=Response)
@@ -178,7 +178,7 @@ def upload_file(
         workflow_id: the ID for the given workflow.
 
     Returns:
-        204 response with 'workflowFilesChanged' in headers for htmx trigger.
+        204 response with 'workflow-files-changed' in headers for htmx trigger.
 
     """
     bus.send(
@@ -189,7 +189,7 @@ def upload_file(
             source="local",
         )
     )
-    return Response(status_code=204, headers={"HX-Trigger": "workflowFilesChanged"})
+    return Response(status_code=204, headers={"HX-Trigger": "workflow-files-changed"})
 
 
 @api_router.post("/cleanup", response_class=Response)
@@ -199,4 +199,4 @@ def cleanup_workflow_files(
 ) -> Response:
     """Delete all staged incoming files after a workflow completes."""
     bus.send(commands.CleanUpWorkflowFiles(workflow_id=uuid.UUID(workflow_id)))
-    return Response(status_code=204, headers={"HX-Trigger": "workflowFilesChanged"})
+    return Response(status_code=204, headers={"HX-Trigger": "workflow-files-changed"})

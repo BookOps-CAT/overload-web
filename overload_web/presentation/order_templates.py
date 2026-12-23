@@ -32,7 +32,7 @@ def create_template(
         template: the order template as an `TemplateCreateModel` object.
 
     Returns:
-        204 response with 'templatesChanged' in headers for htmx trigger.
+        204 response with 'templates-changed' in headers for htmx trigger.
 
     """
     template_data = template.model_dump(exclude_unset=True)
@@ -41,7 +41,7 @@ def create_template(
             data=order_templates.OrderTemplateBase(**template_data)
         )
     )
-    return Response(status_code=204, headers={"HX-Trigger": "templatesChanged"})
+    return Response(status_code=204, headers={"HX-Trigger": "templates-changed"})
 
 
 @api_router.get("/template", response_class=HTMLResponse)
@@ -68,7 +68,6 @@ def get_template(
             "template": template_out,
             "fixed_fields": request.app.state.fixed_fields,
             "var_fields": request.app.state.var_fields,
-            "vendors": request.app.state.vendors,
             "material_form": request.app.state.material_form,
             "matchpoints": request.app.state.matchpoints,
         },
@@ -120,7 +119,7 @@ def update_template(
             data to be updated in the template as an `TemplateDataModel` object
 
     Returns:
-        204 response with 'templatesChanged' in headers for htmx trigger.
+        204 response with 'templates-changed' in headers for htmx trigger.
 
     """
     template_data = template_patch.model_dump()
@@ -130,7 +129,7 @@ def update_template(
             data=order_templates.OrderTemplateBase(**template_data),
         )
     )
-    return Response(status_code=204, headers={"HX-Trigger": "templatesChanged"})
+    return Response(status_code=204, headers={"HX-Trigger": "templates-changed"})
 
 
 @api_router.get("/section", response_class=HTMLResponse)
@@ -155,7 +154,6 @@ def get_template_section(request: Request, record_type: str = "") -> HTMLRespons
             "record_type": record_type,
             "fixed_fields": request.app.state.fixed_fields,
             "var_fields": request.app.state.var_fields,
-            "vendors": request.app.state.vendors,
             "material_form": request.app.state.material_form,
             "matchpoints": request.app.state.matchpoints,
         },
