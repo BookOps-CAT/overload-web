@@ -1,0 +1,13 @@
+<div class="form-group">
+  <label for="collection">{{ collection_field.label }}</label>
+  <select id="collection"
+          class="form-control"
+          name="collection"
+          autocomplete="off"
+          {{ 'disabled' if collection_disabled else 'required' }}>
+    <option value=""></option>
+    {% for k, v in collection_field.options.items() %}
+      <option value="{{ k }}" {{ 'selected' if k == collection }}>{{ v }}</option>
+    {% endfor %}
+  </select>
+</div>

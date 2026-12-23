@@ -1,0 +1,18 @@
+<div class="nav-logo" id="library-img">
+  {% if library %}
+    <img src="{{ url_for('static', path='images/' ~ library ~ 'Logo.png') }}"
+         alt="library logo" />
+  {% endif %}
+</div>
+<div class="nav-text-stacked">
+  <div id="collection-display">
+    {% if collection %}
+      <h5>{{ collection_field.options[collection] }}</h5>
+    {% endif %}
+  </div>
+  <div id="record-type-display">
+    {% if record_type %}
+      <h5>{{ record_type_field.options[record_type] }}</h5>
+    {% endif %}
+  </div>
+</div>

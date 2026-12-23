@@ -19,13 +19,11 @@
           <div class="nav-left">
             <h3><a href='{{ url_for("root") }}'>Overload Web</a></h3>
           </div>
-          <div class="nav-right" id="context-slot">
-            <div class="nav-logo" id="library-img"></div>
-            <div class="nav-text-stacked">
-              <div id="collection-display"></div>
-              <div id="record-type-display"></div>
-            </div>
-          </div>
+          <div class="nav-right"
+               id="context-slot"
+               hx-get="/context/header"
+               hx-trigger="change from:#context-section"
+               hx-include="#context-section">{% include "components/header_context.html" %}</div>
         {% endblock nav %}
       </div>
     </header>

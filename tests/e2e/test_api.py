@@ -204,25 +204,15 @@ class TestApp:
         assert response.context["page_title"] == "Process Vendor File"
 
     @pytest.mark.parametrize(
-        "library, collection, record_type, collection_disabled, template_enabled",
-        [
-            ("nypl", "BL", "acq", False, True),
-            ("nypl", "RL", "cat", False, False),
-            ("bpl", "", "sel", True, True),
-        ],
+        "library, collection, record_type",
+        [("nypl", "BL", "acq"), ("nypl", "RL", "cat"), ("bpl", "", "sel")],
     )
     def test_frontend_router_get_context_update(
-        self,
-        library,
-        collection,
-        record_type,
-        collection_disabled,
-        template_enabled,
-        engine_override,
+        self, library, collection, record_type, engine_override
     ):
         with TestClient(app) as client:
             response = client.get(
-                f"/update-context?library={library}&collection={collection}&record_type={record_type}"
+                f"/context/header?library={library}&collection={collection}&record_type={record_type}"
             )
         assert response.status_code == 200
         assert hasattr(response, "context")
@@ -230,11 +220,30 @@ class TestApp:
         assert response.context["library"] == library
         assert response.context["collection"] == collection
         assert response.context["record_type"] == record_type
-        assert response.context["collection_disabled"] == collection_disabled
-        assert response.context["template_form_enabled"] == template_enabled
         assert (
             response.url
-            == f"{self.base_url}/update-context?library={library}&collection={collection}&record_type={record_type}"
+            == f"{self.base_url}/context/header?library={library}&collection={collection}&record_type={record_type}"
+        )
+
+    @pytest.mark.parametrize(
+        "library, collection, collection_disabled",
+        [("nypl", "BL", False), ("nypl", "RL", False), ("bpl", "", True)],
+    )
+    def test_frontend_router_get_collection_select(
+        self, library, collection, collection_disabled, engine_override
+    ):
+        with TestClient(app) as client:
+            response = client.get(
+                f"/context/collection?library={library}&collection={collection}"
+            )
+        assert response.status_code == 200
+        assert hasattr(response, "context")
+        assert isinstance(response.context, dict)
+        assert response.context["collection"] == collection
+        assert response.context["collection_disabled"] == collection_disabled
+        assert (
+            response.url
+            == f"{self.base_url}/context/collection?library={library}&collection={collection}"
         )
 
     def test_frontend_router_wc2sierra_page_get(self, engine_override):
@@ -249,7 +258,7 @@ class TestApp:
 
     def test_ot_router_get_template_form(self, engine_override):
         with TestClient(app) as client:
-            response = client.get("/ot/reset-template-form")
+            response = client.get("/ot/section")
         assert response.status_code == 200
         assert hasattr(response, "context")
         assert isinstance(response.context, dict)
@@ -261,9 +270,10 @@ class TestApp:
                 "material_form",
                 "matchpoints",
                 "var_fields",
+                "record_type",
             ]
         )
-        assert response.url == f"{self.base_url}/ot/reset-template-form"
+        assert response.url == f"{self.base_url}/ot/section"
 
     def test_ot_router_create_template(self, mocker):
         mock = mocker.Mock()

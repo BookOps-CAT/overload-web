@@ -67,15 +67,13 @@ def vendor_file_page(
     )
 
 
-@frontend_router.get("/update-context", response_class=HTMLResponse)
-def get_context_update(
+@frontend_router.get("/context/header", response_class=HTMLResponse)
+def get_header_context(
     request: Request, library: str = "", collection: str = "", record_type: str = ""
 ) -> HTMLResponse:
-    """Update header based on library, collection, record_type, and selected workflow.
+    """Render the header's library logo, collection, and record_type.
 
-    This endpoint adds the library's logo, collection and record_type to identify
-    the system being used in the processing workflow. This endpoint also disables the
-    "collection" select box if "bpl" is selected as the library.
+    Used by both the 'Process Vendor File' and 'WorldCat2Sierra' pages.
 
     Args:
         request:
@@ -85,35 +83,56 @@ def get_context_update(
         collection:
             the collection as a string (either `'BL'`, `'RL'`, or '').
         record_type:
-            the record_type as a string (either `'acq'`, `'cat'`, or `'sel'`).
+            the record_type as a string (either `'acq'`, `'cat'`, `'sel'`, or '').
 
     Returns:
-        HTML partial for updated header and select box.
+        HTML partial for the header's context display.
 
     """
-    collection_disabled = library == "bpl"
-
-    template_form_enabled = record_type in ["acq", "sel"]
-
-    if collection_disabled:
+    if library == "bpl":
         collection = ""
-
     return templates.TemplateResponse(
-        name="components/context_updates.html",
         request=request,
+        name="components/header_context.html",
         context={
             "library": library,
             "collection": collection,
             "record_type": record_type,
-            "collection_disabled": collection_disabled,
-            "template_form_enabled": template_form_enabled,
             "collection_field": request.app.state.collection_field,
-            "library_field": request.app.state.library_field,
             "record_type_field": request.app.state.record_type_field,
-            "fixed_fields": request.app.state.fixed_fields,
-            "var_fields": request.app.state.var_fields,
-            "material_form": request.app.state.material_form,
-            "matchpoints": request.app.state.matchpoints,
+        },
+    )
+
+
+@frontend_router.get("/context/collection", response_class=HTMLResponse)
+def get_collection_select(
+    request: Request, library: str = "", collection: str = ""
+) -> HTMLResponse:
+    """Render the collection select box for the selected library.
+
+    BPL has no collections, so the select box is disabled for `'bpl'` and
+    required otherwise. The current collection is kept unless it is disabled.
+
+    Args:
+        request:
+            the HTTP request sent by the app
+        library:
+            the library as a string (either `'nypl'`, `'bpl'`, or '').
+        collection:
+            the currently selected collection (either `'BL'`, `'RL'`, or '').
+
+    Returns:
+        HTML partial for the collection select box.
+
+    """
+    collection_disabled = library == "bpl"
+    return templates.TemplateResponse(
+        request=request,
+        name="pvf/partials/collection_select.html",
+        context={
+            "collection": "" if collection_disabled else collection,
+            "collection_disabled": collection_disabled,
+            "collection_field": request.app.state.collection_field,
         },
     )
 

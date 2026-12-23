@@ -133,13 +133,26 @@ def update_template(
     return Response(status_code=204, headers={"HX-Trigger": "templatesChanged"})
 
 
-@api_router.get("/reset-template-form", response_class=HTMLResponse)
-def reset_template_form(request: Request) -> HTMLResponse:
-    """Render html form used to create/edit order templates."""
+@api_router.get("/section", response_class=HTMLResponse)
+def get_template_section(request: Request, record_type: str = "") -> HTMLResponse:
+    """Render the order template section with a blank form.
+
+    The section is only rendered for `'acq'` and `'sel'` record types; otherwise the
+    response is empty. Also used by the 'Clear Template Form' button.
+
+    Args:
+        request: the HTTP request sent by the app
+        record_type: the record_type as a string (`'acq'`, `'cat'`, `'sel'`, or '').
+
+    Returns:
+        HTML partial for the order template section.
+
+    """
     return templates.TemplateResponse(
         request=request,
-        name="pvf/partials/order_templates/form.html",
+        name="pvf/partials/order_templates/source.html",
         context={
+            "record_type": record_type,
             "fixed_fields": request.app.state.fixed_fields,
             "var_fields": request.app.state.var_fields,
             "vendors": request.app.state.vendors,

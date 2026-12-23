@@ -12,12 +12,7 @@
          hx-trigger="load"
          hx-target="this"
          hx-swap="outerHTML"></div>
-    <div class="grid-container cols-3"
-         id="context-section"
-         hx-get="/update-context"
-         hx-trigger="change from:#context-section delay:200ms"
-         hx-include="this"
-         hx-swap="none">
+    <div class="grid-container cols-3" id="context-section">
       <div id="library-select">
         <div class="form-group">
           <label for="library">{{ library_field.label }}</label>
@@ -27,18 +22,11 @@
           </select>
         </div>
       </div>
-      <div id="collection-select">
-        <div class="form-group">
-          <label for="collection">{{ collection_field.label }}</label>
-          <select id="collection"
-                  class="form-control"
-                  name="collection"
-                  autocomplete="off"
-                  required>
-            <option value="" selected></option>
-            {% for k, v in collection_field.options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
-          </select>
-        </div>
+      <div id="collection-select"
+           hx-get="/context/collection"
+           hx-trigger="change from:#library"
+           hx-include="#library, #collection">
+        {% include "pvf/partials/collection_select.html" %}
       </div>
       <div id="record-type-select">
         <div class="form-group">
@@ -110,7 +98,10 @@
         {% endcall %}
       </div>
     </div>
-    <div id="template-section"></div>
+    <div id="template-section"
+         hx-get="/ot/section"
+         hx-trigger="change from:#record_type"
+         hx-include="#record_type"></div>
     <div id="pvf-button" class="flex-row gap-lg">
       <button class="btn btn-nypl" form="pvf-form" type="submit">Process Vendor File</button>
     </div>

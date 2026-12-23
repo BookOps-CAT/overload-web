@@ -1,12 +1,7 @@
 {% import "components/macros.html" as macro %}
 <div class="card flex-col gap-md">
   <h5>Record Criteria</h5>
-  <div class="grid-container cols-2"
-       id="context-section"
-       hx-get="/update-context"
-       hx-trigger="change delay:200ms"
-       hx-include="this"
-       hx-swap="none">
+  <div class="grid-container cols-2" id="context-section">
     <div id="library-select">
       <div class="form-group">
         <label for="library">{{ library_field.label }}</label>
