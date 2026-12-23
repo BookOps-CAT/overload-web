@@ -30,7 +30,9 @@ class TestFormConstantsCatalog:
         )
         assert sorted(catalog.as_template_context().keys()) == sorted(
             [
-                "context_fields",
+                "library_form",
+                "collection_form",
+                "record_type_form",
                 "fixed_fields",
                 "matchpoints",
                 "material_form",
@@ -60,7 +62,7 @@ class TestFormConstantsCatalog:
 
     def test_form_constants_catalog_invalid_data(self, tmp_path):
         invalid_data = {
-            "context_fields": {"record_type": {"label": "Department"}},
+            "record_type": {"label": "Department"},
             "fixed_fields": [],
             "matchpoints": {},
             "material_form": {"label": "Material Form", "fields": {}},
@@ -74,29 +76,7 @@ class TestFormConstantsCatalog:
         with pytest.raises(form_constants.FormCatalogLoadError) as exc:
             form_constants.load_form_catalog(file)
         assert str(exc.value).startswith(
-            f"Invalid form catalog schema in {file}: 7 validation errors for FormConstantsCatalog"
-        )
-
-    def test_form_constants_catalog_missing_context_fields(self, tmp_path):
-        with open("overload_web/data/form_constants.json", "rb") as fh:
-            data = json.load(fh)
-        data["context_fields"] = {
-            "record_type": {
-                "label": "Department",
-                "options": {
-                    "acq": "Acquisitions",
-                    "cat": "Cataloging",
-                    "sel": "Selection",
-                },
-            }
-        }
-        file = tmp_path / "foo.json"
-        file.write_bytes(json.dumps(data).encode("utf-8"))
-        with pytest.raises(form_constants.FormCatalogLoadError) as exc:
-            form_constants.load_form_catalog(file)
-        assert (
-            str(exc.value)
-            == f"Invalid form catalog schema in {file}: 1 validation error for FormConstantsCatalog\ncontext_fields\n  Dictionary should have at least 3 items after validation, not 1 [type=too_short, input_value={{'record_type': {{'label':...', 'sel': 'Selection'}}}}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short"
+            f"Invalid form catalog schema in {file}: 10 validation errors for FormConstantsCatalog"
         )
 
     def test_form_constants_catalog_no_vendors(self, tmp_path):

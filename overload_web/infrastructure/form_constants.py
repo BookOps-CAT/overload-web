@@ -27,7 +27,9 @@ class SelectField(_FormModel):
 class FormConstantsCatalog(_FormModel):
     """Validated form option catalog loaded from data/form_constants.json."""
 
-    context_fields: dict[str, SelectField] = Field(min_length=3, max_length=3)
+    library_form: SelectField
+    collection_form: SelectField
+    record_type_form: SelectField
     fixed_fields: dict[str, SelectField]
     matchpoints: dict[str, SelectField] = Field(min_length=3, max_length=3)
     material_form: SelectField
@@ -38,7 +40,9 @@ class FormConstantsCatalog(_FormModel):
     def as_template_context(self) -> dict[str, object]:
         """Return a plain dict matching the legacy template variable names."""
         return {
-            "context_fields": self.context_fields,
+            "library_form": self.library_form,
+            "collection_form": self.collection_form,
+            "record_type_form": self.record_type_form,
             "fixed_fields": self.fixed_fields,
             "matchpoints": self.matchpoints,
             "material_form": self.material_form,

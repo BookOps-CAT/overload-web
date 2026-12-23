@@ -1,12 +1,10 @@
 {
-  "context_fields": {
-    "record_type": {
-      "label": "Department",
-      "options": { "acq": "Acquisitions", "cat": "Cataloging", "sel": "Selection" }
-    },
-    "library": { "label": "Library System", "options": { "bpl": "BPL", "nypl": "NYPL" } },
-    "collection": { "label": "Collection", "options": { "BL": "Branches", "RL": "Research" } }
+  "record_type_form": {
+    "label": "Department",
+    "options": { "acq": "Acquisitions", "cat": "Cataloging", "sel": "Selection" }
   },
+  "library_form": { "label": "Library System", "options": { "bpl": "BPL", "nypl": "NYPL" } },
+  "collection_form": { "label": "Collection", "options": { "BL": "Branches", "RL": "Research" } },
   "fixed_fields": {
     "acquisition_type": {
       "label": "Acquisition Type",

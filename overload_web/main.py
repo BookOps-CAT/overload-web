@@ -40,7 +40,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Create and drop database tables on startup, dispose of engine on shutdown."""
     logger.info("Starting up Overload...")
     form_catalog = load_form_catalog(FORM_CONSTANTS_PATH)
-    app.state.context_fields = form_catalog.context_fields
+    app.state.library_form = form_catalog.library_form
+    app.state.collection_form = form_catalog.collection_form
+    app.state.record_type_form = form_catalog.record_type_form
     app.state.fixed_fields = form_catalog.fixed_fields
     app.state.matchpoints = form_catalog.matchpoints
     app.state.material_form = form_catalog.material_form

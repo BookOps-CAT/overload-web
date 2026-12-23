@@ -66,7 +66,6 @@ def get_template(
         name="pvf/partials/order_templates/form.html",
         context={
             "template": template_out,
-            "context_fields": request.app.state.context_fields,
             "fixed_fields": request.app.state.fixed_fields,
             "var_fields": request.app.state.var_fields,
             "vendors": request.app.state.vendors,
@@ -141,7 +140,6 @@ def get_template_form(request: Request) -> HTMLResponse:
         request=request,
         name="pvf/partials/order_templates/form.html",
         context={
-            "context_fields": request.app.state.context_fields,
             "fixed_fields": request.app.state.fixed_fields,
             "var_fields": request.app.state.var_fields,
             "vendors": request.app.state.vendors,

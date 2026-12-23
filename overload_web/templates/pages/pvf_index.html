@@ -18,9 +18,9 @@
          hx-trigger="change from:#context-section delay:200ms"
          hx-include="this"
          hx-swap="none">
-      <div id="library-select">{{ macro.context_select("library", context_fields.library) }}</div>
-      <div id="collection-select">{{ macro.context_select("collection", context_fields.collection) }}</div>
-      <div id="record-type-select">{{ macro.context_select("record_type", context_fields.record_type) }}</div>
+      <div id="library-select">{{ macro.context_select("library", library_form) }}</div>
+      <div id="collection-select">{{ macro.context_select("collection", collection_form) }}</div>
+      <div id="record-type-select">{{ macro.context_select("record_type", record_type_form) }}</div>
     </div>
     <div id="file-section" class="grid-container cols-2" hx-sync="#pvf-form:queue all">
       <div class="card">

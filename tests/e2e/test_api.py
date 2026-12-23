@@ -256,7 +256,6 @@ class TestApp:
         assert sorted(response.context.keys()) == sorted(
             [
                 "request",
-                "context_fields",
                 "fixed_fields",
                 "vendors",
                 "material_form",
@@ -289,7 +288,6 @@ class TestApp:
             [
                 "request",
                 "template",
-                "context_fields",
                 "fixed_fields",
                 "vendors",
                 "material_form",

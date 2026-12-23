@@ -7,8 +7,8 @@
        hx-trigger="change delay:200ms"
        hx-include="this"
        hx-swap="none">
-    <div id="library-select">{{ macro.context_select("library", context_fields.library) }}</div>
-    <div id="collection-select">{{ macro.context_select("collection", context_fields.collection) }}</div>
+    <div id="library-select">{{ macro.context_select("library", library_form) }}</div>
+    <div id="collection-select">{{ macro.context_select("collection", collection_form) }}</div>
   </div>
   <h5>MARC Rules</h5>
   <div class="grid-container cols-2">
