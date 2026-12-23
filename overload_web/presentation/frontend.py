@@ -62,11 +62,7 @@ def vendor_file_page(
             "collection_field": request.app.state.collection_field,
             "library_field": request.app.state.library_field,
             "record_type_field": request.app.state.record_type_field,
-            "fixed_fields": request.app.state.fixed_fields,
-            "var_fields": request.app.state.var_fields,
             "vendors": request.app.state.vendors,
-            "material_form": request.app.state.material_form,
-            "matchpoints": request.app.state.matchpoints,
         },
     )
 
@@ -116,7 +112,6 @@ def get_context_update(
             "record_type_field": request.app.state.record_type_field,
             "fixed_fields": request.app.state.fixed_fields,
             "var_fields": request.app.state.var_fields,
-            "vendors": request.app.state.vendors,
             "material_form": request.app.state.material_form,
             "matchpoints": request.app.state.matchpoints,
         },
