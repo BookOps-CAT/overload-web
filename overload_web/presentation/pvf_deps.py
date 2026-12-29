@@ -8,7 +8,7 @@ from collections.abc import Generator
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, Request
-from pydantic import BaseModel, BeforeValidator, model_validator
+from pydantic import BaseModel, field_validator, model_validator
 from sqlalchemy import URL, Engine
 from sqlmodel import SQLModel, create_engine
 
@@ -27,21 +27,12 @@ from overload_web.infrastructure import (
 logger = logging.getLogger(__name__)
 
 
-def parse_collection(
-    value: Literal["BL", "RL", ""] | None,
-) -> Literal["BL", "RL"] | None:
-    """Parse value of `collection` param from html forms."""
-    return value if value else None
-
-
 class ProcessingContext(BaseModel):
     """A model that represents context necessary to determine processing workflow."""
 
     library: Literal["nypl", "bpl"]
     record_type: Literal["acq", "cat", "sel"]
-    collection: Annotated[
-        Literal["BL", "RL", ""] | None, BeforeValidator(parse_collection)
-    ] = None
+    collection: Literal["BL", "RL", ""] | None = None
 
     @model_validator(mode="after")
     def validate_values(self) -> ProcessingContext:
@@ -51,6 +42,17 @@ class ProcessingContext(BaseModel):
         elif self.library == "bpl" and self.collection:
             raise ValueError("Collection should be `None` for BPL records.")
         return self
+
+    @field_validator("collection", mode="before")
+    @classmethod
+    def parse_collection(
+        cls, value: Literal["BL", "RL"] | None
+    ) -> Literal["BL", "RL"] | None:
+        """Parse value of `collection` param from html forms."""
+        if not value:
+            return None
+        else:
+            return value
 
 
 class TemplateDataModel(tables.TemplateBase):
