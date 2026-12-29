@@ -28,9 +28,58 @@ from bookops_marc import Bib, SierraBibReader
 from bookops_marc.models import Order
 from pymarc import Field, Indicators, Subfield
 
-from overload_web.domain.pvf import ports
+from overload_web.domain.pvf import models, ports
 
 logger = logging.getLogger(__name__)
+
+# Mapping of `DomainBib` attributes to `bookops_marc.Bib` attributes.
+BIB_MAPPING: dict[str, str | dict[str, str]] = {
+    "barcodes": "barcodes",
+    "bib_id": "sierra_bib_id",
+    "branch_call_number": "branch_call_no",
+    "collection": "collection",
+    "control_number": "control_number",
+    "isbn": "isbn",
+    "library": "library",
+    "oclc_number": "oclc_nos",
+    "research_call_number": "research_call_no",
+    "title": "title",
+    "upc": "upc_number",
+    "update_date": {"tag": "005"},
+}
+
+# Mapping of domain `Order` attributes to `bookops_marc.Order` attributes.
+ORDER_MAPPING: dict[str, str | dict[str, str]] = {
+    "audience": "audn",
+    "branches": "branches",
+    "copies": "copies",
+    "create_date": "created",
+    "format": "form",
+    "lang": "lang",
+    "locations": "locs",
+    "order_id": "order_id",
+    "shelves": "shelves",
+    "status": "status",
+    "vendor_notes": "venNotes",
+    "_field": {
+        "c": "order_code_1",
+        "d": "order_code_2",
+        "e": "order_code_3",
+        "f": "order_code_4",
+        "i": "order_type",
+        "k": "project_code",
+        "s": "price",
+        "u": "fund",
+        "v": "vendor_code",
+        "x": "country",
+    },
+    "_following_field": {
+        "d": "internal_note",
+        "f": "selector_note",
+        "i": "vendor_title_no",
+        "m": "blanket_po",
+    },
+}
 
 
 class MarcParser(ports.MarcParserPort):
@@ -69,25 +118,26 @@ class MarcParser(ports.MarcParserPort):
         """Instantiate a `SierraBibReader` to read MARC binary data."""
         return SierraBibReader(data, library=library)
 
-    def identify_vendor(self, obj: Bib, mapping: dict[str, Any]) -> dict[str, Any]:
+    def identify_vendor(
+        self, obj: Bib, vendors: dict[str, models.VendorInfo]
+    ) -> models.VendorInfo:
         """Determine the vendor who created a `bookops_marc.Bib` record."""
-        for info in mapping[obj.library].values():
-            tags = info["vendor_tags"].get("primary", {})
+        for info in vendors.values():
+            tags = info.vendor_tags.get("primary", {})
             tag_match = self.compare_mapped_tags(obj=obj, tags=tags)
             if tag_match:
                 return info
-            alt_tags = info["vendor_tags"].get("alternate", {})
+            alt_tags = info.vendor_tags.get("alternate", {})
             alt_match = self.compare_mapped_tags(obj=obj, tags=alt_tags)
             if alt_match:
                 return info
-        return mapping[obj.library]["UNKNOWN"]
+        return vendors["UNKNOWN"]
 
-    def map_bib_data(self, obj: Bib, mapping: dict[str, Any]) -> dict[str, Any]:
-        """Map a `Bib` object to a dict representing a `DomainBib` using a set of rules.
+    def map_bib_data(self, obj: Bib) -> dict[str, Any]:
+        """Map a `Bib` object to a dict representing a `DomainBib`.
 
         Args:
             obj: MARC record represented as a `bookops_marc.Bib` object.
-            mapping: a dictionary representing mapping of obj attrs to MARC fields.
 
         Returns:
             a dictionary containing a mapping between a `bookops_marc` object
@@ -97,14 +147,15 @@ class MarcParser(ports.MarcParserPort):
         out: dict[str, Any] = {}
         # Adds or removes OCLC prefix from `001` field based on library
         obj.normalize_oclc_control_number()
-        for k, v in mapping.items():
-            # OCLC Numbers have to be converted from a list to a dictionary
-            if v == "oclc_nos":
-                property = getattr(obj, v)
-                out[k] = list(set(property.values()))
-            elif isinstance(v, dict) and "tag" in v:
+        for k, v in BIB_MAPPING.items():
+            # control field values are read directly from the field
+            if isinstance(v, dict):
                 field = obj.get(v["tag"])
                 out[k] = getattr(field, "data", None)
+            # OCLC Numbers have to be converted from a list to a dictionary
+            elif v == "oclc_nos":
+                property = getattr(obj, v)
+                out[k] = list(set(property.values()))
             # most attrs have 1:1 mapping between `Bib` and `DomainBib`
             else:
                 out[k] = getattr(obj, v)
@@ -126,12 +177,11 @@ class MarcParser(ports.MarcParserPort):
         out["parsed_fields"] = parsed_fields
         return out
 
-    def map_order_data(self, obj: Order, mapping: dict[str, Any]) -> dict[str, Any]:
-        """Map a `bookops_marc.Order` to a a domain `Order` using a set of rules.
+    def map_order_data(self, obj: Order) -> dict[str, Any]:
+        """Map a `bookops_marc.Order` to a dict representing a domain `Order`.
 
         Args:
             obj: a `bookops_marc.Order` object.
-            mapping: a dictionary representing mapping of obj attrs to MARC fields.
 
         Returns:
             a dictionary containing a mapping between a `bookops_marc` object
@@ -140,7 +190,7 @@ class MarcParser(ports.MarcParserPort):
         """
         out: dict[str, Any] = {}
 
-        for k, v in mapping.items():
+        for k, v in ORDER_MAPPING.items():
             # most attrs have 1:1 mapping
             if isinstance(v, str):
                 out[k] = getattr(obj, v)
@@ -192,7 +242,7 @@ class MarcUpdater(ports.MarcUpdaterPort):
         """
         for update in field_updates:
             if update.delete_fields_by_tag is True:
-                bib.remove_fields(update.delete_fields_by_tag)
+                bib.remove_fields(update.tag)
             if update.target_field_to_delete is not None:
                 to_delete = self._find_specific_field(
                     bib, update.target_field_to_delete

@@ -1,5 +1,4 @@
 import datetime
-import json
 import random
 import uuid
 from typing import Any
@@ -110,16 +109,6 @@ def mock_sierra_session(monkeypatch):
     monkeypatch.setattr("requests.Session.get", response)
     monkeypatch.setattr("requests.post", token_response)
     return FakeSierraSession()
-
-
-@pytest.fixture(scope="session")
-def get_constants() -> dict[str, Any]:
-    """Retrieve processing constants from JSON file."""
-    with open("overload_web/data/update_rules.json", "r", encoding="utf-8") as fh:
-        constants = json.load(fh)
-    with open("overload_web/data/parsing_rules.json", "r", encoding="utf-8") as fh:
-        parsing_rules = json.load(fh)
-    return {"constants": constants, "parsing_rules": parsing_rules}
 
 
 @pytest.fixture

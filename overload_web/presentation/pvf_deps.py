@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 from collections.abc import Generator
-from functools import lru_cache
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, Request
@@ -99,20 +97,6 @@ def get_engine(uri: URL | str) -> Engine:
     return engine
 
 
-@lru_cache
-def get_parser_rules() -> dict[str, Any]:
-    """Open and cache parsing rules."""
-    with open("overload_web/data/parsing_rules.json", "r", encoding="utf-8") as fh:
-        return json.load(fh)
-
-
-@lru_cache
-def get_updater_rules() -> dict[str, Any]:
-    """Open and cache updater rules."""
-    with open("overload_web/data/update_rules.json", "r", encoding="utf-8") as fh:
-        return json.load(fh)
-
-
 def create_db_and_tables(engine: Engine) -> None:
     """Create the database and tables if they do not exist."""
     SQLModel.metadata.create_all(engine)
@@ -156,22 +140,10 @@ def get_message_bus(
     storage: Annotated[Any, Depends(local_file_storage)],
 ) -> message_bus.MessageBus:
     """Instantiate the message bus and register all command/event handlers."""
-    parser_rules = get_parser_rules()
-    updater_rules = get_updater_rules()
     return bootstrap_message_bus(
         uow=uow,
         storage=storage,
-        parser=services.BibParser(
-            handler=marc_handler.MarcParser(),
-            bib_mapping=parser_rules["bib_mapping"],
-            order_mapping=parser_rules["order_mapping"],
-            vendor_mapping=parser_rules["vendor_mapping"],
-        ),
+        parser=services.BibParser(handler=marc_handler.MarcParser()),
         matcher=services.BibMatcher(fetcher_factory=sierra_clients.FetcherFactory.make),
-        updater=services.BibUpdater(
-            handler=marc_handler.MarcUpdater(),
-            bib_id_tags=updater_rules["bib_id_tag"],
-            order_mapping=updater_rules["order_mapping"],
-            default_locations=updater_rules["default_locations"],
-        ),
+        updater=services.BibUpdater(handler=marc_handler.MarcUpdater()),
     )

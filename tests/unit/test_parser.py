@@ -124,19 +124,15 @@ def mock_marc(request) -> Bib:
 class TestBibParser:
     ENGINE = marc_handler.MarcParser()
 
-    def test_combine_marc_files(self, mock_marc, get_constants):
-        parser = services.BibParser(
-            handler=marc_handler.MarcParser(), **get_constants["parsing_rules"]
-        )
+    def test_combine_marc_files(self, mock_marc):
+        parser = services.BibParser(handler=marc_handler.MarcParser())
         combined = parser.combine_marc_files(
             data=[mock_marc.as_marc()], library=mock_marc.library
         )
         assert len(list(combined)) > 1
 
-    def test_parse_marc_data_order_level_record(self, mock_marc, get_constants, caplog):
-        parser = services.BibParser(
-            handler=marc_handler.MarcParser(), **get_constants["parsing_rules"]
-        )
+    def test_parse_marc_data_order_level_record(self, mock_marc, caplog):
+        parser = services.BibParser(handler=marc_handler.MarcParser())
         records = parser.parse_marc_data(
             data=mock_marc.as_marc(), library=mock_marc.library, record_type="sel"
         )
@@ -151,10 +147,8 @@ class TestBibParser:
         assert "Vendor record parsed: " in caplog.messages[0]
 
     @pytest.mark.workflow(record_type="cat")
-    def test_parse_marc_data_full_record(self, mock_marc, get_constants, caplog):
-        parser = services.BibParser(
-            handler=marc_handler.MarcParser(), **get_constants["parsing_rules"]
-        )
+    def test_parse_marc_data_full_record(self, mock_marc, caplog):
+        parser = services.BibParser(handler=marc_handler.MarcParser())
         records = parser.parse_marc_data(
             data=mock_marc.as_marc(), library=mock_marc.library, record_type="cat"
         )

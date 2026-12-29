@@ -63,15 +63,8 @@ def stub_domain_bib(request):
 
 
 @pytest.fixture
-def stub_updater(get_constants):
-    constants = get_constants["constants"]
-
-    return services.BibUpdater(
-        handler=marc_handler.MarcUpdater(),
-        default_locations=constants["default_locations"],
-        bib_id_tags=constants["bib_id_tag"],
-        order_mapping=constants["order_mapping"],
-    )
+def stub_updater():
+    return services.BibUpdater(handler=marc_handler.MarcUpdater())
 
 
 class TestBibUpdater:
@@ -153,7 +146,7 @@ class TestBibUpdater:
         stub_domain_bib.vendor_info = models.VendorInfo(
             name="INGRAM",
             matchpoints={},
-            vendor_tags=[],
+            vendor_tags={},
             bib_fields=[
                 {"tag": "949", "ind1": " ", "ind2": " ", "code": "a", "value": "*b2=a;"}
             ],
@@ -303,7 +296,7 @@ class TestBibUpdater:
         stub_domain_bib.vendor_info = models.VendorInfo(
             name="INGRAM",
             matchpoints={},
-            vendor_tags=[],
+            vendor_tags={},
             bib_fields=[
                 {"tag": "949", "ind1": " ", "ind2": " ", "code": "a", "value": "*b2=a;"}
             ],
@@ -519,7 +512,7 @@ class TestBibUpdater:
         stub_domain_bib.vendor_info = models.VendorInfo(
             name="INGRAM",
             matchpoints={},
-            vendor_tags=[],
+            vendor_tags={},
             bib_fields=[
                 {"tag": "949", "ind1": " ", "ind2": " ", "code": "a", "value": "*b2=a;"}
             ],

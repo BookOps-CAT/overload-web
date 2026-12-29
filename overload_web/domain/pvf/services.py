@@ -31,7 +31,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from overload_web.domain.pvf import matching, models, ports
+from overload_web.domain.pvf import matching, models, ports, rules, vendors
 from overload_web.domain.pvf.exceptions import (
     DuplicateBarcodeError,
     MissingDomainAttributeError,
@@ -216,36 +216,15 @@ class BibMatcher:
 class BibParser:
     """An domain service that to parses MARC records to domain objects."""
 
-    def __init__(
-        self,
-        bib_mapping: dict[str, Any],
-        handler: ports.MarcParserPort,
-        order_mapping: dict[str, Any],
-        vendor_mapping: dict[str, Any],
-    ) -> None:
-        """Initialize `BibParser` using a set of mapping rules and inputs.
+    def __init__(self, handler: ports.MarcParserPort) -> None:
+        """Initialize `BibParser` with a MARC parsing handler.
 
         Args:
-            bib_mapping:
-                rules for mapping bookops_marc.Bib objects to domain objects
-            collection:
-                the collection to which the records belong
             handler:
                 a `MarcParserPort` object used to handle interactions with pymarc
-            library:
-                the library whose records are being parsed
-            order_mapping:
-                rules for mapping bookops_marc.Order objects to domain objects
-            record_type:
-                the workflow two whom this record belongs
-            vendor_mapping:
-                rules for identifying the vendor to whom a record belongs
 
         """
-        self.bib_mapping = bib_mapping
         self.handler = handler
-        self.order_mapping = order_mapping
-        self.vendor_mapping = vendor_mapping
 
     def combine_marc_files(self, data: list[bytes], library: str) -> bytes:
         """Combine multiple bytes objects (ie. MARC files) into one for processing."""
@@ -265,14 +244,14 @@ class BibParser:
         order_data: list[dict[str, Any]],
         record_type: str,
         vendor: str | None,
-        vendor_info: dict[str, Any] | None,
+        vendor_info: models.VendorInfo | None,
     ) -> models.DomainBib:
         """Parse MARC binary to a list of `DomainBib` domain objects."""
         bib_dict["orders"] = [models.Order(**i) for i in order_data]
         bib_dict["binary_data"] = binary_data
         bib_dict["record_type"] = record_type
-        if isinstance(vendor_info, dict):
-            bib_dict["vendor_info"] = models.VendorInfo(**vendor_info)
+        if vendor_info is not None:
+            bib_dict["vendor_info"] = vendor_info
         else:
             bib_dict["vendor"] = vendor
         if not collection:
@@ -288,18 +267,15 @@ class BibParser:
         vendor: str | None = "UNKNOWN",
     ) -> list[models.DomainBib]:
         """Parse MARC binary to a list of `DomainBib` domain objects."""
-        vendor_info: dict[str, Any] | None
+        vendor_info: models.VendorInfo | None
         parsed = []
         reader = self.handler.get_reader(data, library=library)
         for record in reader:
-            bib_dict = self.handler.map_bib_data(obj=record, mapping=self.bib_mapping)
-            order_data = [
-                self.handler.map_order_data(obj=i, mapping=self.order_mapping)
-                for i in record.orders
-            ]
+            bib_dict = self.handler.map_bib_data(obj=record)
+            order_data = [self.handler.map_order_data(obj=i) for i in record.orders]
             if record_type == "cat":
                 vendor_info = self.handler.identify_vendor(
-                    obj=record, mapping=self.vendor_mapping
+                    obj=record, vendors=vendors.VENDORS[library]
                 )
             else:
                 vendor_info = None
@@ -377,32 +353,18 @@ class BibReviewer:
 class BibUpdater:
     """A domain service that updates bib records during processing."""
 
-    def __init__(
-        self,
-        bib_id_tags: dict[str, str],
-        default_locations: dict[str, Any],
-        handler: ports.MarcUpdaterPort,
-        order_mapping: dict[str, Any],
-    ) -> None:
-        """Initialize a `BibUpdater` using a set of rules and inputs.
+    def __init__(self, handler: ports.MarcUpdaterPort) -> None:
+        """Initialize a `BibUpdater` with a MARC updating handler.
+
+        Library-specific rules (bib ID tags, default locations, and order field
+        mapping) are defined in the `rules` module.
 
         Args:
-            bib_id_tags:
-                A dictionary containing pairs of strings indicating a library
-                and the MARC tag where it stores bib IDs
-            default_locations:
-                A dictionary containing pairs of strings indicating a
-                library/collection and its default location code
             handler:
                 a `MarcUpdaterPort` object used to handle interactions with pymarc
-            order_mapping:
-                rules for mapping domain objects MARC fields/subfields
 
         """
-        self.bib_id_tags = bib_id_tags
-        self.default_locations = default_locations
         self.handler = handler
-        self.order_mapping = order_mapping
 
     def apply_field_updates(
         self, record: models.DomainBib, updates: list[models.MarcFieldUpdateValues]
@@ -420,7 +382,7 @@ class BibUpdater:
     ) -> list[models.MarcFieldUpdateValues]:
         """Get list of MARC fields to add to or update in processed bib record."""
         updates: list[Any] = []
-        bib_id_tag = self.bib_id_tags[library]
+        bib_id_tag = rules.BIB_ID_TAGS[library]
 
         updates.extend(
             models.FieldUpdates.add_vendor_fields(
@@ -451,12 +413,14 @@ class BibUpdater:
     ) -> list[models.MarcFieldUpdateValues]:
         """Get list of MARC fields to add to or update in processed bib record."""
         updates: list[Any] = []
-        bib_id_tag = self.bib_id_tags[library]
-        default_loc = self.default_locations[library].get(collection)
+        bib_id_tag = rules.BIB_ID_TAGS[library]
+        default_loc = (
+            rules.DEFAULT_LOCATIONS[library].get(collection) if collection else None
+        )
         record.apply_order_template(template_data)
         updates.extend(
             models.FieldUpdates.update_order_fields(
-                orders=record.orders, mapping=self.order_mapping
+                orders=record.orders, mapping=rules.ORDER_FIELD_MAPPING
             )
         )
         if record_type == "sel":

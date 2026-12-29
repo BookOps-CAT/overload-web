@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import logging
 import uuid
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator
 from types import TracebackType
 from typing import Any, Protocol, Self, TypeVar, runtime_checkable
 
 from overload_web.domain.pvf.commands import Command
 from overload_web.domain.pvf.events import Event
+from overload_web.domain.pvf.models import VendorInfo
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ class BibFetcher(Protocol):  # pragma: no branch
 
     session: Any
 
-    def get_bibs_by_id(self, value: str | int, key: str) -> Sequence[dict[str, Any]]:
+    def get_bibs_by_id(self, value: str | int, key: str) -> list[dict[str, Any]]:
         """Retrieve candidate bib records that match a key-value pair.
 
         Args:
@@ -149,16 +150,16 @@ class MarcParserPort(Protocol[T]):  # pragma: no branch
         """Instantiate an object that can read MARC binary as an iterator."""
         ...
 
-    def identify_vendor(self, obj: T, mapping: dict[str, Any]) -> dict[str, Any]:
+    def identify_vendor(self, obj: T, vendors: dict[str, VendorInfo]) -> VendorInfo:
         """Determine the vendor who created a `bookops_marc.Bib` record."""
         ...
 
-    def map_bib_data(self, obj: T, mapping: dict[str, Any]) -> dict[str, Any]:
-        """Map an bib to a dictionary following a set of rules."""
+    def map_bib_data(self, obj: T) -> dict[str, Any]:
+        """Map a bib to a dictionary of `DomainBib` attributes."""
         ...
 
-    def map_order_data(self, obj: T, mapping: dict[str, Any]) -> dict[str, Any]:
-        """Map an order to a dictionary following a set of rules."""
+    def map_order_data(self, obj: Any) -> dict[str, Any]:
+        """Map an order to a dictionary of `Order` attributes."""
         ...
 
 

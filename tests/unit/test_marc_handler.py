@@ -6,7 +6,7 @@ import pytest
 from bookops_marc import Bib
 from pymarc import Field, Indicators, Subfield
 
-from overload_web.domain.pvf import models
+from overload_web.domain.pvf import models, vendors
 from overload_web.infrastructure import marc_handler
 
 
@@ -63,27 +63,19 @@ class TestMarcParser:
         assert len(list(combined)) >= 1
 
     @pytest.mark.workflow(library="nypl")
-    def test_identify_vendor(self, stub_marc, get_constants):
+    def test_identify_vendor(self, stub_marc):
         handler = marc_handler.MarcParser()
-        vendor_mapping = get_constants["parsing_rules"]["vendor_mapping"]
-        vendor_info = handler.identify_vendor(obj=stub_marc, mapping=vendor_mapping)
-        assert list(vendor_info.keys()) == [
-            "name",
-            "vendor_tags",
-            "matchpoints",
-            "bib_fields",
-        ]
-        assert vendor_info["name"] == "UNKNOWN"
+        vendor_info = handler.identify_vendor(
+            obj=stub_marc, vendors=vendors.NYPL_VENDORS
+        )
+        assert vendor_info.name == "UNKNOWN"
 
     @pytest.mark.workflow(library="bpl")
     @pytest.mark.parametrize(
         "field,vendor", [("B&amp;T SERIES", "BT SERIES"), ("INGRAM", "INGRAM")]
     )
-    def test_identify_vendor_alternate_tags(
-        self, stub_marc, get_constants, field, vendor
-    ):
+    def test_identify_vendor_alternate_tags(self, stub_marc, field, vendor):
         handler = marc_handler.MarcParser()
-        vendor_mapping = get_constants["parsing_rules"]["vendor_mapping"]
         stub_marc.add_field(
             Field(
                 tag="947",
@@ -91,14 +83,15 @@ class TestMarcParser:
                 subfields=[Subfield(code="a", value=field)],
             )
         )
-        vendor_info = handler.identify_vendor(obj=stub_marc, mapping=vendor_mapping)
-        assert vendor_info["name"] == vendor
+        vendor_info = handler.identify_vendor(
+            obj=stub_marc, vendors=vendors.BPL_VENDORS
+        )
+        assert vendor_info.name == vendor
 
     @pytest.mark.workflow(library="nypl")
-    def test_map_bib_data(self, stub_marc, get_constants):
+    def test_map_bib_data(self, stub_marc):
         handler = marc_handler.MarcParser()
-        bib_mapping = get_constants["parsing_rules"]["bib_mapping"]
-        mapped = handler.map_bib_data(obj=stub_marc, mapping=bib_mapping)
+        mapped = handler.map_bib_data(obj=stub_marc)
         assert list(mapped.keys()) == [
             "barcodes",
             "bib_id",
@@ -115,10 +108,9 @@ class TestMarcParser:
             "parsed_fields",
         ]
 
-    def test_map_order_data(self, stub_marc, get_constants):
+    def test_map_order_data(self, stub_marc):
         handler = marc_handler.MarcParser()
-        order_mapping = get_constants["parsing_rules"]["order_mapping"]
-        mapped = handler.map_order_data(obj=stub_marc.orders[0], mapping=order_mapping)
+        mapped = handler.map_order_data(obj=stub_marc.orders[0])
         assert list(mapped.keys()) == [
             "audience",
             "branches",
