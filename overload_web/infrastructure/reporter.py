@@ -21,7 +21,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 from overload_web.domain.pvf import ports
-from overload_web.domain.shared.exceptions import GoogleSheetsReportError
+from overload_web.domain.pvf.exceptions import GoogleSheetsReportError
 
 logger = logging.getLogger(__name__)
 

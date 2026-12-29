@@ -3,7 +3,7 @@
 import pytest
 
 from overload_web.domain.pvf import models, services
-from overload_web.domain.shared.exceptions import MissingDomainAttributeError
+from overload_web.domain.pvf.exceptions import MissingDomainAttributeError
 from overload_web.infrastructure import sierra_clients
 
 

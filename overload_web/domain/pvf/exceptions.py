@@ -45,7 +45,3 @@ class SierraClientError(BaseDomainError):
 
 class UnregisteredCommandError(BaseDomainError):
     """Raised when a command has no registered handler on the message bus."""
-
-
-class WorldcatQueryError(BaseDomainError):
-    """Error raised when bookops-worldcat raises an error."""

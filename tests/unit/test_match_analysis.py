@@ -5,7 +5,7 @@ import copy
 import pytest
 
 from overload_web.domain.pvf import matching, models, sierra_responses
-from overload_web.domain.shared.exceptions import MissingDomainAttributeError
+from overload_web.domain.pvf.exceptions import MissingDomainAttributeError
 
 
 @pytest.fixture

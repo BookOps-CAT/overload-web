@@ -7,14 +7,21 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Literal
 
-from overload_web.domain.shared import models
-
 
 class Action(StrEnum):
     """Whether the record should be upgraded or just cataloged."""
 
     CATALOG = "catalog"
     UPGRADE = "upgrade"
+
+
+class Collection(StrEnum):
+    """Valid values for NYPL and BPL collections."""
+
+    BRANCH = "BL"
+    RESEARCH = "RL"
+    MIXED = "MIXED"
+    NONE = "NONE"
 
 
 class IdType(StrEnum):
@@ -25,6 +32,13 @@ class IdType(StrEnum):
     LCCN = "lccn"
     OCLC_NUMBER = "oclc_number"
     UPC = "upc"
+
+
+class LibrarySystem(StrEnum):
+    """Valid values for library system."""
+
+    BPL = "bpl"
+    NYPL = "nypl"
 
 
 class MatchStatus(StrEnum):
@@ -158,10 +172,10 @@ class MatchedResultFull:
 class SourceData:
     """A domain model representing a Worldcat2Sierra query."""
 
-    collection: models.Collection | None
+    collection: Collection | None
     id: str
     id_type: IdType
-    library: models.LibrarySystem
+    library: LibrarySystem
     material_type: MaterialType
     action: Action
     record_level: str

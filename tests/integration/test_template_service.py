@@ -3,9 +3,8 @@
 import pytest
 
 from overload_web.application.pvf import queries
-from overload_web.domain.pvf import commands
-from overload_web.domain.shared.exceptions import RecordNotFoundError
-from overload_web.infrastructure import tables
+from overload_web.domain.pvf import commands, order_templates
+from overload_web.domain.pvf.exceptions import RecordNotFoundError
 
 
 class TestTemplateService:
@@ -22,7 +21,7 @@ class TestTemplateService:
         bus = stub_order_level_manager.bus
         bus.send(
             commands.CreateOrderTemplate(
-                data=tables.TemplateModel(
+                data=order_templates.OrderTemplate(
                     name="Foo", agent="Bar", blanket_po=None, id=1
                 )
             )
@@ -43,7 +42,7 @@ class TestTemplateService:
     def test_create_order_template_check(
         self, id, name, agent, stub_order_level_manager
     ):
-        template = tables.TemplateModel(
+        template = order_templates.OrderTemplate(
             id=id, name=name, agent=agent, country="xxu", primary_matchpoint="isbn"
         )
         bus = stub_order_level_manager.bus
@@ -54,10 +53,10 @@ class TestTemplateService:
         assert saved_template.id == template.id
 
     def test_update_template(self, stub_order_level_manager):
-        template = tables.TemplateModel(
+        template = order_templates.OrderTemplate(
             id=1, name="foo", agent="bar", country="xxu", primary_matchpoint="isbn"
         )
-        template_patch = tables.TemplateUpdateModel(
+        template_patch = order_templates.OrderTemplateBase(
             primary_matchpoint="upc", lang="eng"
         )
         bus = stub_order_level_manager.bus
@@ -81,7 +80,7 @@ class TestOrderTemplateHandlers:
         bus.send(
             commands.UpdateOrderTemplate(
                 template_id=1,
-                data=tables.TemplateModel(
+                data=order_templates.OrderTemplate(
                     name="Foo", agent="Bar", blanket_po=None, id=1
                 ),
             )

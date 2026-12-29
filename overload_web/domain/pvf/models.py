@@ -10,8 +10,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
-from overload_web.domain.shared import models
-from overload_web.domain.shared.exceptions import MissingDomainAttributeError
+from overload_web.domain.pvf.exceptions import MissingDomainAttributeError
 
 logger = logging.getLogger(__name__)
 
@@ -24,16 +23,40 @@ class CatalogAction(StrEnum):
     INSERT = "insert"
 
 
+class Collection(StrEnum):
+    """Valid values for NYPL and BPL collections."""
+
+    BRANCH = "BL"
+    RESEARCH = "RL"
+    MIXED = "MIXED"
+    NONE = "NONE"
+
+
+class LibrarySystem(StrEnum):
+    """Valid values for library system."""
+
+    BPL = "bpl"
+    NYPL = "nypl"
+
+
+class RecordType(StrEnum):
+    """Valid values for record type/processing workflow."""
+
+    ACQUISITIONS = "acq"
+    CATALOGING = "cat"
+    SELECTION = "sel"
+
+
 class DomainBib:
     """A domain entity representing a bib record and its associated order data."""
 
     def __init__(
         self,
         binary_data: bytes,
-        collection: models.Collection | str | None,
-        library: models.LibrarySystem | str,
+        collection: Collection | str | None,
+        library: LibrarySystem | str,
         parsed_fields: list[ParsedField] | list[dict[str, Any]],
-        record_type: models.RecordType | str,
+        record_type: RecordType | str,
         title: str,
         barcodes: list[str] | None = None,
         bib_id: str | None = None,
@@ -103,18 +126,18 @@ class DomainBib:
         self.bib_id = bib_id
         self.binary_data = binary_data
         self.branch_call_number = branch_call_number
-        self.collection = models.Collection(collection).upper() if collection else None
+        self.collection = Collection(collection).upper() if collection else None
         self.command_tag = command_tag
         self.control_number = control_number
         self.isbn = isbn
-        self.library = models.LibrarySystem(library)
+        self.library = LibrarySystem(library)
         self.oclc_number = oclc_number
         self.orders = orders if orders else []
         self.parsed_fields = [
             i if isinstance(i, ParsedField) else ParsedField(**i) for i in parsed_fields
         ]
         self.research_call_number = research_call_number
-        self.record_type = models.RecordType(record_type)
+        self.record_type = RecordType(record_type)
         self.title = title
         self.upc = upc
         self.update_date = update_date

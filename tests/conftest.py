@@ -414,7 +414,7 @@ class FakeTemplateRepository(unit_of_work.OrderTemplateRepository):
             return None
         updates = {"id": id}
         self.templates = [i for i in self.templates if i != obj]
-        for k, v in data.model_dump().items():
+        for k, v in data.__dict__.items():
             if not getattr(obj, k):
                 updates[k] = v
         new = order_templates.OrderTemplate(**updates)

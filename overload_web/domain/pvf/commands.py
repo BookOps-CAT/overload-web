@@ -6,7 +6,12 @@ from typing import Any
 
 from overload_web.domain.pvf.models import WorkflowStatus
 from overload_web.domain.pvf.order_templates import OrderTemplateBase
-from overload_web.domain.shared.models import Command
+
+
+@dataclass
+class Command:
+    """Base class for all commands."""
+
 
 # ==========================================================================
 # Process Vendor File Workflow Steps
@@ -110,7 +115,7 @@ class OutputFullLevelRecords(Command):
 
 
 # 6) Finish workflow
-@dataclass(frozen=True)
+@dataclass
 class CleanUpWorkflowFiles(Command):
     """Delete all intermediate and files after processing."""
 
@@ -122,7 +127,7 @@ class CleanUpWorkflowFiles(Command):
 # ==========================================================================
 
 
-@dataclass(frozen=True)
+@dataclass
 class UploadFileToWorkflow(Command):
     """Command to add an incoming file to a workflow."""
 
@@ -132,7 +137,7 @@ class UploadFileToWorkflow(Command):
     workflow_id: uuid.UUID
 
 
-@dataclass(frozen=True)
+@dataclass
 class DeleteFileFromWorkflow(Command):
     """Command to remove a file from a workflow."""
 
@@ -145,14 +150,14 @@ class DeleteFileFromWorkflow(Command):
 # ==========================================================================
 
 
-@dataclass(frozen=True)
+@dataclass
 class CreateOrderTemplate(Command):
     """Command to save a new order template to the database."""
 
     data: OrderTemplateBase
 
 
-@dataclass(frozen=True)
+@dataclass
 class UpdateOrderTemplate(Command):
     """Command to update an existing order template within the database."""
 
@@ -165,7 +170,7 @@ class UpdateOrderTemplate(Command):
 # ==========================================================================
 
 
-@dataclass(frozen=True)
+@dataclass
 class CreateOutputReport(Command):
     """Command a report summary for a batch of processed records."""
 

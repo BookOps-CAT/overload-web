@@ -11,7 +11,7 @@ from sqlalchemy import Engine
 from sqlmodel import Session, SQLModel, select
 
 from overload_web.domain.pvf import aggregate, files, order_templates, ports
-from overload_web.domain.shared.exceptions import ClosedSQLModelSessionError
+from overload_web.domain.pvf.exceptions import ClosedSQLModelSessionError
 from overload_web.infrastructure import tables
 
 logger = logging.getLogger(__name__)

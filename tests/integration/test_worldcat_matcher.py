@@ -5,8 +5,8 @@ import copy
 import pytest
 
 from overload_web.application.wc2s import match
-from overload_web.domain.shared.exceptions import WorldcatQueryError
 from overload_web.domain.wc2s import oclc_matcher, worldcat
+from overload_web.domain.wc2s.exceptions import WorldcatQueryError
 from overload_web.infrastructure import marc_handler, oclc
 
 
@@ -61,7 +61,7 @@ class TestWorldcatFetcher:
     @pytest.mark.parametrize("library", ["bpl", "nypl"])
     def test_get_full_bib_by_id(self, mock_wc_session, library, caplog):
         fetcher = oclc.WorldcatFetcher(session=oclc.OclcSession(library=library))
-        fetcher.get_full_bib_by_id(oclc_number=1)
+        fetcher.get_full_bib_by_id(oclc_number="1")
         assert len(caplog.records) == 1
         assert "Querying WorldCat for full MARC record for" in caplog.messages[0]
 
@@ -69,12 +69,12 @@ class TestWorldcatFetcher:
     def test_get_full_bib_by_id_error(self, mock_wc_session_error, library):
         fetcher = oclc.WorldcatFetcher(session=oclc.OclcSession(library=library))
         with pytest.raises(WorldcatQueryError):
-            fetcher.get_full_bib_by_id(oclc_number=1)
+            fetcher.get_full_bib_by_id(oclc_number="1")
 
     @pytest.mark.parametrize("library", ["bpl", "nypl"])
     def test_get_full_bib_json_by_id(self, mock_wc_session, library, caplog):
         fetcher = oclc.WorldcatFetcher(session=oclc.OclcSession(library=library))
-        bib_json = fetcher.get_full_bib_json_by_id(oclc_number=1)
+        bib_json = fetcher.get_full_bib_json_by_id(oclc_number="1")
         assert isinstance(bib_json, dict)
         assert len(caplog.records) == 1
         assert "Querying WorldCat for full bib record in json for" in caplog.messages[0]
@@ -83,7 +83,7 @@ class TestWorldcatFetcher:
     def test_get_full_bib_json_by_id_error(self, mock_wc_session_error, library):
         fetcher = oclc.WorldcatFetcher(session=oclc.OclcSession(library=library))
         with pytest.raises(WorldcatQueryError):
-            fetcher.get_full_bib_json_by_id(oclc_number=1)
+            fetcher.get_full_bib_json_by_id(oclc_number="1")
 
 
 @pytest.mark.parametrize(

@@ -5,7 +5,12 @@ from dataclasses import dataclass
 from typing import Any
 
 from overload_web.domain.pvf.models import WorkflowStatus
-from overload_web.domain.shared.models import Event
+
+
+@dataclass
+class Event:
+    """Base class for all events."""
+
 
 # Process Vendor File Workflow Steps
 

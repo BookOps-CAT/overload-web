@@ -6,7 +6,7 @@ import logging
 from collections.abc import Callable
 
 from overload_web.domain.pvf import commands, events, ports
-from overload_web.domain.shared.exceptions import UnregisteredCommandError
+from overload_web.domain.pvf.exceptions import UnregisteredCommandError
 
 logger = logging.getLogger(__name__)
 

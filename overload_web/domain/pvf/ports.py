@@ -8,7 +8,8 @@ from collections.abc import Callable, Iterator, Sequence
 from types import TracebackType
 from typing import Any, Protocol, Self, TypeVar, runtime_checkable
 
-from overload_web.domain.shared.models import Command, Event
+from overload_web.domain.pvf.commands import Command
+from overload_web.domain.pvf.events import Event
 
 logger = logging.getLogger(__name__)
 

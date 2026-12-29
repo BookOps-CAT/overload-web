@@ -4,7 +4,7 @@ import uuid
 from typing import Any
 
 from overload_web.domain.pvf import aggregate, files, models, order_templates, ports
-from overload_web.domain.shared.exceptions import RecordNotFoundError
+from overload_web.domain.pvf.exceptions import RecordNotFoundError
 
 
 def get_batch_data(

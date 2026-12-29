@@ -7,7 +7,7 @@ import pytest
 from sqlmodel import SQLModel, create_engine
 
 from overload_web.domain.pvf import aggregate, files, models, order_templates
-from overload_web.domain.shared.exceptions import ClosedSQLModelSessionError
+from overload_web.domain.pvf.exceptions import ClosedSQLModelSessionError
 from overload_web.infrastructure import unit_of_work
 
 logger = logging.getLogger(__name__)

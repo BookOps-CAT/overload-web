@@ -6,8 +6,9 @@ from typing import Any
 
 import pytest
 
-from overload_web.domain.shared.exceptions import UnregisteredCommandError
-from overload_web.domain.shared.models import Command, Event
+from overload_web.domain.pvf.commands import Command
+from overload_web.domain.pvf.events import Event
+from overload_web.domain.pvf.exceptions import UnregisteredCommandError
 from overload_web.infrastructure import message_bus
 
 logger = logging.getLogger(__name__)
