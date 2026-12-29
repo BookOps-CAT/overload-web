@@ -81,16 +81,10 @@ class PVFBatch(SQLModel, table=True):
     __tablename__ = "batches"
 
     id: uuid.UUID = Field(default=None, primary_key=True, index=True)
-    call_number_report: list[dict[str, Any]] | None = Field(sa_column=Column(JSON))
-    duplicate_report: list[dict[str, Any]] = Field(sa_column=Column(JSON))
     file_names: list[str] = Field(sa_column=Column(JSON))
     missing_barcodes: list[str] | None = Field(sa_column=Column(JSON))
-    processing_integrity: bool
     record_type: str = Field(nullable=False)
     stats: list[dict[str, Any]] = Field(sa_column=Column(JSON))
-    total_files: int
-    total_records: int
-    vendor_report: list[dict[str, Any]] = Field(sa_column=Column(JSON))
 
     files: list["ProcessedFileModel"] = Relationship(
         back_populates="batch", sa_relationship_kwargs={"lazy": "selectin"}

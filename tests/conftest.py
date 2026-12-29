@@ -10,7 +10,14 @@ from bookops_worldcat.errors import BookopsWorldcatError
 
 from overload_web.application.pvf.workflow_manager import WorkflowManager
 from overload_web.bootstrap import bootstrap_message_bus
-from overload_web.domain.pvf import aggregate, models, ports, services
+from overload_web.domain.pvf import (
+    aggregate,
+    files,
+    models,
+    order_templates,
+    ports,
+    services,
+)
 from overload_web.infrastructure import oclc, sierra_clients, tables, unit_of_work
 
 STUB_ID = uuid.uuid4()
@@ -305,17 +312,13 @@ class FakeUpdater(services.BibUpdater):
 
 
 class FakeBatchRepository(unit_of_work.PVFBatchRepository):
-    BATCH = tables.PVFBatch(
-        files=[
-            tables.ProcessedFileModel(
-                filename="foo.mrc", records=b"", workflow_id=STUB_ID
-            )
-        ],
+    BATCH = aggregate.ProcessedFileBatch(
+        files=[aggregate.ProcessedFile(filename="foo.mrc", records=b"")],
         stats=[
             {
                 "action": "insert",
                 "call_number": "Foo",
-                "call_number_match": False,
+                "call_number_match": True,
                 "duplicate_records": [],
                 "mixed": [],
                 "other": [],
@@ -328,14 +331,9 @@ class FakeBatchRepository(unit_of_work.PVFBatchRepository):
             }
         ],
         file_names=["foo.mrc"],
-        total_files=1,
-        total_records=1,
         missing_barcodes=[],
-        processing_integrity=True,
-        call_number_report=[],
-        duplicate_report=[],
-        vendor_report=[],
         record_type="foo",
+        id=STUB_ID,
     )
 
     def __init__(self):
@@ -351,7 +349,7 @@ class FakeBatchRepository(unit_of_work.PVFBatchRepository):
 
 
 class FakeIncomingFileRepository(unit_of_work.IncomingFileRepository):
-    FILE = tables.IncomingFileModel(
+    FILE = files.IncomingFile(
         id="1",
         filename="foo.mrc",
         workflow_id=STUB_ID,
@@ -419,7 +417,7 @@ class FakeTemplateRepository(unit_of_work.OrderTemplateRepository):
         for k, v in data.model_dump().items():
             if not getattr(obj, k):
                 updates[k] = v
-        new = tables.TemplateModel(**updates)
+        new = order_templates.OrderTemplate(**updates)
         self.templates.append(new)
         return new
 

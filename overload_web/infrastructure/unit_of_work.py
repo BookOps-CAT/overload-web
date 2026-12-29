@@ -11,7 +11,7 @@ from typing import Any, Self
 from sqlalchemy import Engine
 from sqlmodel import Session, SQLModel, select
 
-from overload_web.domain.pvf import ports
+from overload_web.domain.pvf import aggregate, files, order_templates, ports
 from overload_web.domain.shared.exceptions import ClosedSQLModelSessionError
 from overload_web.infrastructure import tables
 
@@ -115,7 +115,7 @@ class IncomingFileRepository(ports.IncomingFileRepositoryProtocol):
         file = results.one_or_none()
         self.session.delete(file)
 
-    def get(self, id: str) -> tables.IncomingFileModel | None:
+    def get(self, id: str) -> files.IncomingFile | None:
         """Retrieve a `IncomingFileModel` object by its ID.
 
         Args:
@@ -126,9 +126,9 @@ class IncomingFileRepository(ports.IncomingFileRepositoryProtocol):
 
         """
         batch = self.session.get(tables.IncomingFileModel, id)
-        return batch if batch else None
+        return files.IncomingFile(**batch.model_dump()) if batch else None
 
-    def list_by_id(self, id: uuid.UUID) -> Sequence[tables.IncomingFileModel]:
+    def list_by_id(self, id: uuid.UUID) -> Sequence[files.IncomingFile]:
         """Retrieve all `IncomingFileModel` objects in the database.
 
         Args:
@@ -143,9 +143,9 @@ class IncomingFileRepository(ports.IncomingFileRepositoryProtocol):
         )
         results = self.session.exec(statement)
         all_files = results.all()
-        return all_files
+        return [files.IncomingFile(**i.model_dump()) for i in all_files]
 
-    def save(self, obj: tables.IncomingFileModel) -> tables.IncomingFileModel:
+    def save(self, obj: tables.IncomingFileModel) -> files.IncomingFile:
         """Add a new `IncomingFileModel` to the database.
 
         Args:
@@ -159,7 +159,7 @@ class IncomingFileRepository(ports.IncomingFileRepositoryProtocol):
         self.session.add(valid_obj)
         self.session.flush()
         self.session.refresh(valid_obj)
-        return valid_obj
+        return files.IncomingFile(**valid_obj.model_dump())
 
 
 class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
@@ -174,7 +174,7 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
         """
         self.session = session
 
-    def get(self, id: int) -> tables.TemplateModel | None:
+    def get(self, id: int) -> order_templates.OrderTemplate | None:
         """Retrieve a `TemplateModel` object by its ID.
 
         Args:
@@ -185,11 +185,13 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
 
         """
         template = self.session.get(tables.TemplateModel, id)
-        return template if template else None
+        return (
+            order_templates.OrderTemplate(**template.model_dump()) if template else None
+        )
 
     def list_templates(
         self, offset: int | None = 0, limit: int | None = 0
-    ) -> Sequence[tables.TemplateModel]:
+    ) -> Sequence[order_templates.OrderTemplate]:
         """Retrieve all `TemplateModel` objects in the database.
 
         Args:
@@ -203,9 +205,9 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
         statement = select(tables.TemplateModel).offset(offset).limit(limit)
         results = self.session.exec(statement)
         all_templates = results.all()
-        return all_templates
+        return [order_templates.OrderTemplate(**i.model_dump()) for i in all_templates]
 
-    def save(self, obj: tables.TemplateModel) -> tables.TemplateModel:
+    def save(self, obj: tables.TemplateModel) -> order_templates.OrderTemplate:
         """Add a new `TemplateModel` to the database.
 
         Args:
@@ -219,9 +221,9 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
         self.session.add(valid_obj)
         self.session.flush()
         self.session.refresh(valid_obj)
-        return valid_obj
+        return order_templates.OrderTemplate(**valid_obj.model_dump())
 
-    def update(self, data: SQLModel, id: int) -> tables.TemplateModel | None:
+    def update(self, data: SQLModel, id: int) -> order_templates.OrderTemplate | None:
         """Update an existing `TemplateModel` in the database.
 
         Args:
@@ -243,7 +245,9 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
             self.session.add(template)
             self.session.flush()
             self.session.refresh(template)
-        return template if template else None
+        return (
+            order_templates.OrderTemplate(**template.model_dump()) if template else None
+        )
 
 
 class PVFBatchRepository(ports.BatchRepositoryProtocol):
@@ -258,7 +262,7 @@ class PVFBatchRepository(ports.BatchRepositoryProtocol):
         """
         self.session = session
 
-    def get(self, id: uuid.UUID) -> tables.PVFBatch | None:
+    def get(self, id: uuid.UUID) -> aggregate.ProcessedFileBatch | None:
         """Retrieve a `PVFBatch` object by its ID.
 
         Args:
@@ -269,9 +273,20 @@ class PVFBatchRepository(ports.BatchRepositoryProtocol):
 
         """
         batch = self.session.get(tables.PVFBatch, id)
-        return batch if batch else None
+        return (
+            aggregate.ProcessedFileBatch(
+                file_names=batch.file_names,
+                files=[aggregate.ProcessedFile(**i.model_dump()) for i in batch.files],
+                id=batch.id,
+                record_type=batch.record_type,
+                stats=batch.stats,
+                missing_barcodes=batch.missing_barcodes,
+            )
+            if batch
+            else None
+        )
 
-    def save(self, obj: tables.PVFBatch) -> tables.PVFBatch:
+    def save(self, obj: tables.PVFBatch) -> aggregate.ProcessedFileBatch:
         """Add a new `PVFBatch` to the database.
 
         Args:
@@ -289,20 +304,23 @@ class PVFBatchRepository(ports.BatchRepositoryProtocol):
             files=valid_files,
             stats=obj.stats,
             file_names=obj.file_names,
-            total_files=obj.total_files,
-            total_records=obj.total_records,
             missing_barcodes=obj.missing_barcodes,
-            processing_integrity=obj.processing_integrity,
-            call_number_report=obj.call_number_report,
-            duplicate_report=obj.duplicate_report,
-            vendor_report=obj.vendor_report,
             id=obj.id,
             record_type=obj.record_type,
         )
         self.session.add(valid_batch)
         self.session.flush()
         self.session.refresh(valid_batch)
-        return valid_batch
+        return aggregate.ProcessedFileBatch(
+            file_names=valid_batch.file_names,
+            files=[
+                aggregate.ProcessedFile(**i.model_dump()) for i in valid_batch.files
+            ],
+            id=valid_batch.id,
+            record_type=valid_batch.record_type,
+            missing_barcodes=valid_batch.missing_barcodes,
+            stats=valid_batch.stats,
+        )
 
 
 class ProcessedFileRepository(ports.ProcessedFileRepositoryProtocol):
@@ -317,7 +335,7 @@ class ProcessedFileRepository(ports.ProcessedFileRepositoryProtocol):
         """
         self.session = session
 
-    def get(self, id: str | int) -> tables.ProcessedFileModel | None:
+    def get(self, id: str | int) -> files.VendorFile | None:
         """Retrieve a `ProcessedFileModel` object by its ID.
 
         Args:
@@ -328,7 +346,7 @@ class ProcessedFileRepository(ports.ProcessedFileRepositoryProtocol):
 
         """
         file = self.session.get(tables.ProcessedFileModel, id)
-        return file if file else None
+        return files.VendorFile(**file.model_dump()) if file else None
 
 
 class WorkflowStatusRepository(ports.WorkflowRepositoryProtocol):

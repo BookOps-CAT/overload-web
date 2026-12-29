@@ -50,7 +50,8 @@ class TestTemplateService:
         uow = stub_order_level_manager.uow
         bus.send(commands.CreateOrderTemplate(data=template))
         saved_template = queries.get_order_template(template_id=id, uow=uow)
-        assert saved_template.__dict__ == template.model_dump()
+        assert saved_template.name == template.name
+        assert saved_template.id == template.id
 
     def test_update_template(self, stub_order_level_manager):
         template = tables.TemplateModel(

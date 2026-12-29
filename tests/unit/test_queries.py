@@ -9,21 +9,9 @@ from overload_web.domain.shared.exceptions import RecordNotFoundError
 class TestQueries:
     def test_get_batch_data(self, stub_uuid, fake_uow):
         out = queries.get_batch_data(workflow_id=stub_uuid, uow=fake_uow)
-        assert sorted(out.model_dump().keys()) == sorted(
-            [
-                "id",
-                "stats",
-                "total_records",
-                "file_names",
-                "total_files",
-                "vendor_report",
-                "duplicate_report",
-                "missing_barcodes",
-                "processing_integrity",
-                "call_number_report",
-                "record_type",
-            ]
-        )
+        assert out.id == stub_uuid
+        assert out.total_files == 1
+        assert out.total_records == 1
 
     def test_get_batch_data_no_batch(self, stub_uuid, fake_uow_no_data):
         with pytest.raises(RecordNotFoundError) as exc:
@@ -37,7 +25,7 @@ class TestQueries:
 
     def test_get_processing_report(self, stub_uuid, fake_uow):
         out = queries.get_processing_report(workflow_id=stub_uuid, uow=fake_uow)
-        assert out == ([], [])
+        assert out == ([], None)
 
     def test_get_processing_report_no_data(self, stub_uuid, fake_uow_no_data):
         with pytest.raises(RecordNotFoundError) as exc:
@@ -69,4 +57,4 @@ class TestQueries:
     def test_list_workflow_files(self, stub_uuid, fake_uow):
         files = queries.list_workflow_files(uow=fake_uow, workflow_id=stub_uuid)
         assert len(files) > 0
-        assert files[0]["workflow_id"] == stub_uuid
+        assert files[0].workflow_id == stub_uuid

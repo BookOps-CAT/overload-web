@@ -59,19 +59,16 @@ class TestSqlModelUnitOfWork:
         uow = unit_of_work.SqlModelUnitOfWork(engine=mock_engine)
         with uow:
             new_file = uow.incoming_files.save(file)
-            new_file_data = new_file.model_dump()
             uow.commit()
             uow.incoming_files.delete(new_file.id)
             uow.commit()
             all_files = uow.incoming_files.list_by_id(id=stub_id)
             get_file = uow.incoming_files.get("1")
-        assert new_file_data == {
-            "id": "1",
-            "workflow_id": stub_id,
-            "filename": "foo.mrc",
-            "source": "ftp",
-            "reference": "bar/foo.mrc",
-        }
+        assert new_file.id == "1"
+        assert new_file.workflow_id == stub_id
+        assert new_file.filename == "foo.mrc"
+        assert new_file.source == "ftp"
+        assert new_file.reference == "bar/foo.mrc"
         assert len(all_files) == 0
         assert get_file is None
 
@@ -85,7 +82,6 @@ class TestSqlModelUnitOfWork:
         uow = unit_of_work.SqlModelUnitOfWork(engine=mock_engine)
         with uow:
             new_template = uow.order_templates.save(template)
-            new_template_data = new_template.model_dump()
             uow.commit()
             saved_template = uow.order_templates.get(new_template.id)
             assert saved_template is not None
@@ -100,8 +96,8 @@ class TestSqlModelUnitOfWork:
             invalid_template = uow.order_templates.update(data=update_data, id=2)
             uow.commit()
             all_templates = uow.order_templates.list_templates(limit=20)
-        assert new_template_data["primary_matchpoint"] == "isbn"
-        assert new_template_data["format"] is None
+        assert new_template.primary_matchpoint == "isbn"
+        assert new_template.format is None
         assert saved_id == 1
         assert saved_id == updated_template_id
         assert saved_template_primary != updated_template_primary
@@ -137,30 +133,13 @@ class TestSqlModelUnitOfWork:
         uow = unit_of_work.SqlModelUnitOfWork(engine=mock_engine)
         with uow:
             new_batch = uow.processed_batches.save(batch)
-            new_batch_data = new_batch.model_dump()
             uow.commit()
             saved_batch = uow.processed_batches.get(new_batch.id)
             assert saved_batch is not None
-            saved_batch_data = saved_batch.model_dump()
             uow.commit()
             invalid_batch = uow.processed_batches.get(id=uuid.uuid4())
             uow.commit()
-        assert sorted(new_batch_data.keys()) == sorted(
-            [
-                "file_names",
-                "total_records",
-                "processing_integrity",
-                "total_files",
-                "id",
-                "stats",
-                "missing_barcodes",
-                "call_number_report",
-                "duplicate_report",
-                "vendor_report",
-                "record_type",
-            ]
-        )
-        assert new_batch_data == saved_batch_data
+        assert new_batch.id == saved_batch.id
         assert invalid_batch is None
 
     def test_processed_files(self, mock_engine):

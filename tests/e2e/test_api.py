@@ -6,7 +6,7 @@ from sqlmodel import create_engine
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from overload_web.application.pvf import file_handling, queries, report_service
-from overload_web.domain.pvf import files, ports
+from overload_web.domain.pvf import aggregate, files, ports
 from overload_web.infrastructure import message_bus, tables
 from overload_web.main import app
 
@@ -494,17 +494,11 @@ class TestApp:
             )
         )
         mock_batch = mocker.Mock(
-            return_value=tables.PVFBatch(
+            return_value=aggregate.ProcessedFileBatch(
                 id=stub_uuid,
-                call_number_report=[],
-                duplicate_report=[],
                 file_names=[],
                 missing_barcodes=[],
-                processing_integrity=True,
-                stats=[{}],
-                total_files=1,
-                total_records=1,
-                vendor_report=[],
+                stats=[],
                 files=[],
                 record_type="cat",
             )

@@ -27,7 +27,7 @@ def get_order_template(
     with uow:
         data = uow.order_templates.get(id=template_id)
         if data:
-            return order_templates.OrderTemplate(**data.model_dump())
+            return data
     raise RecordNotFoundError(resource_type="OrderTemplate", resource_id=template_id)
 
 
@@ -36,7 +36,7 @@ def get_processed_file(file_id: str, uow: ports.UnitOfWorkProtocol) -> files.Ven
     with uow:
         file = uow.processed_files.get(file_id)
         if file:
-            return files.VendorFile(filename=file.filename, content=file.records)
+            return file
     raise RecordNotFoundError(resource_type="ProcessedFile", resource_id=file_id)
 
 
@@ -69,14 +69,12 @@ def list_order_templates(
 ) -> list[order_templates.OrderTemplate]:
     """List all order templates."""
     with uow:
-        template_list = uow.order_templates.list_templates(offset=offset, limit=limit)
-        return [order_templates.OrderTemplate(**i.model_dump()) for i in template_list]
+        return uow.order_templates.list_templates(offset=offset, limit=limit)
 
 
 def list_workflow_files(
     workflow_id: uuid.UUID, uow: ports.UnitOfWorkProtocol
-) -> list[dict[str, Any]]:
+) -> list[files.IncomingFile]:
     """List all files associated with a workflow ID."""
     with uow:
-        files = uow.incoming_files.list_by_id(workflow_id)
-        return [f.model_dump() for f in files]
+        return uow.incoming_files.list_by_id(workflow_id)

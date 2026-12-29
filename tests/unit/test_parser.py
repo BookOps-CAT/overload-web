@@ -161,6 +161,7 @@ class TestBibParser:
         assert len(records) == 1
         assert records[0].library == mock_marc.library
         assert records[0].record_type == "cat"
+        assert records[0].vendor_info is not None
         assert records[0].vendor_info.name == "UNKNOWN"
         assert records[0].update_date == "20000101010001.0"
         assert records[0].update_datetime == datetime.datetime(2000, 1, 1, 1, 0, 1, 0)

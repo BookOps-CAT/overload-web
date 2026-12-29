@@ -265,7 +265,7 @@ class IncomingFileRepositoryProtocol(Protocol[T]):  # pragma: no branch
         """Delete an object from a database."""
         ...
 
-    def get(self, id: str) -> T:
+    def get(self, id: str) -> T | None:
         """Delete an object from a database."""
         ...
 
