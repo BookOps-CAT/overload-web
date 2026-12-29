@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import uuid
-from collections.abc import Sequence
 from types import TracebackType
 from typing import Any, Self
 
@@ -128,14 +127,14 @@ class IncomingFileRepository(ports.IncomingFileRepositoryProtocol):
         batch = self.session.get(tables.IncomingFileModel, id)
         return files.IncomingFile(**batch.model_dump()) if batch else None
 
-    def list_by_id(self, id: uuid.UUID) -> Sequence[files.IncomingFile]:
+    def list_by_id(self, id: uuid.UUID) -> list[files.IncomingFile]:
         """Retrieve all `IncomingFileModel` objects in the database.
 
         Args:
             id: the `workflow_id` whose files to retrieve.
 
         Returns:
-            a sequence of `IncomingFileModel` objects.
+            a list of `IncomingFileModel` objects.
 
         """
         statement = select(tables.IncomingFileModel).where(
@@ -191,7 +190,7 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
 
     def list_templates(
         self, offset: int | None = 0, limit: int | None = 0
-    ) -> Sequence[order_templates.OrderTemplate]:
+    ) -> list[order_templates.OrderTemplate]:
         """Retrieve all `TemplateModel` objects in the database.
 
         Args:
@@ -199,7 +198,7 @@ class OrderTemplateRepository(ports.TemplateRepositoryProtocol):
             limit: the maximum number of `TemplateModel` objects to return
 
         Returns:
-            a sequence of `TemplateModel` objects.
+            a list of `TemplateModel` objects.
 
         """
         statement = select(tables.TemplateModel).offset(offset).limit(limit)

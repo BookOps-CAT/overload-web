@@ -223,9 +223,7 @@ class TemplateRepositoryProtocol(Protocol[T]):  # pragma: no branch
         """Get objects from a database."""
         ...
 
-    def list_templates(
-        self, offset: int | None = 0, limit: int | None = 0
-    ) -> Sequence[T]:
+    def list_templates(self, offset: int | None = 0, limit: int | None = 0) -> list[T]:
         """List all objects in a database."""
         ...
 
@@ -269,7 +267,7 @@ class IncomingFileRepositoryProtocol(Protocol[T]):  # pragma: no branch
         """Delete an object from a database."""
         ...
 
-    def list_by_id(self, id: uuid.UUID) -> Sequence[T]:
+    def list_by_id(self, id: uuid.UUID) -> list[T]:
         """List all objects in a database filtering by a specific id."""
         ...
 
