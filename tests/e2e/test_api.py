@@ -7,7 +7,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from overload_web.application.pvf import file_handling, queries, report_service
 from overload_web.domain.pvf import aggregate, files, ports
-from overload_web.infrastructure import message_bus, tables
+from overload_web.infrastructure import file_io, message_bus, tables
 from overload_web.main import app
 
 
@@ -77,6 +77,7 @@ def overrides(monkeypatch):
         "overload_web.infrastructure.file_io.SFTPFileRetriever.connect", client
     )
     monkeypatch.setattr("overload_web.infrastructure.file_io.LocalFileStorage", storage)
+
     monkeypatch.setattr(
         "overload_web.infrastructure.unit_of_work.SqlModelUnitOfWork", uow
     )
@@ -88,6 +89,13 @@ def engine_override(monkeypatch):
         return create_engine("sqlite:///:memory:")
 
     monkeypatch.setattr("overload_web.presentation.pvf_deps.create_engine", engine)
+
+
+@pytest.fixture
+def s3_storage(s3_client):
+    return file_io.S3FileStorage(
+        bucket="test-bucket", prefix="uploads", client=s3_client
+    )
 
 
 @pytest.mark.usefixtures("overrides")
@@ -184,6 +192,16 @@ class TestApp:
         }
 
     def test_files_router_cleanup(self, stub_uuid, mocker):
+        mock = mocker.Mock()
+        mocker.patch.object(message_bus.MessageBus, "send", mock)
+        response = self.client.post("/files/cleanup", data={"workflow_id": stub_uuid})
+        assert response.status_code == 204
+        assert response.url == f"{self.base_url}/files/cleanup"
+        assert dict(response.headers.items()) == {
+            "hx-trigger": "workflow-files-changed"
+        }
+
+    def test_files_router_cleanup_s3(self, stub_uuid, mocker, s3_storage):
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
         response = self.client.post("/files/cleanup", data={"workflow_id": stub_uuid})
@@ -592,6 +610,11 @@ class TestApp:
         assert response.status_code == 422
         assert "Invalid file encoding on /wc2s/match_record" in caplog.text
 
+    def test_health_check(self):
+        response = self.client.get("/health")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok"}
+
     def test_request_validation_error(self, mocker, caplog):
         mock = mocker.Mock()
         mocker.patch.object(message_bus.MessageBus, "send", mock)
@@ -611,6 +634,19 @@ class TestApp:
         assert "Timeout on /files/list: " in caplog.text
         assert (
             "The operation took too long to respond. Please try again." in response.text
+        )
+
+    def test_invalid_storage_backend(self, stub_uuid, monkeypatch, caplog, s3_storage):
+        monkeypatch.setenv("STORAGE_BACKEND", "foo")
+        response = self.client.post(
+            "/files/upload",
+            data={"vendor": None, "workflow_id": str(stub_uuid)},
+            files={"file": ("baz.mrc", b"", "text/plain")},
+        )
+        assert response.status_code == 500
+        assert (
+            "Unhandled error on /files/upload: Invalid STORAGE_BACKEND: 'foo'. Must be 'local' or 's3'."
+            in caplog.text
         )
 
     @pytest.mark.parametrize(

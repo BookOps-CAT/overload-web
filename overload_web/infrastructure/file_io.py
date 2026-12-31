@@ -1,10 +1,9 @@
-"""Local and FTP/SFTP file I/O implementations for Overload.
+"""Local, S3, and FTP/SFTP file I/O implementations for Overload.
 
 This module contains classes to load files from and write files to local
-directories and remote FTP/SFTP servers. The classes that interact with remote
-directories within this module use the BookOps/file-retriever library.
-The classes within this module are concrete implementations of the `FileRetriever`
-and `FileStorage` protocols within the domain model.
+directories, AWS S3 buckets, and remote FTP/SFTP servers. The classes within
+this module are concrete implementations of the `FileRetriever` and
+`FileStorage` protocols within the domain model.
 """
 
 from __future__ import annotations
@@ -19,7 +18,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+import boto3
 import paramiko
+from botocore.exceptions import ClientError
 
 from overload_web.domain.pvf import aggregate, ports
 
@@ -37,7 +38,7 @@ class LocalFileStorage(ports.FileStorage):
 
         """
         self.base_path = Path(base_path)
-        self.base_path.mkdir(exist_ok=True)
+        self.base_path.mkdir(parents=True, exist_ok=True)
 
     def delete(self, reference: str) -> None:
         """Delete an uploaded file from local storage."""
@@ -87,6 +88,95 @@ class LocalFileStorage(ports.FileStorage):
         file_path = self.base_path / f"{id}_state.pkl"
         with open(file_path, "wb") as f:
             pickle.dump(job, f)
+
+
+class S3FileStorage(ports.FileStorage):
+    """Performs file I/O operations on an AWS S3 bucket.
+
+    Files are stored as objects under `prefix` in `bucket`. The reference returned
+    by `save` (and stored in the database) is the object's key.
+
+    AWS credentials are not passed in: boto3 finds them on its own. On ECS they
+    come from the task's IAM role; locally they come from your AWS CLI profile
+    or the `AWS_*` environment variables.
+    """
+
+    def __init__(
+        self, bucket: str, prefix: str = "uploads", client: Any | None = None
+    ) -> None:
+        """Initialize `S3FileStorage` object.
+
+        Args:
+            bucket: name of the S3 bucket where files should be read/written.
+            prefix: "folder" within the bucket where files are stored.
+            client: an optional boto3 S3 client. One is created if not provided.
+
+        """
+        self.bucket = bucket
+        self.prefix = prefix.strip("/")
+        self.client = client if client is not None else boto3.client("s3")
+
+    def _key(self, name: str) -> str:
+        return f"{self.prefix}/{name}" if self.prefix else name
+
+    def _state_key(self, id: uuid.UUID) -> str:
+        return self._key(f"{id}_state.pkl")
+
+    def _get(self, key: str) -> bytes | None:
+        """Return an object's content, or `None` if the object does not exist."""
+        try:
+            response = self.client.get_object(Bucket=self.bucket, Key=key)
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") in ("NoSuchKey", "404"):
+                return None
+            raise
+        return response["Body"].read()
+
+    def delete(self, reference: str) -> None:
+        """Delete an uploaded file from the bucket.
+
+        S3 does not raise an error when the object does not exist.
+        """
+        self.client.delete_object(Bucket=self.bucket, Key=reference)
+        logger.info("Deleted original file: s3://%s/%s", self.bucket, reference)
+
+    def delete_intermediate_records(self, id: uuid.UUID) -> None:
+        """Delete serialized intermediate domain state from the bucket."""
+        key = self._state_key(id)
+        self.client.delete_object(Bucket=self.bucket, Key=key)
+        logger.info("Deleted intermediate state file: s3://%s/%s", self.bucket, key)
+
+    def load(self, reference: str) -> bytes:
+        """Load a file from the bucket."""
+        content = self._get(reference)
+        if content is None:
+            raise FileNotFoundError(f"File {reference} not found.")
+        return content
+
+    def load_intermediate_records(
+        self, id: uuid.UUID
+    ) -> aggregate.AbstractProcessingJob:
+        """Deserialize the domain objects back into memory."""
+        content = self._get(self._state_key(id))
+        if content is None:
+            raise FileNotFoundError(
+                f"Intermediate state file {id}_state.pkl not found."
+            )
+        return pickle.loads(content)
+
+    def save(self, id: str, filename: str, content: bytes) -> str:
+        """Write a file to the bucket and return its key."""
+        key = self._key(f"{id}_{filename}")
+        self.client.put_object(Bucket=self.bucket, Key=key, Body=content)
+        return key
+
+    def save_intermediate_records(
+        self, id: uuid.UUID, job: aggregate.AbstractProcessingJob
+    ) -> None:
+        """Serialize the intermediate domain objects to the bucket."""
+        self.client.put_object(
+            Bucket=self.bucket, Key=self._state_key(id), Body=pickle.dumps(job)
+        )
 
 
 class SFTPFileRetriever(ports.FileRetriever):

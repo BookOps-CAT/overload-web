@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from overload_web.infrastructure.form_constants import load_form_catalog
 from overload_web.presentation import (
     app_config,
+    config,
     error_handlers,
     files,
     frontend,
@@ -58,13 +59,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     engine.dispose()
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(lifespan=lifespan, docs_url=None)
 
 
 error_handlers.register_exception_handlers(app=app)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
+app.include_router(config.config_router)
 app.include_router(frontend.frontend_router)
 app.include_router(files.api_router, prefix="/files")
 app.include_router(pvf.api_router, prefix="/pvf")

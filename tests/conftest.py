@@ -3,9 +3,11 @@ import random
 import uuid
 from typing import Any
 
+import boto3
 import pytest
 import requests
 from bookops_worldcat.errors import BookopsWorldcatError
+from moto import mock_aws
 
 from overload_web.application.pvf.workflow_manager import WorkflowManager
 from overload_web.bootstrap import bootstrap_message_bus
@@ -573,3 +575,16 @@ def manager_no_workflows(monkeypatch):
 @pytest.fixture
 def stub_uuid():
     return STUB_ID
+
+
+@pytest.fixture
+def s3_client(monkeypatch):
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+    monkeypatch.setenv("STORAGE_BACKEND", "S3")
+    monkeypatch.setenv("S3_BUCKET", "my-bucket")
+    with mock_aws():
+        client = boto3.client("s3")
+        client.create_bucket(Bucket="test-bucket")
+        yield client

@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
+import functools
 import logging
 import os
 from collections.abc import Generator
 from typing import Annotated, Any, Literal
 
+import boto3
 from fastapi import Depends, Request
 from pydantic import BaseModel, field_validator, model_validator
 from sqlalchemy import URL, Engine
 from sqlmodel import SQLModel, create_engine
 
 from overload_web.bootstrap import bootstrap_message_bus
-from overload_web.domain.pvf import services
+from overload_web.domain.pvf import ports, services
 from overload_web.infrastructure import (
     file_io,
     marc_handler,
@@ -46,13 +48,10 @@ class ProcessingContext(BaseModel):
     @field_validator("collection", mode="before")
     @classmethod
     def parse_collection(
-        cls, value: Literal["BL", "RL"] | None
+        cls, value: Literal["BL", "RL", ""] | None
     ) -> Literal["BL", "RL"] | None:
         """Parse value of `collection` param from html forms."""
-        if not value:
-            return None
-        else:
-            return value
+        return value if value else None
 
 
 class TemplateDataModel(tables.TemplateBase):
@@ -104,9 +103,33 @@ def create_db_and_tables(engine: Engine) -> None:
     SQLModel.metadata.create_all(engine)
 
 
-def local_file_storage() -> file_io.LocalFileStorage:
-    """Create a `LocalFileStorage` object for use within workflows."""
-    return file_io.LocalFileStorage(base_path="temp/uploads")
+@functools.cache
+def _s3_client() -> Any:
+    """Create one boto3 S3 client and reuse it (clients are thread-safe)."""
+    return boto3.client("s3")
+
+
+def get_file_storage() -> ports.FileStorage:
+    """Create the `FileStorage` used within workflows.
+
+    The backend is chosen with the `STORAGE_BACKEND` environment variable:
+        - `local` (default): files are written to `LOCAL_STORAGE_PATH`
+          (default `temp/uploads`). For local development only.
+        - `s3`: files are written to the `S3_BUCKET` bucket under `S3_PREFIX`
+          (default `uploads`).
+    """
+    backend = os.environ.get("STORAGE_BACKEND", "local").lower()
+    if backend == "s3":
+        return file_io.S3FileStorage(
+            bucket=os.environ["S3_BUCKET"],
+            prefix=os.environ.get("S3_PREFIX", "uploads"),
+            client=_s3_client(),
+        )
+    if backend == "local":
+        return file_io.LocalFileStorage(
+            base_path=os.environ.get("LOCAL_STORAGE_PATH", "temp/uploads")
+        )
+    raise ValueError(f"Invalid STORAGE_BACKEND: {backend!r}. Must be 'local' or 's3'.")
 
 
 def remote_file_retriever(vendor: str) -> Generator[file_io.SFTPFileRetriever]:
@@ -139,7 +162,7 @@ def get_uow(request: Request) -> unit_of_work.SqlModelUnitOfWork:
 
 def get_message_bus(
     uow: Annotated[Any, Depends(get_uow)],
-    storage: Annotated[Any, Depends(local_file_storage)],
+    storage: Annotated[Any, Depends(get_file_storage)],
 ) -> message_bus.MessageBus:
     """Instantiate the message bus and register all command/event handlers."""
     return bootstrap_message_bus(
