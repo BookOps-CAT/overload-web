@@ -8,32 +8,29 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from overload_web.infrastructure.db_handler import create_db_and_tables, get_engine
 from overload_web.infrastructure.form_constants import load_form_catalog
 from overload_web.presentation import (
-    app_config,
-    config,
     error_handlers,
     files,
     frontend,
     order_templates,
     pvf,
-    pvf_deps,
     reports,
     wc2s,
 )
+from overload_web.settings import get_log_config
 
 BASE_DIR = Path(__file__).resolve().parent
 FORM_CONSTANTS_PATH = BASE_DIR / "data" / "form_constants.json"
 
-load_dotenv(dotenv_path=".env")
 logger = logging.getLogger("overload_web")
 
 
-logging.config.dictConfig(app_config.get_log_config())
+logging.config.dictConfig(get_log_config())
 
 
 @asynccontextmanager
@@ -50,10 +47,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     app.state.var_fields = form_catalog.var_fields
     app.state.vendors = form_catalog.vendors
     app.state.wc2sierra_fields = form_catalog.wc2sierra_fields
-    uri = pvf_deps.get_uri_for_engine()
-    engine = pvf_deps.get_engine(uri)
+    engine = get_engine()
     app.state.engine = engine
-    pvf_deps.create_db_and_tables(engine)
+    create_db_and_tables(engine)
     yield
     logger.info("Shutting down Overload...")
     engine.dispose()
@@ -66,7 +62,6 @@ error_handlers.register_exception_handlers(app=app)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
-app.include_router(config.config_router)
 app.include_router(frontend.frontend_router)
 app.include_router(files.api_router, prefix="/files")
 app.include_router(pvf.api_router, prefix="/pvf")

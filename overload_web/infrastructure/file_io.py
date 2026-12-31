@@ -1,9 +1,9 @@
-"""Local, S3, and FTP/SFTP file I/O implementations for Overload.
+"""S3 and FTP/SFTP file I/O implementations for Overload.
 
-This module contains classes to load files from and write files to local
-directories, AWS S3 buckets, and remote FTP/SFTP servers. The classes within
-this module are concrete implementations of the `FileRetriever` and
-`FileStorage` protocols within the domain model.
+This module contains classes to load files from and write files to AWS S3
+buckets and remote FTP/SFTP servers. The classes within this module are
+concrete implementations of the `FileRetriever` and `FileStorage` protocols
+within the domain model.
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ import pickle
 import uuid
 from collections.abc import Generator
 from contextlib import contextmanager
-from pathlib import Path
 from typing import Any
 
 import boto3
@@ -25,69 +24,6 @@ from botocore.exceptions import ClientError
 from overload_web.domain.pvf import aggregate, ports
 
 logger = logging.getLogger(__name__)
-
-
-class LocalFileStorage(ports.FileStorage):
-    """Performs file I/O operations on local storage."""
-
-    def __init__(self, base_path: str = "temp/uploads") -> None:
-        """Initialize `LocalFileStorage` object.
-
-        Args:
-            base_path: directory where files should be read/written as a string.
-
-        """
-        self.base_path = Path(base_path)
-        self.base_path.mkdir(parents=True, exist_ok=True)
-
-    def delete(self, reference: str) -> None:
-        """Delete an uploaded file from local storage."""
-        path = Path(reference)
-        if path.exists():
-            path.unlink()
-            logger.info("Deleted original file: %s", path)
-
-    def delete_intermediate_records(self, id: uuid.UUID) -> None:
-        """Delete serialized intermediate domain state from disk."""
-        file_path = self.base_path / f"{id}_state.pkl"
-        if file_path.exists():
-            file_path.unlink()
-            logger.info("Deleted intermediate state file: %s", file_path)
-
-    def load(self, reference: str) -> bytes:
-        """Load a file from a local directory."""
-        with open(reference, "rb") as fh:
-            file = fh.read()
-        return file
-
-    def load_intermediate_records(
-        self, id: uuid.UUID
-    ) -> aggregate.AbstractProcessingJob:
-        """Deserialize the domain objects back into memory."""
-        file_path = self.base_path / f"{id}_state.pkl"
-        if not file_path.exists():
-            raise FileNotFoundError(
-                f"Intermediate state file {id}_state.pkl not found."
-            )
-        with open(file_path, "rb") as f:
-            return pickle.load(f)
-
-    def save(self, id: str, filename: str, content: bytes) -> str:
-        """Write a file to a local directory."""
-        path = self.base_path / f"{id}_{filename}"
-
-        with open(path, "wb") as f:
-            f.write(content)
-
-        return str(path)
-
-    def save_intermediate_records(
-        self, id: uuid.UUID, job: aggregate.AbstractProcessingJob
-    ) -> None:
-        """Serialize the intermediate domain objects to disk."""
-        file_path = self.base_path / f"{id}_state.pkl"
-        with open(file_path, "wb") as f:
-            pickle.dump(job, f)
 
 
 class S3FileStorage(ports.FileStorage):

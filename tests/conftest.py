@@ -20,6 +20,7 @@ from overload_web.domain.pvf import (
     services,
 )
 from overload_web.infrastructure import oclc, sierra_clients, tables, unit_of_work
+from overload_web.settings import get_settings
 
 STUB_ID = uuid.uuid4()
 
@@ -55,6 +56,12 @@ def test_env(caplog, monkeypatch):
     monkeypatch.setenv("POSTGRES_HOST", "qux")
     monkeypatch.setenv("POSTGRES_PORT", "1")
     monkeypatch.setenv("POSTGRES_DB", "1")
+    monkeypatch.setenv("S3_BUCKET", "test-bucket")
+    monkeypatch.delenv("AWS_ENDPOINT_URL", raising=False)
+    monkeypatch.delenv("AWS_ENDPOINT_URL_S3", raising=False)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 class MockHTTPResponse:
@@ -582,8 +589,6 @@ def s3_client(monkeypatch):
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
     monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
-    monkeypatch.setenv("STORAGE_BACKEND", "S3")
-    monkeypatch.setenv("S3_BUCKET", "my-bucket")
     with mock_aws():
         client = boto3.client("s3")
         client.create_bucket(Bucket="test-bucket")

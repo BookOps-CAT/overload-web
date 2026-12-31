@@ -1,6 +1,5 @@
 """Test file I/O interactions within infrastructure layer."""
 
-import pathlib
 import uuid
 from contextlib import nullcontext as does_not_raise
 from typing import cast
@@ -135,89 +134,6 @@ class TestSFTPFileRetriever:
         with pytest.raises(FileNotFoundError) as exc:
             retriever.download(name="foo.mrc", dir="test")
         assert str(exc.value) == "File foo.mrc not found: Foo"
-
-
-@pytest.fixture
-def mock_read_file(mocker) -> None:
-    mock_read = mocker.mock_open(read_data=b"foo")
-    mocker.patch("overload_web.infrastructure.file_io.open", mock_read)
-
-
-@pytest.fixture
-def mock_path(monkeypatch) -> None:
-    def mock_path_exists(*args, **kwargs):
-        return True
-
-    def mock_unlink(*args, **kwargs):
-        pass
-
-    monkeypatch.setattr(pathlib.Path, "exists", mock_path_exists)
-    monkeypatch.setattr(pathlib.Path, "unlink", mock_unlink)
-
-
-class TestLocalFileStorage:
-    def test_delete(self, tmp_path, mock_path, caplog):
-        path = tmp_path / "temp"
-        storage = file_io.LocalFileStorage(base_path=path)
-        storage.delete(reference="12345.mrc")
-        assert "Deleted original file: 12345.mrc" in caplog.text
-
-    def test_delete_file_not_found(self, tmp_path):
-        path = tmp_path / "temp"
-        storage = file_io.LocalFileStorage(base_path=path)
-        with does_not_raise():
-            storage.delete(reference="12345.mrc")
-
-    def test_delete_intermediate_records(self, tmp_path, mock_path, caplog):
-        stub_id = uuid.uuid4()
-        path = tmp_path / "temp"
-        storage = file_io.LocalFileStorage(base_path=path)
-        storage.delete_intermediate_records(id=stub_id)
-        assert "Deleted intermediate state file: " in caplog.text
-        assert f"{stub_id}_state.pkl" in caplog.text
-
-    def test_delete_intermediate_records_not_found(self, tmp_path):
-        stub_id = uuid.uuid4()
-        path = tmp_path / "temp"
-        storage = file_io.LocalFileStorage(base_path=path)
-        with does_not_raise():
-            storage.delete_intermediate_records(id=stub_id)
-
-    def test_load(self, tmp_path, mock_read_file):
-        path = tmp_path / "temp"
-        storage = file_io.LocalFileStorage(base_path=path)
-        loaded_file = storage.load(reference="12345.mrc")
-        assert loaded_file == b"foo"
-
-    def test_load_intermediate_records(self, tmp_path):
-        stub_id = uuid.uuid4()
-        path = tmp_path / "temp"
-        storage = file_io.LocalFileStorage(base_path=path)
-        with pytest.raises(FileNotFoundError) as exc:
-            storage.load_intermediate_records(id=stub_id)
-        assert (
-            str(exc.value) == f"Intermediate state file {stub_id}_state.pkl not found."
-        )
-
-    def test_save(self, tmp_path):
-        path = tmp_path / "temp"
-        storage = file_io.LocalFileStorage(base_path=path)
-        saved_file = storage.save(id="12345", filename="foo.mrc", content=b"")
-        assert saved_file.endswith("12345_foo.mrc")
-
-    def test_save_intermediate_records(self, tmp_path):
-        stub_id = uuid.uuid4()
-        path = tmp_path / "temp"
-        storage = file_io.LocalFileStorage(base_path=path)
-        job = aggregate.OrderLevelJob(workflow_id=stub_id, vendor="UNKNOWN")
-        storage.save_intermediate_records(id=stub_id, job=job)
-        loaded = storage.load_intermediate_records(id=stub_id)
-        assert loaded is not None
-
-    def test_init_creates_missing_parent_dirs(self, tmp_path):
-        path = tmp_path / "temp" / "uploads"
-        file_io.LocalFileStorage(base_path=str(path))
-        assert path.is_dir()
 
 
 class TestS3FileStorage:

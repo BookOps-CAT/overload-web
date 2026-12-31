@@ -76,7 +76,7 @@ def overrides(monkeypatch):
     monkeypatch.setattr(
         "overload_web.infrastructure.file_io.SFTPFileRetriever.connect", client
     )
-    monkeypatch.setattr("overload_web.infrastructure.file_io.LocalFileStorage", storage)
+    monkeypatch.setattr("overload_web.infrastructure.file_io.S3FileStorage", storage)
 
     monkeypatch.setattr(
         "overload_web.infrastructure.unit_of_work.SqlModelUnitOfWork", uow
@@ -88,7 +88,7 @@ def engine_override(monkeypatch):
     def engine(*args, **kwargs):
         return create_engine("sqlite:///:memory:")
 
-    monkeypatch.setattr("overload_web.presentation.pvf_deps.create_engine", engine)
+    monkeypatch.setattr("overload_web.infrastructure.db_handler.create_engine", engine)
 
 
 @pytest.fixture
@@ -636,8 +636,9 @@ class TestApp:
             "The operation took too long to respond. Please try again." in response.text
         )
 
-    def test_invalid_storage_backend(self, stub_uuid, monkeypatch, caplog, s3_storage):
-        monkeypatch.setenv("STORAGE_BACKEND", "foo")
+    def test_missing_storage_settings(self, stub_uuid, monkeypatch, caplog):
+        monkeypatch.delenv("S3_BUCKET")
+        monkeypatch.setenv("POSTGRES_PASSWORD", "do-not-log-me")
         response = self.client.post(
             "/files/upload",
             data={"vendor": None, "workflow_id": str(stub_uuid)},
@@ -645,9 +646,10 @@ class TestApp:
         )
         assert response.status_code == 500
         assert (
-            "Unhandled error on /files/upload: Invalid STORAGE_BACKEND: 'foo'. Must be 'local' or 's3'."
+            "Unhandled error on /files/upload: Missing or invalid settings: S3_BUCKET"
             in caplog.text
         )
+        assert "do-not-log-me" not in caplog.text
 
     @pytest.mark.parametrize(
         "status_code, title", [(404, "Not Found"), (405, "Request Failed")]

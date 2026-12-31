@@ -163,3 +163,9 @@ def wc2sierra_page(
             "library_field": request.app.state.library_field,
         },
     )
+
+
+@frontend_router.get("/health", include_in_schema=False)
+def health_check() -> dict[str, str]:
+    """Report that the application is running."""
+    return {"status": "ok"}

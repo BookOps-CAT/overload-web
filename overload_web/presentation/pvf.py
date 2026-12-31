@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse
 from overload_web.application.pvf import queries
 from overload_web.domain.pvf import commands, models
 from overload_web.presentation import pvf_deps
+from overload_web.presentation.form_models import ProcessingContext, TemplateDataModel
 from overload_web.presentation.templates import safe_html, templates
 
 logger = logging.getLogger(__name__)
@@ -51,8 +52,8 @@ def process_records(
     request: Request,
     background_tasks: BackgroundTasks,
     bus: Annotated[pvf_deps.message_bus.MessageBus, Depends(pvf_deps.get_message_bus)],
-    context: Annotated[pvf_deps.ProcessingContext, Form()],
-    order_template: Annotated[pvf_deps.TemplateDataModel, Form()],
+    context: Annotated[ProcessingContext, Form()],
+    order_template: Annotated[TemplateDataModel, Form()],
     workflow_id: Annotated[str, Form()],
 ) -> HTMLResponse:
     """Process one or more files of MARC records.

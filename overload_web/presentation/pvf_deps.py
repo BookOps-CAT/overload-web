@@ -6,13 +6,10 @@ import functools
 import logging
 import os
 from collections.abc import Generator
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
 import boto3
 from fastapi import Depends, Request
-from pydantic import BaseModel, field_validator, model_validator
-from sqlalchemy import URL, Engine
-from sqlmodel import SQLModel, create_engine
 
 from overload_web.bootstrap import bootstrap_message_bus
 from overload_web.domain.pvf import ports, services
@@ -22,85 +19,11 @@ from overload_web.infrastructure import (
     message_bus,
     reporter,
     sierra_clients,
-    tables,
     unit_of_work,
 )
+from overload_web.settings import get_settings
 
 logger = logging.getLogger(__name__)
-
-
-class ProcessingContext(BaseModel):
-    """A model that represents context necessary to determine processing workflow."""
-
-    library: Literal["nypl", "bpl"]
-    record_type: Literal["acq", "cat", "sel"]
-    collection: Literal["BL", "RL", ""] | None = None
-
-    @model_validator(mode="after")
-    def validate_values(self) -> ProcessingContext:
-        """Ensure `collection` is not passed when processing BPL records."""
-        if self.library == "nypl" and not self.collection:
-            raise ValueError("Collection is required for NYPL records.")
-        elif self.library == "bpl" and self.collection:
-            raise ValueError("Collection should be `None` for BPL records.")
-        return self
-
-    @field_validator("collection", mode="before")
-    @classmethod
-    def parse_collection(
-        cls, value: Literal["BL", "RL", ""] | None
-    ) -> Literal["BL", "RL"] | None:
-        """Parse value of `collection` param from html forms."""
-        return value if value else None
-
-
-class TemplateDataModel(tables.TemplateBase):
-    """A model that represents an order template used in a processing workflow."""
-
-    primary_matchpoint: str | None = None
-    secondary_matchpoint: str | None = None
-    tertiary_matchpoint: str | None = None
-
-    @property
-    def matchpoints(self) -> dict[str, str]:
-        """Identifiers used by `BibMatcher`."""
-        matchpoints = {
-            "primary_matchpoint": self.primary_matchpoint,
-            "secondary_matchpoint": self.secondary_matchpoint,
-            "tertiary_matchpoint": self.tertiary_matchpoint,
-        }
-        return {k: v for k, v in matchpoints.items() if v}
-
-    @property
-    def template_data(self) -> dict[str, Any]:
-        """Values used to update `Order` objects during processing."""
-        return {
-            k: v for k, v in self.model_dump().items() if v and "matchpoint" not in k
-        }
-
-
-def get_uri_for_engine() -> URL:
-    """Get the Postgres database URI from environment variables."""
-    url_str = URL.create(
-        drivername=os.environ["DB_TYPE"],
-        username=os.environ["POSTGRES_USER"],
-        password=os.environ["POSTGRES_PASSWORD"],
-        host=os.environ["POSTGRES_HOST"],
-        port=int(os.environ["POSTGRES_PORT"]),
-        database=os.environ["POSTGRES_DB"],
-    )
-    return url_str
-
-
-def get_engine(uri: URL | str) -> Engine:
-    """Build an engine for the URI."""
-    engine = create_engine(uri)
-    return engine
-
-
-def create_db_and_tables(engine: Engine) -> None:
-    """Create the database and tables if they do not exist."""
-    SQLModel.metadata.create_all(engine)
 
 
 @functools.cache
@@ -112,24 +35,14 @@ def _s3_client() -> Any:
 def get_file_storage() -> ports.FileStorage:
     """Create the `FileStorage` used within workflows.
 
-    The backend is chosen with the `STORAGE_BACKEND` environment variable:
-        - `local` (default): files are written to `LOCAL_STORAGE_PATH`
-          (default `temp/uploads`). For local development only.
-        - `s3`: files are written to the `S3_BUCKET` bucket under `S3_PREFIX`
-          (default `uploads`).
+    Files are written to the `S3_BUCKET` bucket under `S3_PREFIX`. For local
+    development, setting `AWS_ENDPOINT_URL` points boto3 at the moto server
+    started by `scripts/local_aws.py` instead of AWS.
     """
-    backend = os.environ.get("STORAGE_BACKEND", "local").lower()
-    if backend == "s3":
-        return file_io.S3FileStorage(
-            bucket=os.environ["S3_BUCKET"],
-            prefix=os.environ.get("S3_PREFIX", "uploads"),
-            client=_s3_client(),
-        )
-    if backend == "local":
-        return file_io.LocalFileStorage(
-            base_path=os.environ.get("LOCAL_STORAGE_PATH", "temp/uploads")
-        )
-    raise ValueError(f"Invalid STORAGE_BACKEND: {backend!r}. Must be 'local' or 's3'.")
+    settings = get_settings()
+    return file_io.S3FileStorage(
+        bucket=settings.s3_bucket, prefix=settings.s3_prefix, client=_s3_client()
+    )
 
 
 def remote_file_retriever(vendor: str) -> Generator[file_io.SFTPFileRetriever]:
